@@ -3,348 +3,301 @@
     <el-card>
       <template #header>
         <div class="card-header">
-          <span>订单管理</span>
+          <span>订单信息管理</span>
           <div>
-            <el-button type="success" @click="handleExport">
-              <el-icon><Download /></el-icon> 导出Excel
-            </el-button>
-            <el-button type="warning" @click="handleRefreshAll">
-              <el-icon><Refresh /></el-icon> 刷新支付数据
-            </el-button>
+            <el-button type="primary" @click="getOrders">显示所有</el-button>
+            <el-button type="primary" @click="exportDialogVisible = true">导出数据库表</el-button>
+            <el-button type="primary" @click="multiExportDialogVisible = true">多条件导出数据表</el-button>
+            <el-button type="primary" @click="offlineDialogVisible = true">上传线下订单</el-button>
           </div>
         </div>
       </template>
 
       <div class="filter-container">
-        <el-input v-model="queryParams.student_name" placeholder="学生姓名" clearable style="width: 140px" @keyup.enter="fetchData" />
-        <el-input v-model="queryParams.personal_school" placeholder="学校" clearable style="width: 140px" @keyup.enter="fetchData" />
-        <el-input v-model="queryParams.course_id" placeholder="课程ID" clearable style="width: 100px" @keyup.enter="fetchData" />
-        <el-select v-model="queryParams.status" placeholder="订单状态" clearable style="width: 130px" @change="fetchData">
-          <el-option v-for="item in statusOptions" :key="item.value" :label="item.label" :value="item.value" />
+        <span class="filter-label">学生姓名</span>
+        <el-input v-model="filters.name" placeholder="请输入学生姓名" clearable style="width: 150px" />
+        <span class="filter-label">学校</span>
+        <el-input v-model="filters.education" placeholder="请输入学校名称" clearable style="width: 150px" />
+        <span class="filter-label">课程ID</span>
+        <el-input v-model="filters.courseId" placeholder="请输入课程编号" clearable style="width: 120px" />
+        <span class="filter-label">路线ID</span>
+        <el-input v-model="filters.courseRuleId" placeholder="请输入路线编号" clearable style="width: 120px" />
+        <span class="filter-label">日期</span>
+        <el-date-picker v-model="filters.date" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" style="width: 160px" />
+        <span class="filter-label">订单状态</span>
+        <el-select v-model="filters.status" placeholder="请选择" clearable style="width: 130px">
+          <el-option label="已取消" :value="0" />
+          <el-option label="待定" :value="1" />
+          <el-option label="待支付" :value="2" />
+          <el-option label="已支付" :value="3" />
+          <el-option label="已退款" :value="4" />
+          <el-option label="待退款" :value="5" />
+          <el-option label="退款记录" :value="6" />
+          <el-option label="商家拒绝记录" :value="7" />
+          <el-option label="微信拒绝记录" :value="8" />
+          <el-option label="其他" :value="9" />
         </el-select>
-        <el-select v-model="queryParams.on_off" placeholder="线上线下" clearable style="width: 120px" @change="fetchData">
+        <span class="filter-label">线上/线下</span>
+        <el-select v-model="filters.onOff" placeholder="请选择" clearable style="width: 110px">
           <el-option label="线上" :value="0" />
           <el-option label="线下" :value="1" />
         </el-select>
-        <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          value-format="YYYY-MM-DD"
-          style="width: 260px"
-          @change="handleDateChange"
-        />
-        <el-button type="primary" @click="fetchData">
-          <el-icon><Search /></el-icon> 搜索
-        </el-button>
-        <el-button @click="resetQuery">
-          <el-icon><Refresh /></el-icon> 重置
-        </el-button>
+        <span class="filter-label">报名渠道</span>
+        <el-select v-model="filters.personalSchool" placeholder="请选择" clearable style="width: 110px">
+          <el-option label="个人" :value="0" />
+          <el-option label="学校" :value="1" />
+        </el-select>
+        <el-button type="primary" @click="searchOrders">查询</el-button>
       </div>
 
-      <el-table :data="tableData" v-loading="loading" border stripe style="width: 100%">
+      <el-table :data="tableData" v-loading="loading" border style="width: 100%">
         <el-table-column type="expand">
           <template #default="{ row }">
-            <div class="expand-content">
-              <el-tabs v-model="expandTab">
-                <el-tab-pane label="学生信息" name="students">
-                  <el-table :data="row.students || []" border size="small">
-                    <el-table-column prop="name" label="姓名" min-width="80" />
-                    <el-table-column prop="gender" label="性别" width="60" />
-                    <el-table-column prop="height" label="身高" width="60" />
-                    <el-table-column prop="cloth_size" label="尺码" width="60" />
-                    <el-table-column prop="birthday" label="生日" width="100" />
-                    <el-table-column prop="grade" label="年级" width="80" />
-                    <el-table-column prop="class_name" label="班级" width="80" />
-                    <el-table-column prop="ethnicity" label="民族" width="60" />
-                    <el-table-column prop="phone" label="电话" min-width="110" />
-                    <el-table-column prop="school" label="学校" min-width="100" />
-                    <el-table-column prop="health" label="健康状况" min-width="100" />
-                    <el-table-column label="过敏史" min-width="100">
-                      <template #default="{ row: s }">{{ s.allergy || '无' }}</template>
-                    </el-table-column>
-                    <el-table-column prop="discount" label="折扣" width="70" />
-                    <el-table-column label="操作" width="80">
-                      <template #default="{ row: student }">
-                        <el-button size="small" type="primary" link @click="handleEditStudent(student, row)">编辑</el-button>
-                      </template>
-                    </el-table-column>
-                  </el-table>
-                </el-tab-pane>
-                <el-tab-pane label="监护人信息" name="guardians">
-                  <el-table :data="row.guardians || []" border size="small">
-                    <el-table-column prop="relationship" label="关系" width="80" />
-                    <el-table-column prop="phone" label="电话" min-width="110" />
-                    <el-table-column prop="id_type" label="证件类型" width="100" />
-                    <el-table-column prop="id_card" label="证件号" min-width="160" />
-                    <el-table-column label="操作" width="80">
-                      <template #default="{ row: guardian }">
-                        <el-button size="small" type="primary" link @click="handleEditGuardian(guardian, row)">编辑</el-button>
-                      </template>
-                    </el-table-column>
-                  </el-table>
-                </el-tab-pane>
-              </el-tabs>
+            <div style="padding: 10px 20px">
+              <div style="font-weight: bold; margin-bottom: 8px">学生信息</div>
+              <el-table :data="row.studentData || []" border size="small" style="width: 100%">
+                <el-table-column prop="id" label="id" width="60" />
+                <el-table-column prop="name" label="姓名" width="80" />
+                <el-table-column prop="height" label="身高" width="60" />
+                <el-table-column prop="gender" label="性别" width="40" />
+                <el-table-column prop="cloth" label="衣服尺码" width="80" />
+                <el-table-column prop="birthday" label="生日" width="100" />
+                <el-table-column prop="grade" label="年级" width="60" />
+                <el-table-column prop="classes" label="班级" width="60" />
+                <el-table-column prop="minzu" label="民族" width="60" />
+                <el-table-column prop="mobile" label="手机号码" width="120" />
+                <el-table-column prop="idType" label="身份类型" width="40" />
+                <el-table-column prop="idCard" label="身份证号" width="175" />
+                <el-table-column prop="healthStatus" label="健康情况" width="40" />
+                <el-table-column prop="discount" label="优惠" width="40" />
+                <el-table-column prop="education" label="学校" min-width="100" />
+                <el-table-column prop="allergy" label="过敏史" min-width="100" />
+                <el-table-column label="操作" width="100">
+                  <template #default="{ row: student }">
+                    <el-button size="small" type="primary" @click="handleEditStudent(student, row)">编辑</el-button>
+                  </template>
+                </el-table-column>
+              </el-table>
+              <div style="font-weight: bold; margin: 8px 0">陪同人信息</div>
+              <el-table :data="row.guardianData || []" border size="small" style="width: 100%">
+                <el-table-column prop="id" label="id" width="60" />
+                <el-table-column prop="role" label="关系" width="60" />
+                <el-table-column prop="mobile" label="手机号码" width="120" />
+                <el-table-column prop="idType" label="身份类型" width="60" />
+                <el-table-column prop="idCard" label="身份证号" width="175" />
+                <el-table-column label="操作" width="100">
+                  <template #default="{ row: guardian }">
+                    <el-button size="small" type="primary" @click="handleEditGuardian(guardian, row)">编辑</el-button>
+                  </template>
+                </el-table-column>
+              </el-table>
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="code" label="订单号" min-width="180" />
-        <el-table-column prop="student_name" label="学生姓名" min-width="80" />
-        <el-table-column prop="course_name" label="课程" min-width="120" />
-        <el-table-column prop="course_rule_info" label="路线规则" min-width="140" />
-        <el-table-column label="原价(元)" min-width="90">
-          <template #default="{ row }">{{ formatPrice(row.original_price) }}</template>
+        <el-table-column prop="id" label="订单id" width="95" sortable />
+        <el-table-column prop="courseId" label="课程ID" width="90" sortable />
+        <el-table-column prop="courseRuleId" label="路线ID" width="90" sortable />
+        <el-table-column prop="userId" label="用户ID" width="90" sortable />
+        <el-table-column prop="originalPrice" label="订单价格" sortable />
+        <el-table-column prop="num" label="购买数量" width="90" sortable />
+        <el-table-column prop="createTime" label="订单创建时间" width="180" />
+        <el-table-column prop="payTime" label="支付时间" width="160" />
+        <el-table-column prop="status" label="订单状态" width="100" sortable>
+          <template #default="{ row }">{{ getStatusText(row.status) }}</template>
         </el-table-column>
-        <el-table-column label="折扣价(元)" min-width="90">
-          <template #default="{ row }">{{ formatPrice(row.discount_price) }}</template>
+        <el-table-column prop="personalSchool" label="报名渠道" width="90" sortable>
+          <template #default="{ row }">{{ row.personalSchool === 1 ? '学校' : '个人' }}</template>
         </el-table-column>
-        <el-table-column prop="num" label="数量" width="60" />
-        <el-table-column prop="personal_school" label="学校" min-width="100" />
-        <el-table-column label="状态" width="80">
+        <el-table-column prop="onOff" label="线上/线下" width="90" sortable>
+          <template #default="{ row }">{{ row.onOff === 1 ? '线下' : '线上' }}</template>
+        </el-table-column>
+        <el-table-column label="操作" width="180">
           <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)">{{ getStatusLabel(row.status) }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="线上/下" width="80">
-          <template #default="{ row }">{{ row.on_off === 1 ? '线下' : '线上' }}</template>
-        </el-table-column>
-        <el-table-column prop="created_at" label="创建时间" min-width="160" />
-        <el-table-column label="操作" width="120" fixed="right">
-          <template #default="{ row }">
-            <el-dropdown trigger="click" @command="(cmd) => handleOrderCommand(cmd, row)">
-              <el-button size="small" type="primary" link>
-                操作 <el-icon><ArrowDown /></el-icon>
-              </el-button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item command="cancel" :disabled="row.status === 0">取消订单</el-dropdown-item>
-                </el-dropdown-menu>
+            <el-popconfirm
+              title="确定强制终止订单并退款吗？"
+              @confirm="endOrder(row)"
+            >
+              <template #reference>
+                <el-button size="small" type="danger">强制终止订单并退款</el-button>
               </template>
-            </el-dropdown>
+            </el-popconfirm>
           </template>
         </el-table-column>
       </el-table>
 
       <div class="pagination-container">
         <el-pagination
-          v-model:current-page="queryParams.page"
-          v-model:page-size="queryParams.size"
-          :page-sizes="[10, 20, 50, 100]"
+          v-model:current-page="page"
+          v-model:page-size="pageSize"
+          :page-sizes="[10, 30, 50, 100]"
           :total="total"
-          layout="total, sizes, prev, pager, next"
+          layout="total, sizes, prev, pager, next, jumper"
           @size-change="fetchData"
           @current-change="fetchData"
         />
       </div>
     </el-card>
 
-    <el-dialog v-model="studentDialogVisible" title="编辑学生信息" width="700px" destroy-on-close>
-      <el-form ref="studentFormRef" :model="studentForm" label-width="90px">
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="姓名"><el-input v-model="studentForm.name" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="性别">
-              <el-select v-model="studentForm.gender" style="width:100%">
-                <el-option label="男" value="男" />
-                <el-option label="女" value="女" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="身高"><el-input v-model="studentForm.height" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="尺码"><el-input v-model="studentForm.cloth_size" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="生日"><el-input v-model="studentForm.birthday" placeholder="YYYY-MM-DD" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="年级"><el-input v-model="studentForm.grade" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="班级"><el-input v-model="studentForm.class_name" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="民族"><el-input v-model="studentForm.ethnicity" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="电话"><el-input v-model="studentForm.phone" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="学校"><el-input v-model="studentForm.school" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="健康状况"><el-input v-model="studentForm.health" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="过敏史"><el-input v-model="studentForm.allergy" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="折扣"><el-input v-model="studentForm.discount" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="身份证号"><el-input v-model="studentForm.id_card" /></el-form-item>
-          </el-col>
-        </el-row>
+    <el-dialog v-model="studentDialogVisible" title="修改信息" width="700px" destroy-on-close>
+      <el-form :model="studentForm" label-width="100px">
+        <el-form-item label="姓名"><el-input v-model="studentForm.name" /></el-form-item>
+        <el-form-item label="身高"><el-input v-model="studentForm.height" /></el-form-item>
+        <el-form-item label="衣服尺码"><el-input v-model="studentForm.cloth" /></el-form-item>
+        <el-form-item label="生日">
+          <el-date-picker v-model="studentForm.birthday" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="年级"><el-input v-model="studentForm.grade" /></el-form-item>
+        <el-form-item label="班级"><el-input v-model="studentForm.classes" /></el-form-item>
+        <el-form-item label="民族"><el-input v-model="studentForm.minzu" /></el-form-item>
+        <el-form-item label="手机号码"><el-input v-model="studentForm.mobile" /></el-form-item>
+        <el-form-item label="身份类型"><el-input v-model="studentForm.idType" /></el-form-item>
+        <el-form-item label="身份证号"><el-input v-model="studentForm.idCard" /></el-form-item>
+        <el-form-item label="健康情况"><el-input v-model="studentForm.healthStatus" /></el-form-item>
+        <el-form-item label="优惠"><el-input v-model="studentForm.discount" /></el-form-item>
+        <el-form-item label="学校"><el-input v-model="studentForm.education" /></el-form-item>
+        <el-form-item label="过敏史"><el-input v-model="studentForm.allergy" /></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="studentDialogVisible = false">取消</el-button>
-          <el-button type="primary" :loading="studentSubmitLoading" @click="handleStudentSubmit">确定</el-button>
-        </div>
+        <el-button @click="studentDialogVisible = false">取 消</el-button>
+        <el-button type="primary" :loading="studentSubmitLoading" @click="handleStudentSubmit">确 定</el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="guardianDialogVisible" title="编辑监护人信息" width="600px" destroy-on-close>
-      <el-form ref="guardianFormRef" :model="guardianForm" label-width="90px">
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="关系"><el-input v-model="guardianForm.relationship" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="电话"><el-input v-model="guardianForm.phone" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="证件类型"><el-input v-model="guardianForm.id_type" /></el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="证件号"><el-input v-model="guardianForm.id_card" /></el-form-item>
-          </el-col>
-        </el-row>
+    <el-dialog v-model="guardianDialogVisible" title="修改信息" width="600px" destroy-on-close>
+      <el-form :model="guardianForm" label-width="100px">
+        <el-form-item label="关系"><el-input v-model="guardianForm.role" /></el-form-item>
+        <el-form-item label="手机号码"><el-input v-model="guardianForm.mobile" /></el-form-item>
+        <el-form-item label="身份类型"><el-input v-model="guardianForm.idType" /></el-form-item>
+        <el-form-item label="身份证号"><el-input v-model="guardianForm.idCard" /></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="guardianDialogVisible = false">取消</el-button>
-          <el-button type="primary" :loading="guardianSubmitLoading" @click="handleGuardianSubmit">确定</el-button>
-        </div>
+        <el-button @click="guardianDialogVisible = false">取 消</el-button>
+        <el-button type="primary" :loading="guardianSubmitLoading" @click="handleGuardianSubmit">确 定</el-button>
       </template>
+    </el-dialog>
+
+    <el-dialog v-model="exportDialogVisible" title="导出数据库表" width="500px">
+      <div><a :href="exportBase + '/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+orders%3B&filename=orders'" target="_blank" style="color:#409eff">订单数据表</a></div>
+      <div><a :href="exportBase + '/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+order_student%3B&filename=order_student'" target="_blank" style="color:#409eff">订单学生关系数据表</a></div>
+      <div><a :href="exportBase + '/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+order_guardian%3B&filename=order_guardian'" target="_blank" style="color:#409eff">订单家长关系数据表</a></div>
+      <div><a :href="exportBase + '/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+students%3B&filename=students'" target="_blank" style="color:#409eff">学生数据表</a></div>
+      <div><a :href="exportBase + '/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+guardian%3B&filename=guardian'" target="_blank" style="color:#409eff">家长数据表</a></div>
+    </el-dialog>
+
+    <el-dialog v-model="multiExportDialogVisible" title="多条件导出数据表" width="600px">
+      <el-form label-width="100px">
+        <el-form-item label="学校名称">
+          <el-input v-model="exportFilters.education" placeholder="请输入学校名称" />
+        </el-form-item>
+        <el-form-item label="日期">
+          <el-date-picker v-model="exportFilters.date" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" />
+        </el-form-item>
+        <el-form-item label="课程ID">
+          <el-input v-model="exportFilters.courseId" placeholder="请输入课程ID" />
+        </el-form-item>
+        <el-form-item label="路线ID">
+          <el-input v-model="exportFilters.courseRuleId" placeholder="请输入路线ID" />
+        </el-form-item>
+        <el-form-item label="订单状态">
+          <el-select v-model="exportFilters.status" placeholder="请选择" clearable>
+            <el-option label="已取消" :value="0" /><el-option label="待定" :value="1" />
+            <el-option label="待支付" :value="2" /><el-option label="已支付" :value="3" />
+            <el-option label="已退款" :value="4" /><el-option label="待退款" :value="5" />
+            <el-option label="退款记录" :value="6" /><el-option label="商家拒绝记录" :value="7" />
+            <el-option label="微信拒绝记录" :value="8" /><el-option label="其他" :value="9" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="报名渠道">
+          <el-select v-model="exportFilters.personalSchool" placeholder="请选择" clearable>
+            <el-option label="个人" :value="0" /><el-option label="学校" :value="1" />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button type="primary" @click="doMultiExport">下载数据表</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog v-model="offlineDialogVisible" title="上传线下订单" width="500px">
+      <div style="margin-bottom: 16px">
+        <a :href="exportBase + '/basic/orders/excel/1'" target="_blank" style="color: #409eff">下载模板</a>
+      </div>
+      <input type="file" accept=".xls,.xlsx" @change="handleOfflineUpload" />
     </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
-import { Search, Refresh, Download, ArrowDown } from '@element-plus/icons-vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { saveAs } from 'file-saver'
+import { ElMessage } from 'element-plus'
+import * as XLSX from 'xlsx'
 import {
   getOrdersMultiple, getOrdersNum, getOrderStudents, getOrderGuardians,
   updateOrderStudent, updateOrderGuardian, changeOrderStatus,
-  exportOrders, updateAll,
+  offlineEntry, updateAll,
 } from '@/api/order'
-import { formatPrice, orderStatusMap } from '@/utils/format'
+import { refundAction } from '@/api/refund'
+import { formatPrice } from '@/utils/format'
 
+const exportBase = '/api'
 const loading = ref(false)
 const tableData = ref([])
 const total = ref(0)
-const dateRange = ref(null)
-const expandTab = ref('students')
+const page = ref(1)
+const pageSize = ref(10)
 
-const statusOptions = [
-  { label: '已取消', value: 0 },
-  { label: '待处理', value: 1 },
-  { label: '待支付', value: 2 },
-  { label: '已支付', value: 3 },
-  { label: '退款中', value: 4 },
-  { label: '其他', value: 5 },
-]
+const statusText = ['已取消', '待定', '待支付', '已支付', '已退款', '退款账单（待退款）', '退款账单（已退款）', '退款账单（已拒绝）', '退款账单（已取消）', '其他']
 
-const queryParams = reactive({
-  student_name: '',
-  personal_school: '',
-  course_id: '',
-  course_rule_id: '',
-  status: '',
-  on_off: '',
-  time_create: '',
-  education: '',
-  page: 1,
-  size: 10,
+const filters = reactive({
+  name: '', education: '', courseId: '', courseRuleId: '',
+  date: '', status: '', onOff: '', personalSchool: '',
 })
 
 const studentDialogVisible = ref(false)
 const studentSubmitLoading = ref(false)
-const studentFormRef = ref(null)
 const studentForm = reactive({
-  id: null,
-  name: '',
-  gender: '',
-  height: '',
-  cloth_size: '',
-  birthday: '',
-  grade: '',
-  class_name: '',
-  ethnicity: '',
-  phone: '',
-  school: '',
-  health: '',
-  allergy: '',
-  discount: '',
-  id_card: '',
+  id: null, name: '', height: '', gender: '', cloth: '', birthday: '',
+  grade: '', classes: '', minzu: '', mobile: '', idType: '', idCard: '',
+  healthStatus: '', discount: '', education: '', allergy: '',
 })
 const currentOrderCode = ref('')
 
 const guardianDialogVisible = ref(false)
 const guardianSubmitLoading = ref(false)
-const guardianFormRef = ref(null)
-const guardianForm = reactive({
-  id: null,
-  relationship: '',
-  phone: '',
-  id_type: '',
-  id_card: '',
+const guardianForm = reactive({ id: null, role: '', mobile: '', idType: '', idCard: '' })
+
+const exportDialogVisible = ref(false)
+const multiExportDialogVisible = ref(false)
+const offlineDialogVisible = ref(false)
+const exportFilters = reactive({
+  education: '', date: '', courseId: '', courseRuleId: '', status: '', personalSchool: '',
 })
 
-function getStatusLabel(status) {
-  return orderStatusMap[status]?.label || '未知'
+function getStatusText(status) {
+  return statusText[status] || '未知'
 }
 
-function getStatusType(status) {
-  return orderStatusMap[status]?.type || 'info'
-}
-
-function handleDateChange(val) {
-  if (val) {
-    queryParams.time_create = `${val[0]},${val[1]}`
-  } else {
-    queryParams.time_create = ''
+function formatTableData(orders) {
+  for (const order of orders) {
+    if (order.status !== 3 && order.status !== 5) {
+      order.canRefund = 1
+      order.payTime = ''
+    } else {
+      order.canRefund = 0
+    }
   }
 }
 
 async function fetchData() {
   loading.value = true
   try {
-    const params = { ...queryParams }
-    if (!params.status && params.status !== 0) delete params.status
-    if (!params.on_off && params.on_off !== 0) delete params.on_off
-    if (!params.student_name) delete params.student_name
-    if (!params.personal_school) delete params.personal_school
-    if (!params.course_id) delete params.course_id
-    if (!params.time_create) delete params.time_create
-
+    const params = { page: page.value, size: pageSize.value }
     const res = await getOrdersMultiple(params)
     const items = res.data?.items || res.data || []
     total.value = res.data?.total || items.length
-
     const orders = Array.isArray(items) ? items : []
-    for (const order of orders) {
-      try {
-        const [studentsRes, guardiansRes] = await Promise.all([
-          getOrderStudents(order.code),
-          getOrderGuardians(order.code),
-        ])
-        order.students = studentsRes.data || []
-        order.guardians = guardiansRes.data || []
-      } catch {
-        order.students = []
-        order.guardians = []
-      }
-    }
+    formatTableData(orders)
+    await loadStudentsAndGuardians(orders)
     tableData.value = orders
   } catch {
     tableData.value = []
@@ -353,33 +306,81 @@ async function fetchData() {
   }
 }
 
-function resetQuery() {
-  Object.assign(queryParams, {
-    student_name: '', personal_school: '', course_id: '', course_rule_id: '',
-    status: '', on_off: '', time_create: '', education: '', page: 1, size: 10,
-  })
-  dateRange.value = null
+async function loadStudentsAndGuardians(orders) {
+  for (const order of orders) {
+    try {
+      const [sRes, gRes] = await Promise.all([
+        getOrderStudents(order.code),
+        getOrderGuardians(order.code),
+      ])
+      order.studentData = sRes.data || []
+      order.guardianData = gRes.data || []
+    } catch {
+      order.studentData = []
+      order.guardianData = []
+    }
+  }
+}
+
+function getOrders() {
+  filters.name = ''
+  filters.education = ''
+  filters.courseId = ''
+  filters.courseRuleId = ''
+  filters.date = ''
+  filters.status = ''
+  filters.onOff = ''
+  filters.personalSchool = ''
+  page.value = 1
   fetchData()
+}
+
+async function searchOrders() {
+  loading.value = true
+  try {
+    const params = { page: page.value, size: pageSize.value }
+    if (filters.name) params.student_name = filters.name
+    if (filters.education) params.personal_school = filters.education
+    if (filters.courseId) params.course_id = filters.courseId
+    if (filters.courseRuleId) params.course_rule_id = filters.courseRuleId
+    if (filters.status !== '' && filters.status !== null) params.status = filters.status
+    if (filters.onOff !== '' && filters.onOff !== null) params.on_off = filters.onOff
+    if (filters.personalSchool !== '' && filters.personalSchool !== null) params.personal_school = filters.personalSchool
+    if (filters.date) params.time_create = filters.date
+    const res = await getOrdersMultiple(params)
+    const items = res.data?.items || res.data || []
+    total.value = res.data?.total || items.length
+    const orders = Array.isArray(items) ? items : []
+    formatTableData(orders)
+    await loadStudentsAndGuardians(orders)
+    tableData.value = orders
+  } catch {
+    tableData.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
+async function endOrder(row) {
+  try {
+    await changeOrderStatus({ code: row.code, id: row.id, status: 5 })
+    await refundAction({ code: row.code, reason: '强制终止订单并退款', action: 'y', amount: row.discountPrice })
+    ElMessage.success('订单已终止并退款')
+    fetchData()
+  } catch (err) {
+    ElMessage.error(err.message || '操作失败')
+  }
 }
 
 function handleEditStudent(student, order) {
   currentOrderCode.value = order.code
   Object.assign(studentForm, {
-    id: student.id,
-    name: student.name || '',
-    gender: student.gender || '',
-    height: student.height || '',
-    cloth_size: student.cloth_size || '',
-    birthday: student.birthday || '',
-    grade: student.grade || '',
-    class_name: student.class_name || '',
-    ethnicity: student.ethnicity || '',
-    phone: student.phone || '',
-    school: student.school || '',
-    health: student.health || '',
-    allergy: student.allergy || '',
-    discount: student.discount || '',
-    id_card: student.id_card || '',
+    id: student.id, name: student.name || '', height: student.height || '',
+    gender: student.gender || '', cloth: student.cloth || '', birthday: student.birthday || '',
+    grade: student.grade || '', classes: student.classes || '', minzu: student.minzu || '',
+    mobile: student.mobile || '', idType: student.idType || '', idCard: student.idCard || '',
+    healthStatus: student.healthStatus || '', discount: student.discount || '',
+    education: student.education || '', allergy: student.allergy || '',
   })
   studentDialogVisible.value = true
 }
@@ -387,7 +388,8 @@ function handleEditStudent(student, order) {
 async function handleStudentSubmit() {
   studentSubmitLoading.value = true
   try {
-    await updateOrderStudent({ ...studentForm })
+    const param = { ...studentForm, code: currentOrderCode.value }
+    await updateOrderStudent(param)
     ElMessage.success('更新成功')
     studentDialogVisible.value = false
     fetchData()
@@ -401,11 +403,8 @@ async function handleStudentSubmit() {
 function handleEditGuardian(guardian, order) {
   currentOrderCode.value = order.code
   Object.assign(guardianForm, {
-    id: guardian.id,
-    relationship: guardian.relationship || '',
-    phone: guardian.phone || '',
-    id_type: guardian.id_type || '',
-    id_card: guardian.id_card || '',
+    id: guardian.id, role: guardian.role || '', mobile: guardian.mobile || '',
+    idType: guardian.idType || '', idCard: guardian.idCard || '',
   })
   guardianDialogVisible.value = true
 }
@@ -413,7 +412,8 @@ function handleEditGuardian(guardian, order) {
 async function handleGuardianSubmit() {
   guardianSubmitLoading.value = true
   try {
-    await updateOrderGuardian({ ...guardianForm })
+    const param = { ...guardianForm, code: currentOrderCode.value }
+    await updateOrderGuardian(param)
     ElMessage.success('更新成功')
     guardianDialogVisible.value = false
     fetchData()
@@ -424,41 +424,46 @@ async function handleGuardianSubmit() {
   }
 }
 
-async function handleOrderCommand(command, row) {
-  if (command === 'cancel') {
-    try {
-      await ElMessageBox.confirm('确定要取消此订单吗？', '提示', { type: 'warning' })
-      await changeOrderStatus({ code: row.code, status: 0 })
-      ElMessage.success('订单已取消')
-      fetchData()
-    } catch {}
-  }
+function doMultiExport() {
+  const params = new URLSearchParams()
+  if (exportFilters.education) params.append('education', exportFilters.education)
+  if (exportFilters.courseId) params.append('courseId', exportFilters.courseId)
+  if (exportFilters.courseRuleId) params.append('courseRuleId', exportFilters.courseRuleId)
+  if (exportFilters.status !== '' && exportFilters.status !== null) params.append('status', exportFilters.status)
+  if (exportFilters.personalSchool !== '' && exportFilters.personalSchool !== null) params.append('personalSchool', exportFilters.personalSchool)
+  if (exportFilters.date) params.append('timeCreate', Date.parse(exportFilters.date))
+  params.append('filename', 'totalorders')
+  window.open(`${exportBase}/basic/orders/exportToExcel?${params.toString()}`)
+  multiExportDialogVisible.value = false
 }
 
-async function handleExport() {
+async function handleOfflineUpload(e) {
+  const file = e.target.files[0]
+  if (!file) return
   try {
-    const params = {
-      status: queryParams.status,
-      course_id: queryParams.course_id,
-      personal_school: queryParams.personal_school,
-      filename: '订单导出',
+    const data = await file.arrayBuffer()
+    const workbook = XLSX.read(data)
+    const sheet = workbook.Sheets[workbook.SheetNames[0]]
+    const jsonData = XLSX.utils.sheet_to_json(sheet)
+    for (const row of jsonData) {
+      const params = {
+        course_id: row.courseId || row.course_id,
+        course_rule_id: row.courseRuleId || row.course_rule_id,
+        user_id: row.userId || row.user_id,
+        departure_time: row.departureTime || row.departure_time,
+        original_price: row.originalPrice || row.original_price,
+        discount_price: row.discountPrice || row.discount_price,
+        num: row.num || 1,
+        personal_school: row.personalSchool || row.personal_school || 0,
+      }
+      await offlineEntry(params)
     }
-    const res = await exportOrders(params)
-    const blob = new Blob([res], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
-    saveAs(blob, `订单_${new Date().toISOString().slice(0, 10)}.xlsx`)
-    ElMessage.success('导出成功')
-  } catch {
-    ElMessage.error('导出失败')
-  }
-}
-
-async function handleRefreshAll() {
-  try {
-    await ElMessageBox.confirm('确定要刷新所有支付数据吗？', '提示', { type: 'warning' })
-    await updateAll()
-    ElMessage.success('刷新成功')
+    ElMessage.success(`成功导入 ${jsonData.length} 条订单`)
+    offlineDialogVisible.value = false
     fetchData()
-  } catch {}
+  } catch (err) {
+    ElMessage.error('导入失败: ' + (err.message || '未知错误'))
+  }
 }
 
 onMounted(() => {
@@ -472,8 +477,15 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
 }
-
-.expand-content {
-  padding: 10px 20px;
+.filter-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.filter-label {
+  font-size: 13px;
+  color: #606266;
 }
 </style>

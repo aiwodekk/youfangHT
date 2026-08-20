@@ -4,52 +4,47 @@
       <template #header>
         <div class="card-header">
           <span>课程信息管理</span>
-          <el-button type="primary" @click="handleAdd">
-            <el-icon><Plus /></el-icon> 新增课程
-          </el-button>
         </div>
       </template>
 
       <div class="filter-container">
-        <el-input v-model="queryParams.name" placeholder="课程名称" clearable style="width: 180px" @keyup.enter="fetchData" />
-        <el-input v-model="queryParams.topic" placeholder="课程主题" clearable style="width: 180px" @keyup.enter="fetchData" />
-        <el-button type="primary" @click="fetchData">
-          <el-icon><Search /></el-icon> 搜索
-        </el-button>
-        <el-button @click="resetQuery">
-          <el-icon><Refresh /></el-icon> 重置
-        </el-button>
+        <el-input v-model="queryParams.position" placeholder="请输入查询研学路线" clearable style="width: 180px" @keyup.enter="fetchData" />
+        <el-input v-model="queryParams.name" placeholder="请输入查询课程名称" clearable style="width: 180px" @keyup.enter="fetchData" />
+        <el-input v-model="queryParams.topic" placeholder="请输入查询课程主题" clearable style="width: 180px" @keyup.enter="fetchData" />
+        <el-input v-model="queryParams.student" placeholder="请输入查询学龄段" clearable style="width: 180px" @keyup.enter="fetchData" />
+        <el-button type="primary" @click="fetchData">查询</el-button>
+        <el-button type="primary" @click="resetQuery">显示所有</el-button>
+        <el-button type="primary" @click="handleAdd">创建</el-button>
       </div>
 
-      <el-table :data="tableData" v-loading="loading" border stripe style="width: 100%">
+      <el-table :data="tableData" v-loading="loading" border style="width: 100%">
         <el-table-column type="expand">
           <template #default="{ row }">
             <div class="expand-content">
               <div class="expand-header">
                 <span>路线规则</span>
-                <el-button type="primary" size="small" @click="handleAddRule(row)">
-                  <el-icon><Plus /></el-icon> 新增规则
-                </el-button>
+                <el-button type="primary" size="small" @click="handleAddRule(row)">录入不同出发地</el-button>
               </div>
               <el-table :data="row.rules || []" border size="small" style="width: 100%">
-                <el-table-column prop="departure_location" label="出发地" min-width="120" />
-                <el-table-column prop="departure_time" label="出发时间" min-width="120" />
-                <el-table-column prop="start_time" label="开始时间" min-width="120" />
-                <el-table-column prop="end_time" label="结束时间" min-width="120" />
-                <el-table-column prop="registration_deadline" label="报名截止" min-width="120" />
-                <el-table-column label="个人价(元)" min-width="100">
+                <el-table-column prop="id" label="出发批次序号" width="100" />
+                <el-table-column prop="departure_location" label="出发地" width="120" />
+                <el-table-column prop="departure_time" label="出发时间" width="120" />
+                <el-table-column prop="start_time" label="课程开始时间" width="120" />
+                <el-table-column prop="end_time" label="课程结束时间" width="120" />
+                <el-table-column prop="registration_deadline" label="截止报名时间" width="160" />
+                <el-table-column label="个人报名价格" width="120">
                   <template #default="{ row: rule }">{{ formatPrice(rule.individual_price) }}</template>
                 </el-table-column>
-                <el-table-column label="团购价(元)" min-width="100">
+                <el-table-column label="学校报名价格" width="120">
                   <template #default="{ row: rule }">{{ formatPrice(rule.group_price) }}</template>
                 </el-table-column>
-                <el-table-column label="操作" width="180" fixed="right">
+                <el-table-column prop="wechat_guide_text" label="添加微信引导语" min-width="120" />
+                <el-table-column label="操作" width="170">
                   <template #default="{ row: rule }">
-                    <el-button size="small" type="primary" link @click="handleEditRule(rule, row)">编辑</el-button>
-                    <el-button size="small" type="primary" link @click="handleViewRulePictures(rule)">图片</el-button>
-                    <el-popconfirm title="确定删除?" @confirm="handleDeleteRule(rule)">
+                    <el-button size="small" type="primary" @click="handleEditRule(rule, row)">编辑</el-button>
+                    <el-popconfirm title="确定删除该路线吗？" @confirm="handleDeleteRule(rule)">
                       <template #reference>
-                        <el-button size="small" type="danger" link>删除</el-button>
+                        <el-button size="small" type="primary">删除</el-button>
                       </template>
                     </el-popconfirm>
                   </template>
@@ -58,146 +53,124 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="name" label="课程名称" min-width="150" />
-        <el-table-column prop="topic" label="课程主题" min-width="120" />
-        <el-table-column prop="age_group" label="适龄群体" min-width="100" />
-        <el-table-column prop="duration" label="持续时间" min-width="100" />
-        <el-table-column prop="route" label="路线" min-width="120" />
-        <el-table-column prop="weight" label="权重" width="80" />
-        <el-table-column label="课程图片" min-width="100">
+        <el-table-column prop="id" label="课程ID" width="95" sortable />
+        <el-table-column prop="name" label="课程名称" sortable />
+        <el-table-column prop="topic" label="课程主题" sortable />
+        <el-table-column prop="student" label="适合学龄段" width="125" sortable />
+        <el-table-column prop="durationDay" label="经历白天数" width="110" sortable />
+        <el-table-column prop="durationNight" label="经历夜晚数" width="110" sortable />
+        <el-table-column prop="weight" label="推荐权重" width="110" sortable />
+        <el-table-column prop="position" label="研学路线" sortable />
+        <el-table-column label="操作" width="270">
           <template #default="{ row }">
-            <el-button size="small" type="primary" link @click="handleViewPictures(row)">查看图片</el-button>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="180" fixed="right">
-          <template #default="{ row }">
-            <el-button size="small" type="primary" link @click="handleEdit(row)">编辑</el-button>
-            <el-popconfirm title="确定删除?" @confirm="handleDelete(row)">
+            <el-button size="small" type="primary" @click="handleEdit(row)">编辑</el-button>
+            <el-popconfirm title="确定删除该课程吗？" @confirm="handleDelete(row)">
               <template #reference>
-                <el-button size="small" type="danger" link>删除</el-button>
+                <el-button size="small" type="primary">删除</el-button>
               </template>
             </el-popconfirm>
+            <el-button size="small" type="primary" @click="handleAddRule(row)">录入不同出发地</el-button>
           </template>
         </el-table-column>
       </el-table>
-
-      <div class="pagination-container">
-        <el-pagination
-          v-model:current-page="queryParams.page"
-          v-model:page-size="queryParams.size"
-          :page-sizes="[10, 20, 50]"
-          :total="total"
-          layout="total, sizes, prev, pager, next"
-          @size-change="fetchData"
-          @current-change="fetchData"
-        />
-      </div>
     </el-card>
 
-    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="700px" destroy-on-close>
-      <el-form ref="courseFormRef" :model="courseForm" :rules="courseRules" label-width="100px">
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="课程名称" prop="name">
-              <el-input v-model="courseForm.name" placeholder="请输入课程名称" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="课程主题" prop="topic">
-              <el-input v-model="courseForm.topic" placeholder="请输入课程主题" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="适龄群体" prop="age_group">
-              <el-input v-model="courseForm.age_group" placeholder="如：6-12岁" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="持续时间" prop="duration">
-              <el-input v-model="courseForm.duration" placeholder="如：3天2夜" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="路线" prop="route">
-              <el-input v-model="courseForm.route" placeholder="请输入路线" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="权重" prop="weight">
-              <el-input-number v-model="courseForm.weight" :min="0" :max="9999" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="课程介绍">
-              <el-input v-model="courseForm.introduction" type="textarea" :rows="3" placeholder="请输入课程介绍" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="课程特色">
-              <el-input v-model="courseForm.features" type="textarea" :rows="3" placeholder="请输入课程特色" />
-            </el-form-item>
-          </el-col>
-        </el-row>
+    <el-dialog v-model="dialogVisible" :title="isAdd ? '创建课程' : '修改课程'" width="700px" destroy-on-close @close="handleDialogClose">
+      <el-form ref="courseFormRef" :model="courseForm" :rules="courseRules" label-width="140px">
+        <el-form-item label="课程图片">
+          <div>
+            <input type="file" accept=".jpg,.png,.jpeg" multiple @change="handleFileChange" style="margin-bottom: 8px" />
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <div v-for="(url, index) in pictureUrls" :key="index" style="position: relative">
+                <el-image :src="url" style="width: 100px; height: 100px" fit="cover" />
+                <el-button type="danger" size="small" circle style="position: absolute; top: -8px; right: -8px" @click="removePicture(index)">X</el-button>
+              </div>
+            </div>
+            <el-button v-if="pictureFiles.length > 0" type="primary" size="small" style="margin-top: 8px" :loading="pictureUploading" @click="uploadPictures">上传图片</el-button>
+          </div>
+        </el-form-item>
+        <el-form-item label="课程名称" prop="name">
+          <el-input v-model="courseForm.name" />
+        </el-form-item>
+        <el-form-item label="课程主题" prop="topic">
+          <el-input v-model="courseForm.topic" />
+        </el-form-item>
+        <el-form-item label="适合学龄段" prop="student">
+          <el-input v-model="courseForm.student" />
+        </el-form-item>
+        <el-form-item label="经历白天数（几天）" prop="durationDay">
+          <el-input v-model="courseForm.durationDay" />
+        </el-form-item>
+        <el-form-item label="经历夜晚数（几夜）" prop="durationNight">
+          <el-input v-model="courseForm.durationNight" />
+        </el-form-item>
+        <el-form-item label="研学路线" prop="position">
+          <el-input v-model="courseForm.position" />
+        </el-form-item>
+        <el-form-item label="推荐权重(100以内正整数)" prop="weight">
+          <el-input v-model="courseForm.weight" />
+        </el-form-item>
+        <el-form-item label="课程介绍" prop="introduction">
+          <el-input v-model="courseForm.introduction" type="textarea" :rows="3" />
+        </el-form-item>
+        <el-form-item label="课程特色" prop="feature">
+          <el-input v-model="courseForm.feature" type="textarea" :rows="3" />
+        </el-form-item>
+        <el-form-item label="地点搜索词" prop="schedule">
+          <el-input v-model="courseForm.schedule" />
+        </el-form-item>
+        <el-form-item label="搜索词设置" prop="homeForeign">
+          <el-switch v-model="courseForm.homeForeign" :active-value="1" :inactive-value="0" active-text="国外" inactive-text="国内" />
+        </el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button type="primary" :loading="submitLoading" @click="handleSubmit">确定</el-button>
-        </div>
+        <el-button @click="dialogVisible = false">取 消</el-button>
+        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">确 定</el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="ruleDialogVisible" :title="ruleDialogTitle" width="700px" destroy-on-close>
-      <el-form ref="ruleFormRef" :model="ruleForm" :rules="ruleFormRules" label-width="100px">
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="出发地" prop="departure_location">
-              <el-input v-model="ruleForm.departure_location" placeholder="请输入出发地" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="出发时间" prop="departure_time">
-              <el-input v-model="ruleForm.departure_time" placeholder="如：08:00" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="开始时间" prop="start_time">
-              <el-input v-model="ruleForm.start_time" placeholder="如：2024-07-01" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="结束时间" prop="end_time">
-              <el-input v-model="ruleForm.end_time" placeholder="如：2024-07-03" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="报名截止" prop="registration_deadline">
-              <el-input v-model="ruleForm.registration_deadline" placeholder="如：2024-06-25" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="个人价(分)" prop="individual_price">
-              <el-input-number v-model="ruleForm.individual_price" :min="0" :max="99999999" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="团购价(分)" prop="group_price">
-              <el-input-number v-model="ruleForm.group_price" :min="0" :max="99999999" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="微信提示">
-              <el-input v-model="ruleForm.wechat_guide_text" type="textarea" :rows="2" placeholder="微信引导文案" />
-            </el-form-item>
-          </el-col>
-        </el-row>
+    <el-dialog v-model="ruleDialogVisible" :title="isRuleEdit ? '修改路线' : '创建路线'" width="700px" destroy-on-close @close="handleRuleDialogClose">
+      <el-form ref="ruleFormRef" :model="ruleForm" label-width="140px">
+        <el-form-item label="出发地" prop="departure_location">
+          <el-input v-model="ruleForm.departure_location" />
+        </el-form-item>
+        <el-form-item label="出发时间" prop="departure_time">
+          <el-date-picker v-model="ruleForm.departure_time" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="课程开始时间" prop="start_time">
+          <el-date-picker v-model="ruleForm.start_time" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="课程结束时间" prop="end_time">
+          <el-date-picker v-model="ruleForm.end_time" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="截止报名时间" prop="registration_deadline">
+          <el-date-picker v-model="ruleForm.registration_deadline" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="个人报名价格" prop="individual_price">
+          <el-input v-model="ruleForm.individual_price" />
+        </el-form-item>
+        <el-form-item label="学校报名价格" prop="group_price">
+          <el-input v-model="ruleForm.group_price" />
+        </el-form-item>
+        <el-form-item label="添加微信引导语">
+          <el-input v-model="ruleForm.wechat_guide_text" />
+        </el-form-item>
+        <el-form-item label="领队微信图片">
+          <div>
+            <input type="file" accept=".jpg,.png,.jpeg" multiple @change="handleRuleFileChange" style="margin-bottom: 8px" />
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <div v-for="(url, index) in rulePictureUrls" :key="index" style="position: relative">
+                <el-image :src="url" style="width: 100px; height: 100px" fit="cover" />
+                <el-button type="danger" size="small" circle style="position: absolute; top: -8px; right: -8px" @click="removeRulePicture(index)">X</el-button>
+              </div>
+            </div>
+            <el-button v-if="rulePictureFiles.length > 0" type="primary" size="small" style="margin-top: 8px" :loading="rulePictureUploading" @click="uploadRulePictures">上传图片</el-button>
+          </div>
+        </el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="ruleDialogVisible = false">取消</el-button>
-          <el-button type="primary" :loading="ruleSubmitLoading" @click="handleRuleSubmit">确定</el-button>
-        </div>
+        <el-button @click="ruleDialogVisible = false">取 消</el-button>
+        <el-button type="primary" :loading="ruleSubmitLoading" @click="handleRuleSubmit">确 定</el-button>
       </template>
     </el-dialog>
 
@@ -220,74 +193,65 @@
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
-import { Plus, Search, Refresh } from '@element-plus/icons-vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import {
   getCourses, createCourse, updateCourse, deleteCourse,
   getCoursePictures, addCoursePictures, deleteCoursePictures,
   getCourseRules, addCourseRules, updateCourseRule, deleteCourseRule,
   getCourseRulePictures, addCourseRulePictures, deleteCourseRulePictures,
 } from '@/api/course'
-import { getImageUrl } from '@/api/file'
+import { uploadImage, getImageUrl } from '@/api/file'
 import { formatPrice } from '@/utils/format'
 
 const loading = ref(false)
 const submitLoading = ref(false)
 const ruleSubmitLoading = ref(false)
 const tableData = ref([])
-const total = ref(0)
 
 const queryParams = reactive({
+  position: '',
   name: '',
   topic: '',
-  page: 1,
-  size: 10,
+  student: '',
 })
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('新增课程')
-const isEdit = ref(false)
-
+const isAdd = ref(true)
 const courseFormRef = ref(null)
 const courseForm = reactive({
-  id: null,
-  name: '',
-  topic: '',
-  age_group: '',
-  duration: '',
-  route: '',
-  weight: 0,
-  introduction: '',
-  features: '',
+  id: null, name: '', topic: '', student: '', durationDay: '', durationNight: '',
+  position: '', weight: '', introduction: '', feature: '', schedule: '', homeForeign: 0,
 })
 
 const courseRules = {
   name: [{ required: true, message: '请输入课程名称', trigger: 'blur' }],
   topic: [{ required: true, message: '请输入课程主题', trigger: 'blur' }],
+  student: [{ required: true, message: '请输入适合学龄段', trigger: 'blur' }],
+  durationDay: [{ required: true, message: '请输入经历白天数', trigger: 'blur' }],
+  durationNight: [{ required: true, message: '请输入经历夜晚数', trigger: 'blur' }],
+  position: [{ required: true, message: '请输入研学路线', trigger: 'blur' }],
+  weight: [{ required: true, message: '请输入推荐权重', trigger: 'blur' }],
+  introduction: [{ required: true, message: '请输入课程介绍', trigger: 'blur' }],
+  feature: [{ required: true, message: '请输入课程特色', trigger: 'blur' }],
 }
 
+const pictureFiles = ref([])
+const pictureUrls = ref([])
+const pictureUploading = ref(false)
+
 const ruleDialogVisible = ref(false)
-const ruleDialogTitle = ref('新增规则')
 const isRuleEdit = ref(false)
 const currentCourseId = ref(null)
-
 const ruleFormRef = ref(null)
 const ruleForm = reactive({
-  id: null,
-  departure_location: '',
-  departure_time: '',
-  start_time: '',
-  end_time: '',
-  registration_deadline: '',
-  individual_price: 0,
-  group_price: 0,
+  id: null, departure_location: '', departure_time: '', start_time: '',
+  end_time: '', registration_deadline: '', individual_price: '', group_price: '',
   wechat_guide_text: '',
 })
 
-const ruleFormRules = {
-  departure_location: [{ required: true, message: '请输入出发地', trigger: 'blur' }],
-  departure_time: [{ required: true, message: '请输入出发时间', trigger: 'blur' }],
-}
+const rulePictureFiles = ref([])
+const rulePictureUrls = ref([])
+const rulePictureUploading = ref(false)
 
 const pictureDialogVisible = ref(false)
 const currentPictures = ref([])
@@ -295,9 +259,13 @@ const currentPictures = ref([])
 async function fetchData() {
   loading.value = true
   try {
-    const res = await getCourses(queryParams)
+    const params = {}
+    if (queryParams.position) params.position = queryParams.position
+    if (queryParams.name) params.name = queryParams.name
+    if (queryParams.topic) params.topic = queryParams.topic
+    if (queryParams.student) params.student = queryParams.student
+    const res = await getCourses(params)
     const items = res.data?.items || res.data || []
-    total.value = res.data?.total || items.length
     const courses = Array.isArray(items) ? items : []
     for (const course of courses) {
       try {
@@ -316,37 +284,78 @@ async function fetchData() {
 }
 
 function resetQuery() {
+  queryParams.position = ''
   queryParams.name = ''
   queryParams.topic = ''
-  queryParams.page = 1
+  queryParams.student = ''
   fetchData()
 }
 
 function handleAdd() {
-  isEdit.value = false
-  dialogTitle.value = '新增课程'
+  isAdd.value = true
   Object.assign(courseForm, {
-    id: null, name: '', topic: '', age_group: '', duration: '',
-    route: '', weight: 0, introduction: '', features: '',
+    id: null, name: '', topic: '', student: '', durationDay: '', durationNight: '',
+    position: '', weight: '', introduction: '', feature: '', schedule: '', homeForeign: 0,
   })
+  pictureFiles.value = []
+  pictureUrls.value = []
   dialogVisible.value = true
 }
 
 function handleEdit(row) {
-  isEdit.value = true
-  dialogTitle.value = '编辑课程'
+  isAdd.value = false
   Object.assign(courseForm, {
-    id: row.id,
-    name: row.name,
-    topic: row.topic,
-    age_group: row.age_group,
-    duration: row.duration,
-    route: row.route,
-    weight: row.weight || 0,
-    introduction: row.introduction || '',
-    features: row.features || '',
+    id: row.id, name: row.name || '', topic: row.topic || '', student: row.student || '',
+    durationDay: row.durationDay || '', durationNight: row.durationNight || '',
+    position: row.position || '', weight: row.weight || '',
+    introduction: row.introduction || '', feature: row.feature || '',
+    schedule: row.schedule || '', homeForeign: row.homeForeign || 0,
   })
+  pictureFiles.value = []
+  pictureUrls.value = []
   dialogVisible.value = true
+}
+
+function handleDialogClose() {
+  pictureFiles.value = []
+  pictureUrls.value = []
+}
+
+function handleFileChange(e) {
+  pictureFiles.value = []
+  pictureUrls.value = []
+  for (let i = 0; i < e.target.files.length; i++) {
+    pictureFiles.value.push(e.target.files[i])
+    pictureUrls.value.push(URL.createObjectURL(e.target.files[i]))
+  }
+}
+
+function removePicture(index) {
+  pictureFiles.value.splice(index, 1)
+  pictureUrls.value.splice(index, 1)
+}
+
+async function uploadPictures() {
+  pictureUploading.value = true
+  try {
+    const uploadedUrls = []
+    for (const file of pictureFiles.value) {
+      const res = await uploadImage(file)
+      if (res.code === 200 && res.data) {
+        uploadedUrls.push(res.data)
+      }
+    }
+    if (courseForm.id && uploadedUrls.length > 0) {
+      await addCoursePictures(courseForm.id, uploadedUrls)
+    }
+    ElMessage.success('图片上传成功')
+    pictureFiles.value = []
+    pictureUrls.value = uploadedUrls.map(u => getImageUrl(u))
+  } catch {
+    ElMessage.error('图片上传失败')
+  } finally {
+    pictureUploading.value = false
+  }
 }
 
 async function handleSubmit() {
@@ -357,13 +366,13 @@ async function handleSubmit() {
     submitLoading.value = true
     try {
       const data = { ...courseForm }
-      if (isEdit.value) {
-        await updateCourse(courseForm.id, data)
-        ElMessage.success('更新成功')
-      } else {
+      if (isAdd.value) {
         const { id, ...createData } = data
         await createCourse(createData)
         ElMessage.success('创建成功')
+      } else {
+        await updateCourse(courseForm.id, data)
+        ElMessage.success('更新成功')
       }
       dialogVisible.value = false
       fetchData()
@@ -387,60 +396,93 @@ async function handleDelete(row) {
 
 function handleAddRule(course) {
   isRuleEdit.value = false
-  ruleDialogTitle.value = '新增规则'
   currentCourseId.value = course.id
   Object.assign(ruleForm, {
     id: null, departure_location: '', departure_time: '', start_time: '',
-    end_time: '', registration_deadline: '', individual_price: 0, group_price: 0,
+    end_time: '', registration_deadline: '', individual_price: '', group_price: '',
     wechat_guide_text: '',
   })
+  rulePictureFiles.value = []
+  rulePictureUrls.value = []
   ruleDialogVisible.value = true
 }
 
 function handleEditRule(rule, course) {
   isRuleEdit.value = true
-  ruleDialogTitle.value = '编辑规则'
   currentCourseId.value = course.id
   Object.assign(ruleForm, {
     id: rule.id,
-    departure_location: rule.departure_location,
-    departure_time: rule.departure_time,
-    start_time: rule.start_time,
-    end_time: rule.end_time,
-    registration_deadline: rule.registration_deadline,
-    individual_price: rule.individual_price || 0,
-    group_price: rule.group_price || 0,
+    departure_location: rule.departure_location || '',
+    departure_time: rule.departure_time || '',
+    start_time: rule.start_time || '',
+    end_time: rule.end_time || '',
+    registration_deadline: rule.registration_deadline || '',
+    individual_price: rule.individual_price || '',
+    group_price: rule.group_price || '',
     wechat_guide_text: rule.wechat_guide_text || '',
   })
+  rulePictureFiles.value = []
+  rulePictureUrls.value = []
   ruleDialogVisible.value = true
 }
 
-async function handleRuleSubmit() {
-  const formEl = ruleFormRef.value
-  if (!formEl) return
-  await formEl.validate(async (valid) => {
-    if (!valid) return
-    ruleSubmitLoading.value = true
-    try {
-      const data = {
-        ...ruleForm,
-        course_id: currentCourseId.value,
+function handleRuleDialogClose() {
+  rulePictureFiles.value = []
+  rulePictureUrls.value = []
+}
+
+function handleRuleFileChange(e) {
+  rulePictureFiles.value = []
+  rulePictureUrls.value = []
+  for (let i = 0; i < e.target.files.length; i++) {
+    rulePictureFiles.value.push(e.target.files[i])
+    rulePictureUrls.value.push(URL.createObjectURL(e.target.files[i]))
+  }
+}
+
+function removeRulePicture(index) {
+  rulePictureFiles.value.splice(index, 1)
+  rulePictureUrls.value.splice(index, 1)
+}
+
+async function uploadRulePictures() {
+  rulePictureUploading.value = true
+  try {
+    const uploadedUrls = []
+    for (const file of rulePictureFiles.value) {
+      const res = await uploadImage(file)
+      if (res.code === 200 && res.data) {
+        uploadedUrls.push(res.data)
       }
-      if (isRuleEdit.value) {
-        await updateCourseRule(ruleForm.id, data)
-        ElMessage.success('更新成功')
-      } else {
-        await addCourseRules([data])
-        ElMessage.success('创建成功')
-      }
-      ruleDialogVisible.value = false
-      fetchData()
-    } catch (err) {
-      ElMessage.error(err.message || '操作失败')
-    } finally {
-      ruleSubmitLoading.value = false
     }
-  })
+    ElMessage.success('领队微信图片上传成功')
+    rulePictureFiles.value = []
+    rulePictureUrls.value = uploadedUrls.map(u => getImageUrl(u))
+  } catch {
+    ElMessage.error('图片上传失败')
+  } finally {
+    rulePictureUploading.value = false
+  }
+}
+
+async function handleRuleSubmit() {
+  submitLoading.value = true
+  try {
+    const data = { ...ruleForm, course_id: currentCourseId.value }
+    if (isRuleEdit.value) {
+      await updateCourseRule(ruleForm.id, data)
+      ElMessage.success('更新成功')
+    } else {
+      await addCourseRules([data])
+      ElMessage.success('创建成功')
+    }
+    ruleDialogVisible.value = false
+    fetchData()
+  } catch (err) {
+    ElMessage.error(err.message || '操作失败')
+  } finally {
+    submitLoading.value = false
+  }
 }
 
 async function handleDeleteRule(rule) {
@@ -464,17 +506,6 @@ async function handleViewPictures(course) {
   }
 }
 
-async function handleViewRulePictures(rule) {
-  try {
-    const res = await getCourseRulePictures(rule.id)
-    currentPictures.value = res.data || []
-    pictureDialogVisible.value = true
-  } catch {
-    currentPictures.value = []
-    pictureDialogVisible.value = true
-  }
-}
-
 onMounted(() => {
   fetchData()
 })
@@ -486,11 +517,9 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
 }
-
 .expand-content {
   padding: 10px 20px;
 }
-
 .expand-header {
   display: flex;
   justify-content: space-between;
@@ -498,13 +527,11 @@ onMounted(() => {
   margin-bottom: 10px;
   font-weight: bold;
 }
-
 .picture-list {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
-
 .picture-item {
   width: 120px;
   height: 120px;
