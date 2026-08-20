@@ -13,8 +13,8 @@
         <el-input v-model="queryParams.topic" placeholder="请输入查询课程主题" clearable style="width: 180px" @keyup.enter="fetchData" />
         <el-input v-model="queryParams.student" placeholder="请输入查询学龄段" clearable style="width: 180px" @keyup.enter="fetchData" />
         <el-button type="primary" @click="fetchData">查询</el-button>
-        <el-button type="primary" @click="resetQuery">显示所有</el-button>
-        <el-button type="primary" @click="handleAdd">创建</el-button>
+        <el-button @click="resetQuery">显示所有</el-button>
+        <el-button type="success" @click="handleAdd">创建</el-button>
       </div>
 
       <el-table :data="tableData" v-loading="loading" border style="width: 100%">
@@ -41,10 +41,10 @@
                 <el-table-column prop="wechat_guide_text" label="添加微信引导语" min-width="120" />
                 <el-table-column label="操作" width="170">
                   <template #default="{ row: rule }">
-                    <el-button size="small" type="primary" @click="handleEditRule(rule, row)">编辑</el-button>
+                    <el-button size="small" type="primary" link @click="handleEditRule(rule, row)">编辑</el-button>
                     <el-popconfirm title="确定删除该路线吗？" @confirm="handleDeleteRule(rule)">
                       <template #reference>
-                        <el-button size="small" type="primary">删除</el-button>
+                        <el-button size="small" type="danger" link>删除</el-button>
                       </template>
                     </el-popconfirm>
                   </template>
@@ -63,13 +63,13 @@
         <el-table-column prop="position" label="研学路线" sortable />
         <el-table-column label="操作" width="270">
           <template #default="{ row }">
-            <el-button size="small" type="primary" @click="handleEdit(row)">编辑</el-button>
+            <el-button size="small" type="primary" link @click="handleEdit(row)">编辑</el-button>
             <el-popconfirm title="确定删除该课程吗？" @confirm="handleDelete(row)">
               <template #reference>
-                <el-button size="small" type="primary">删除</el-button>
+                <el-button size="small" type="danger" link>删除</el-button>
               </template>
             </el-popconfirm>
-            <el-button size="small" type="primary" @click="handleAddRule(row)">录入不同出发地</el-button>
+            <el-button size="small" type="success" link @click="handleAddRule(row)">录入不同出发地</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -79,11 +79,11 @@
       <el-form ref="courseFormRef" :model="courseForm" :rules="courseRules" label-width="140px">
         <el-form-item label="课程图片">
           <div>
-            <input type="file" accept=".jpg,.png,.jpeg" multiple @change="handleFileChange" style="margin-bottom: 8px" />
-            <div style="display: flex; flex-wrap: wrap; gap: 8px">
-              <div v-for="(url, index) in pictureUrls" :key="index" style="position: relative">
+            <input type="file" accept=".jpg,.png,.jpeg" multiple @change="handleFileChange" class="file-input" />
+            <div class="image-preview-list">
+              <div v-for="(url, index) in pictureUrls" :key="index" class="image-preview-item">
                 <el-image :src="url" style="width: 100px; height: 100px" fit="cover" />
-                <el-button type="danger" size="small" circle style="position: absolute; top: -8px; right: -8px" @click="removePicture(index)">X</el-button>
+                <el-button type="danger" size="small" circle class="remove-btn" @click="removePicture(index)">X</el-button>
               </div>
             </div>
             <el-button v-if="pictureFiles.length > 0" type="primary" size="small" style="margin-top: 8px" :loading="pictureUploading" @click="uploadPictures">上传图片</el-button>
@@ -157,11 +157,11 @@
         </el-form-item>
         <el-form-item label="领队微信图片">
           <div>
-            <input type="file" accept=".jpg,.png,.jpeg" multiple @change="handleRuleFileChange" style="margin-bottom: 8px" />
-            <div style="display: flex; flex-wrap: wrap; gap: 8px">
-              <div v-for="(url, index) in rulePictureUrls" :key="index" style="position: relative">
+            <input type="file" accept=".jpg,.png,.jpeg" multiple @change="handleRuleFileChange" class="file-input" />
+            <div class="image-preview-list">
+              <div v-for="(url, index) in rulePictureUrls" :key="index" class="image-preview-item">
                 <el-image :src="url" style="width: 100px; height: 100px" fit="cover" />
-                <el-button type="danger" size="small" circle style="position: absolute; top: -8px; right: -8px" @click="removeRulePicture(index)">X</el-button>
+                <el-button type="danger" size="small" circle class="remove-btn" @click="removeRulePicture(index)">X</el-button>
               </div>
             </div>
             <el-button v-if="rulePictureFiles.length > 0" type="primary" size="small" style="margin-top: 8px" :loading="rulePictureUploading" @click="uploadRulePictures">上传图片</el-button>
@@ -516,16 +516,22 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  font-size: 16px;
+  font-weight: 600;
 }
 .expand-content {
-  padding: 10px 20px;
+  padding: 12px 20px;
 }
 .expand-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
-  font-weight: bold;
+  margin-bottom: 12px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #303133;
+  padding-left: 8px;
+  border-left: 3px solid #409eff;
 }
 .picture-list {
   display: flex;
@@ -535,7 +541,11 @@ onMounted(() => {
 .picture-item {
   width: 120px;
   height: 120px;
-  border-radius: 4px;
-  border: 1px solid #eee;
+  border-radius: 6px;
+  border: 1px solid #ebeef5;
+  overflow: hidden;
+}
+.file-input {
+  margin-bottom: 8px;
 }
 </style>

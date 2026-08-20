@@ -4,11 +4,11 @@
       <template #header>
         <div class="card-header">
           <span>订单信息管理</span>
-          <div>
+          <div class="header-actions">
             <el-button type="primary" @click="getOrders">显示所有</el-button>
-            <el-button type="primary" @click="exportDialogVisible = true">导出数据库表</el-button>
-            <el-button type="primary" @click="multiExportDialogVisible = true">多条件导出数据表</el-button>
-            <el-button type="primary" @click="offlineDialogVisible = true">上传线下订单</el-button>
+            <el-button @click="exportDialogVisible = true">导出数据库表</el-button>
+            <el-button @click="multiExportDialogVisible = true">多条件导出数据表</el-button>
+            <el-button @click="offlineDialogVisible = true">上传线下订单</el-button>
           </div>
         </div>
       </template>
@@ -53,8 +53,8 @@
       <el-table :data="tableData" v-loading="loading" border style="width: 100%">
         <el-table-column type="expand">
           <template #default="{ row }">
-            <div style="padding: 10px 20px">
-              <div style="font-weight: bold; margin-bottom: 8px">学生信息</div>
+            <div class="expand-section">
+              <div class="expand-title">学生信息</div>
               <el-table :data="row.studentData || []" border size="small" style="width: 100%">
                 <el-table-column prop="id" label="id" width="60" />
                 <el-table-column prop="name" label="姓名" width="80" />
@@ -74,11 +74,11 @@
                 <el-table-column prop="allergy" label="过敏史" min-width="100" />
                 <el-table-column label="操作" width="100">
                   <template #default="{ row: student }">
-                    <el-button size="small" type="primary" @click="handleEditStudent(student, row)">编辑</el-button>
+                    <el-button size="small" type="primary" link @click="handleEditStudent(student, row)">编辑</el-button>
                   </template>
                 </el-table-column>
               </el-table>
-              <div style="font-weight: bold; margin: 8px 0">陪同人信息</div>
+              <div class="expand-title" style="margin-top: 12px">陪同人信息</div>
               <el-table :data="row.guardianData || []" border size="small" style="width: 100%">
                 <el-table-column prop="id" label="id" width="60" />
                 <el-table-column prop="role" label="关系" width="60" />
@@ -87,7 +87,7 @@
                 <el-table-column prop="idCard" label="身份证号" width="175" />
                 <el-table-column label="操作" width="100">
                   <template #default="{ row: guardian }">
-                    <el-button size="small" type="primary" @click="handleEditGuardian(guardian, row)">编辑</el-button>
+                    <el-button size="small" type="primary" link @click="handleEditGuardian(guardian, row)">编辑</el-button>
                   </template>
                 </el-table-column>
               </el-table>
@@ -177,11 +177,23 @@
     </el-dialog>
 
     <el-dialog v-model="exportDialogVisible" title="导出数据库表" width="500px">
-      <div><a :href="exportBase + '/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+orders%3B&filename=orders'" target="_blank" style="color:#409eff">订单数据表</a></div>
-      <div><a :href="exportBase + '/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+order_student%3B&filename=order_student'" target="_blank" style="color:#409eff">订单学生关系数据表</a></div>
-      <div><a :href="exportBase + '/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+order_guardian%3B&filename=order_guardian'" target="_blank" style="color:#409eff">订单家长关系数据表</a></div>
-      <div><a :href="exportBase + '/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+students%3B&filename=students'" target="_blank" style="color:#409eff">学生数据表</a></div>
-      <div><a :href="exportBase + '/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+guardian%3B&filename=guardian'" target="_blank" style="color:#409eff">家长数据表</a></div>
+      <div class="export-link-list">
+        <a :href="exportBase + '/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+orders%3B&filename=orders'" target="_blank" class="export-link-item">
+          <el-icon><Document /></el-icon> 订单数据表
+        </a>
+        <a :href="exportBase + '/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+order_student%3B&filename=order_student'" target="_blank" class="export-link-item">
+          <el-icon><Document /></el-icon> 订单学生关系数据表
+        </a>
+        <a :href="exportBase + '/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+order_guardian%3B&filename=order_guardian'" target="_blank" class="export-link-item">
+          <el-icon><Document /></el-icon> 订单家长关系数据表
+        </a>
+        <a :href="exportBase + '/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+students%3B&filename=students'" target="_blank" class="export-link-item">
+          <el-icon><Document /></el-icon> 学生数据表
+        </a>
+        <a :href="exportBase + '/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+guardian%3B&filename=guardian'" target="_blank" class="export-link-item">
+          <el-icon><Document /></el-icon> 家长数据表
+        </a>
+      </div>
     </el-dialog>
 
     <el-dialog v-model="multiExportDialogVisible" title="多条件导出数据表" width="600px">
@@ -220,9 +232,11 @@
 
     <el-dialog v-model="offlineDialogVisible" title="上传线下订单" width="500px">
       <div style="margin-bottom: 16px">
-        <a :href="exportBase + '/basic/orders/excel/1'" target="_blank" style="color: #409eff">下载模板</a>
+        <el-link type="primary" :href="exportBase + '/basic/orders/excel/1'" target="_blank" :underline="false">
+          <el-icon><Download /></el-icon> 下载模板
+        </el-link>
       </div>
-      <input type="file" accept=".xls,.xlsx" @change="handleOfflineUpload" />
+      <input type="file" accept=".xls,.xlsx" class="file-input" @change="handleOfflineUpload" />
     </el-dialog>
   </div>
 </template>
@@ -476,7 +490,15 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  font-size: 16px;
+  font-weight: 600;
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+  }
 }
+
 .filter-container {
   display: flex;
   flex-wrap: wrap;
@@ -484,8 +506,38 @@ onMounted(() => {
   align-items: center;
   margin-bottom: 16px;
 }
+
 .filter-label {
   font-size: 13px;
   color: #606266;
+  white-space: nowrap;
+}
+
+.export-link-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.export-link-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  color: #409eff;
+  text-decoration: none;
+  font-size: 14px;
+  border-radius: 6px;
+  transition: all 0.2s;
+
+  &:hover {
+    background: #ecf5ff;
+    color: #337ecc;
+  }
+}
+
+.file-input {
+  display: block;
+  padding: 8px 0;
 }
 </style>

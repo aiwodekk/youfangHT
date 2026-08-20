@@ -9,7 +9,7 @@
       </el-header>
       <el-main class="layout-main">
         <router-view v-slot="{ Component }">
-          <transition name="fade" mode="out-in">
+          <transition name="slide-fade" mode="out-in">
             <component :is="Component" />
           </transition>
         </router-view>
@@ -37,8 +37,9 @@ const appStore = useAppStore()
 
 .layout-aside {
   background-color: #304156;
-  transition: width 0.3s;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   overflow: hidden;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
 }
 
 .layout-header {
@@ -47,30 +48,21 @@ const appStore = useAppStore()
   padding: 0;
   height: 50px;
   line-height: 50px;
+  z-index: 1;
 }
 
 .layout-main {
   background: #f0f2f5;
-  padding: 20px;
+  padding: 16px;
   overflow-y: auto;
 }
 
 .layout-footer {
-  background: #fff;
+  background: #fafafa;
   text-align: center;
   font-size: 12px;
   color: #999;
   line-height: 40px;
-  border-top: 1px solid #eee;
-}
-
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
+  border-top: 1px solid #f0f0f0;
 }
 </style>

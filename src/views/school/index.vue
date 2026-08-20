@@ -4,7 +4,7 @@
       <template #header>
         <div class="card-header">
           <span>学校管理</span>
-          <el-button type="primary" @click="handleAdd">添加学校</el-button>
+          <el-button type="success" @click="handleAdd">添加学校</el-button>
         </div>
       </template>
 
@@ -13,10 +13,10 @@
         <el-table-column prop="school_name" label="学校名称" sortable />
         <el-table-column label="操作" width="170">
           <template #default="{ row }">
-            <el-button size="small" type="primary" @click="handleEdit(row)">编辑</el-button>
+            <el-button size="small" type="primary" link @click="handleEdit(row)">编辑</el-button>
             <el-popconfirm title="确定删除该学校吗？" @confirm="handleDelete(row)">
               <template #reference>
-                <el-button size="small" type="primary">删除</el-button>
+                <el-button size="small" type="danger" link>删除</el-button>
               </template>
             </el-popconfirm>
           </template>
@@ -120,5 +120,7 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  font-size: 16px;
+  font-weight: 600;
 }
 </style>

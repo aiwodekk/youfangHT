@@ -2,7 +2,9 @@
   <div class="page-container">
     <el-card>
       <template #header>
-        <span>修改密码</span>
+        <div class="card-header">
+          <span>修改密码</span>
+        </div>
       </template>
       <el-form
         ref="formRef"
@@ -88,3 +90,13 @@ async function handleSubmit() {
   })
 }
 </script>
+
+<style scoped lang="scss">
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 600;
+}
+</style>

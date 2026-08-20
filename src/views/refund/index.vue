@@ -2,7 +2,9 @@
   <div class="page-container">
     <el-card>
       <template #header>
-        <span>退款管理</span>
+        <div class="card-header">
+          <span>退款管理</span>
+        </div>
       </template>
 
       <div class="filter-container">
@@ -26,16 +28,16 @@
           <el-option label="其他" :value="9" />
         </el-select>
         <el-button type="primary" @click="handleSearch">查询</el-button>
-        <el-button type="primary" @click="handleReset">显示所有</el-button>
+        <el-button @click="handleReset">显示所有</el-button>
       </div>
 
       <el-table :data="tableData" v-loading="loading" border style="width: 100%">
         <el-table-column type="expand">
           <template #default="{ row }">
-            <div style="padding: 10px 20px">
-              <div style="font-weight: bold; margin-bottom: 8px">订单信息</div>
-              <div>订单编号: {{ row.code }}</div>
-              <div>学生信息:</div>
+            <div class="expand-section">
+              <div class="expand-title">订单信息</div>
+              <div class="expand-detail">订单编号: {{ row.code }}</div>
+              <div class="expand-title" style="margin-top: 8px">学生信息</div>
               <el-table :data="row.studentData || []" border size="small" style="width: 100%">
                 <el-table-column prop="id" label="id" width="60" />
                 <el-table-column prop="name" label="姓名" width="80" />
@@ -48,7 +50,7 @@
                 <el-table-column prop="education" label="学校" min-width="100" />
                 <el-table-column prop="allergy" label="过敏史" min-width="100" />
               </el-table>
-              <div>陪同人信息:</div>
+              <div class="expand-title" style="margin-top: 8px">陪同人信息</div>
               <el-table :data="row.guardianData || []" border size="small" style="width: 100%">
                 <el-table-column prop="id" label="id" width="60" />
                 <el-table-column prop="role" label="关系" width="60" />
@@ -77,11 +79,11 @@
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="{ row }">
             <template v-if="row.status === 5">
-              <el-button size="small" type="primary" @click="handleAgree(row)">同意退款</el-button>
-              <el-button size="small" type="primary" @click="handleReject(row)">商家拒绝</el-button>
+              <el-button size="small" type="success" link @click="handleAgree(row)">同意退款</el-button>
+              <el-button size="small" type="danger" link @click="handleReject(row)">商家拒绝</el-button>
             </template>
             <template v-else>
-              <span style="color: #999; font-size: 12px">无待退款订单</span>
+              <span class="no-action-text">无待退款订单</span>
             </template>
           </template>
         </el-table-column>
@@ -275,6 +277,14 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 600;
+}
+
 .filter-container {
   display: flex;
   flex-wrap: wrap;
@@ -282,8 +292,21 @@ onMounted(() => {
   align-items: center;
   margin-bottom: 16px;
 }
+
 .filter-label {
   font-size: 13px;
   color: #606266;
+  white-space: nowrap;
+}
+
+.expand-detail {
+  font-size: 14px;
+  color: #606266;
+  padding: 4px 0;
+}
+
+.no-action-text {
+  color: #999;
+  font-size: 12px;
 }
 </style>

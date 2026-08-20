@@ -2,6 +2,9 @@
   <div class="login-container">
     <div class="login-card">
       <div class="login-header">
+        <div class="login-logo">
+          <img src="@/assets/logo.svg" alt="Logo" width="48" height="48" />
+        </div>
         <h2>研学旅行业务后台管理系统</h2>
         <p>北师研学系统</p>
       </div>
@@ -93,24 +96,70 @@ async function handleLogin() {
   align-items: center;
   justify-content: center;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 50%;
+    top: -200px;
+    right: -100px;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 50%;
+    bottom: -150px;
+    left: -100px;
+  }
 }
 
 .login-card {
   width: 420px;
   padding: 40px;
   background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+  position: relative;
+  z-index: 1;
+  animation: cardEnter 0.5s ease-out;
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .login-header {
   text-align: center;
-  margin-bottom: 30px;
+  margin-bottom: 32px;
+
+  .login-logo {
+    margin-bottom: 16px;
+    img {
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+    }
+  }
 
   h2 {
     font-size: 22px;
     color: #333;
     margin-bottom: 8px;
+    font-weight: 600;
   }
 
   p {
@@ -120,8 +169,28 @@ async function handleLogin() {
 }
 
 .login-form {
+  .el-input {
+    :deep(.el-input__wrapper) {
+      border-radius: 8px;
+      box-shadow: 0 0 0 1px #dcdfe6 inset;
+      transition: all 0.2s;
+
+      &:hover {
+        box-shadow: 0 0 0 1px #c0c4cc inset;
+      }
+
+      &.is-focus {
+        box-shadow: 0 0 0 1px #409eff inset;
+      }
+    }
+  }
+
   .login-btn {
     width: 100%;
+    height: 44px;
+    border-radius: 8px;
+    font-size: 16px;
+    letter-spacing: 2px;
   }
 }
 </style>

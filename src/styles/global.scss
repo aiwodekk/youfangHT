@@ -8,6 +8,7 @@ html, body, #app {
   width: 100%;
   height: 100%;
   font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
+  color: #333;
 }
 
 ::-webkit-scrollbar {
@@ -16,24 +17,62 @@ html, body, #app {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #dcdfe6;
+  background-color: #c1c1c1;
   border-radius: 3px;
+  &:hover {
+    background-color: #a8a8a8;
+  }
 }
 
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.el-table__expanded-cell {
-  padding: 12px 20px !important;
+/* Card */
+.el-card {
+  border-radius: 8px;
+  border: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  .el-card__header {
+    border-bottom: 1px solid #f0f0f0;
+    padding: 14px 20px;
+  }
 }
 
+/* Table */
+.el-table {
+  --el-table-border-color: #ebeef5;
+  border-radius: 6px;
+  overflow: hidden;
+  .el-table__header th {
+    background: #fafafa;
+    color: #606266;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .el-table__row:hover > td {
+    background: #f5f7fa !important;
+  }
+}
+
+.el-table__expanded-cell {
+  padding: 12px 20px !important;
+  background: #fafcff !important;
+}
+
+/* Table action buttons - consistent link style */
+.el-table .el-button--small.is-link {
+  font-size: 13px;
+}
+
+/* Pagination */
 .pagination-container {
   display: flex;
   justify-content: flex-end;
-  padding: 16px 0;
+  padding: 16px 0 4px;
 }
 
+/* Filter */
 .filter-container {
   margin-bottom: 16px;
   display: flex;
@@ -42,14 +81,129 @@ html, body, #app {
   align-items: center;
 }
 
+.filter-label {
+  font-size: 13px;
+  color: #606266;
+  white-space: nowrap;
+}
+
+/* Page */
 .page-container {
   padding: 20px;
   height: 100%;
   overflow-y: auto;
 }
 
+/* Dialog */
 .dialog-footer {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+}
+
+.el-dialog {
+  border-radius: 8px;
+  .el-dialog__header {
+    border-bottom: 1px solid #f0f0f0;
+    padding-bottom: 16px;
+    margin-right: 0;
+  }
+  .el-dialog__footer {
+    border-top: 1px solid #f0f0f0;
+    padding-top: 16px;
+  }
+}
+
+/* Link styles for export/download */
+.export-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  color: #409eff;
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.2s;
+  &:hover {
+    color: #337ecc;
+  }
+}
+
+/* Upload area */
+.upload-area {
+  border: 1px dashed #d9d9d9;
+  border-radius: 6px;
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  &:hover {
+    border-color: #409eff;
+  }
+}
+
+/* Expand section */
+.expand-section {
+  padding: 12px 20px;
+  background: #fafcff;
+  border-radius: 4px;
+  margin: 0 12px;
+}
+.expand-title {
+  font-weight: 600;
+  font-size: 14px;
+  color: #303133;
+  margin-bottom: 10px;
+  padding-left: 8px;
+  border-left: 3px solid #409eff;
+}
+
+/* Image preview in dialogs */
+.image-preview-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+.image-preview-item {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid #ebeef5;
+  transition: box-shadow 0.2s;
+  &:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+  .remove-btn {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 1;
+  }
+}
+
+/* Animations */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.25s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.slide-fade-enter-active {
+  transition: all 0.3s ease-out;
+}
+.slide-fade-leave-active {
+  transition: all 0.2s ease-in;
+}
+.slide-fade-enter-from {
+  transform: translateY(10px);
+  opacity: 0;
+}
+.slide-fade-leave-to {
+  opacity: 0;
 }

@@ -5,13 +5,20 @@
         <Fold v-if="!appStore.sidebarCollapsed" />
         <Expand v-else />
       </el-icon>
-      <span class="header-title">研学旅行业务后台管理系统</span>
+      <el-breadcrumb separator="/">
+        <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
+        <el-breadcrumb-item v-if="currentRoute.meta?.title">
+          {{ currentRoute.meta.title }}
+        </el-breadcrumb-item>
+      </el-breadcrumb>
     </div>
     <div class="header-right">
       <el-dropdown trigger="click" @command="handleCommand">
         <span class="user-info">
-          <el-icon><User /></el-icon>
-          {{ userStore.userInfo?.username || '管理员' }}
+          <el-avatar :size="28" class="user-avatar">
+            <el-icon><User /></el-icon>
+          </el-avatar>
+          <span class="user-name">{{ userStore.userInfo?.username || '管理员' }}</span>
           <el-icon class="el-icon--right"><ArrowDown /></el-icon>
         </span>
         <template #dropdown>
@@ -30,12 +37,14 @@
 </template>
 
 <script setup>
-import { useRouter } from 'vue-router'
+import { computed } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { useAppStore } from '@/stores/app'
 import { useUserStore } from '@/stores/user'
 import { ElMessageBox } from 'element-plus'
 
 const router = useRouter()
+const currentRoute = useRoute()
 const appStore = useAppStore()
 const userStore = useUserStore()
 
@@ -67,15 +76,19 @@ function handleCommand(command) {
 .header-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
 }
 
 .collapse-btn {
   font-size: 20px;
   cursor: pointer;
-  color: #333;
+  color: #666;
+  padding: 4px;
+  border-radius: 4px;
+  transition: all 0.2s;
   &:hover {
     color: #409eff;
+    background: #f0f5ff;
   }
 }
 
@@ -96,10 +109,25 @@ function handleCommand(command) {
   cursor: pointer;
   font-size: 14px;
   color: #333;
-  gap: 4px;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: background 0.2s;
 
   &:hover {
-    color: #409eff;
+    background: #f5f7fa;
+  }
+
+  .user-avatar {
+    background: #409eff;
+    color: #fff;
+  }
+
+  .user-name {
+    max-width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 </style>
