@@ -29,16 +29,12 @@
                 <el-table-column prop="id" label="出发批次序号" width="100" />
                 <el-table-column prop="departure_location" label="出发地" width="120" />
                 <el-table-column prop="departure_time" label="出发时间" width="120" />
-                <el-table-column prop="start_time" label="课程开始时间" width="120" />
-                <el-table-column prop="end_time" label="课程结束时间" width="120" />
-                <el-table-column prop="registration_deadline" label="截止报名时间" width="160" />
-                <el-table-column label="个人报名价格" width="120">
-                  <template #default="{ row: rule }">{{ formatPrice(rule.individual_price) }}</template>
+                <el-table-column label="价格" width="120">
+                  <template #default="{ row: rule }">{{ formatPrice(rule.price) }}</template>
                 </el-table-column>
-                <el-table-column label="学校报名价格" width="120">
-                  <template #default="{ row: rule }">{{ formatPrice(rule.group_price) }}</template>
+                <el-table-column label="原价" width="120">
+                  <template #default="{ row: rule }">{{ formatPrice(rule.original_price) }}</template>
                 </el-table-column>
-                <el-table-column prop="wechat_guide_text" label="添加微信引导语" min-width="120" />
                 <el-table-column label="操作" width="170">
                   <template #default="{ row: rule }">
                     <el-button size="small" type="primary" link @click="handleEditRule(rule, row)">编辑</el-button>
@@ -57,8 +53,8 @@
         <el-table-column prop="name" label="课程名称" sortable />
         <el-table-column prop="topic" label="课程主题" sortable />
         <el-table-column prop="student" label="适合学龄段" width="125" sortable />
-        <el-table-column prop="durationDay" label="经历白天数" width="110" sortable />
-        <el-table-column prop="durationNight" label="经历夜晚数" width="110" sortable />
+        <el-table-column prop="duration_day" label="经历白天数" width="110" sortable />
+        <el-table-column prop="duration_night" label="经历夜晚数" width="110" sortable />
         <el-table-column prop="weight" label="推荐权重" width="110" sortable />
         <el-table-column prop="position" label="研学路线" sortable />
         <el-table-column label="操作" width="270">
@@ -98,11 +94,11 @@
         <el-form-item label="适合学龄段" prop="student">
           <el-input v-model="courseForm.student" />
         </el-form-item>
-        <el-form-item label="经历白天数（几天）" prop="durationDay">
-          <el-input v-model="courseForm.durationDay" />
+        <el-form-item label="经历白天数（几天）" prop="duration_day">
+          <el-input v-model="courseForm.duration_day" />
         </el-form-item>
-        <el-form-item label="经历夜晚数（几夜）" prop="durationNight">
-          <el-input v-model="courseForm.durationNight" />
+        <el-form-item label="经历夜晚数（几夜）" prop="duration_night">
+          <el-input v-model="courseForm.duration_night" />
         </el-form-item>
         <el-form-item label="研学路线" prop="position">
           <el-input v-model="courseForm.position" />
@@ -119,8 +115,8 @@
         <el-form-item label="地点搜索词" prop="schedule">
           <el-input v-model="courseForm.schedule" />
         </el-form-item>
-        <el-form-item label="搜索词设置" prop="homeForeign">
-          <el-switch v-model="courseForm.homeForeign" :active-value="1" :inactive-value="0" active-text="国外" inactive-text="国内" />
+        <el-form-item label="搜索词设置" prop="home_foreign">
+          <el-switch v-model="courseForm.home_foreign" :active-value="1" :inactive-value="0" active-text="国外" inactive-text="国内" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -137,23 +133,11 @@
         <el-form-item label="出发时间" prop="departure_time">
           <el-date-picker v-model="ruleForm.departure_time" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" style="width: 100%" />
         </el-form-item>
-        <el-form-item label="课程开始时间" prop="start_time">
-          <el-date-picker v-model="ruleForm.start_time" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" style="width: 100%" />
+        <el-form-item label="价格" prop="price">
+          <el-input v-model="ruleForm.price" />
         </el-form-item>
-        <el-form-item label="课程结束时间" prop="end_time">
-          <el-date-picker v-model="ruleForm.end_time" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="截止报名时间" prop="registration_deadline">
-          <el-date-picker v-model="ruleForm.registration_deadline" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="个人报名价格" prop="individual_price">
-          <el-input v-model="ruleForm.individual_price" />
-        </el-form-item>
-        <el-form-item label="学校报名价格" prop="group_price">
-          <el-input v-model="ruleForm.group_price" />
-        </el-form-item>
-        <el-form-item label="添加微信引导语">
-          <el-input v-model="ruleForm.wechat_guide_text" />
+        <el-form-item label="原价" prop="original_price">
+          <el-input v-model="ruleForm.original_price" />
         </el-form-item>
         <el-form-item label="领队微信图片">
           <div>
@@ -219,16 +203,16 @@ const dialogVisible = ref(false)
 const isAdd = ref(true)
 const courseFormRef = ref(null)
 const courseForm = reactive({
-  id: null, name: '', topic: '', student: '', durationDay: '', durationNight: '',
-  position: '', weight: '', introduction: '', feature: '', schedule: '', homeForeign: 0,
+  id: null, name: '', topic: '', student: '', duration_day: '', duration_night: '',
+  position: '', weight: '', introduction: '', feature: '', schedule: '', home_foreign: 0,
 })
 
 const courseRules = {
   name: [{ required: true, message: '请输入课程名称', trigger: 'blur' }],
   topic: [{ required: true, message: '请输入课程主题', trigger: 'blur' }],
   student: [{ required: true, message: '请输入适合学龄段', trigger: 'blur' }],
-  durationDay: [{ required: true, message: '请输入经历白天数', trigger: 'blur' }],
-  durationNight: [{ required: true, message: '请输入经历夜晚数', trigger: 'blur' }],
+  duration_day: [{ required: true, message: '请输入经历白天数', trigger: 'blur' }],
+  duration_night: [{ required: true, message: '请输入经历夜晚数', trigger: 'blur' }],
   position: [{ required: true, message: '请输入研学路线', trigger: 'blur' }],
   weight: [{ required: true, message: '请输入推荐权重', trigger: 'blur' }],
   introduction: [{ required: true, message: '请输入课程介绍', trigger: 'blur' }],
@@ -244,9 +228,8 @@ const isRuleEdit = ref(false)
 const currentCourseId = ref(null)
 const ruleFormRef = ref(null)
 const ruleForm = reactive({
-  id: null, departure_location: '', departure_time: '', start_time: '',
-  end_time: '', registration_deadline: '', individual_price: '', group_price: '',
-  wechat_guide_text: '',
+  id: null, departure_location: '', departure_time: '',
+  price: '', original_price: '',
 })
 
 const rulePictureFiles = ref([])
@@ -294,8 +277,8 @@ function resetQuery() {
 function handleAdd() {
   isAdd.value = true
   Object.assign(courseForm, {
-    id: null, name: '', topic: '', student: '', durationDay: '', durationNight: '',
-    position: '', weight: '', introduction: '', feature: '', schedule: '', homeForeign: 0,
+    id: null, name: '', topic: '', student: '', duration_day: '', duration_night: '',
+    position: '', weight: '', introduction: '', feature: '', schedule: '', home_foreign: 0,
   })
   pictureFiles.value = []
   pictureUrls.value = []
@@ -306,10 +289,10 @@ function handleEdit(row) {
   isAdd.value = false
   Object.assign(courseForm, {
     id: row.id, name: row.name || '', topic: row.topic || '', student: row.student || '',
-    durationDay: row.durationDay || '', durationNight: row.durationNight || '',
+    duration_day: row.duration_day || '', duration_night: row.duration_night || '',
     position: row.position || '', weight: row.weight || '',
     introduction: row.introduction || '', feature: row.feature || '',
-    schedule: row.schedule || '', homeForeign: row.homeForeign || 0,
+    schedule: row.schedule || '', home_foreign: row.home_foreign || 0,
   })
   pictureFiles.value = []
   pictureUrls.value = []
@@ -398,9 +381,8 @@ function handleAddRule(course) {
   isRuleEdit.value = false
   currentCourseId.value = course.id
   Object.assign(ruleForm, {
-    id: null, departure_location: '', departure_time: '', start_time: '',
-    end_time: '', registration_deadline: '', individual_price: '', group_price: '',
-    wechat_guide_text: '',
+    id: null, departure_location: '', departure_time: '',
+    price: '', original_price: '',
   })
   rulePictureFiles.value = []
   rulePictureUrls.value = []
@@ -414,12 +396,8 @@ function handleEditRule(rule, course) {
     id: rule.id,
     departure_location: rule.departure_location || '',
     departure_time: rule.departure_time || '',
-    start_time: rule.start_time || '',
-    end_time: rule.end_time || '',
-    registration_deadline: rule.registration_deadline || '',
-    individual_price: rule.individual_price || '',
-    group_price: rule.group_price || '',
-    wechat_guide_text: rule.wechat_guide_text || '',
+    price: rule.price || '',
+    original_price: rule.original_price || '',
   })
   rulePictureFiles.value = []
   rulePictureUrls.value = []

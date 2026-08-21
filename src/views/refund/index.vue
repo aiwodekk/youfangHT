@@ -55,27 +55,26 @@
                 <el-table-column prop="id" label="id" width="60" />
                 <el-table-column prop="role" label="关系" width="60" />
                 <el-table-column prop="mobile" label="手机号码" width="120" />
-                <el-table-column prop="idCard" label="身份证号" width="175" />
+                <el-table-column prop="id_card" label="身份证号" width="175" />
               </el-table>
             </div>
           </template>
         </el-table-column>
         <el-table-column prop="id" label="订单id" width="80" sortable />
-        <el-table-column prop="courseId" label="课程id" width="80" sortable />
-        <el-table-column prop="userId" label="用户id" width="80" sortable />
+        <el-table-column prop="course_id" label="课程id" width="80" sortable />
+        <el-table-column prop="user_id" label="用户id" width="80" sortable />
         <el-table-column label="学生姓名" width="100">
           <template #default="{ row }">{{ getStudentName(row) }}</template>
         </el-table-column>
         <el-table-column prop="num" label="购买数量" width="90" />
         <el-table-column label="金额" width="90">
-          <template #default="{ row }">{{ formatPrice(row.discountPrice) }}</template>
+          <template #default="{ row }">{{ formatPrice(row.discount_price) }}</template>
         </el-table-column>
         <el-table-column prop="status" label="退款账单状态" width="120" sortable>
           <template #default="{ row }">{{ getStatusText(row.status) }}</template>
         </el-table-column>
-        <el-table-column prop="reason" label="退款原因" min-width="150" />
-        <el-table-column prop="refundTime" label="退款时间" width="160" />
-        <el-table-column prop="rejectTime" label="商家拒绝时间" width="160" />
+        <el-table-column prop="comment" label="退款原因" min-width="150" />
+        <el-table-column prop="refund_time" label="退款时间" width="160" />
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="{ row }">
             <template v-if="row.status === 5">
@@ -142,7 +141,7 @@ const statusText = ['已取消', '待定', '待支付', '已支付', '已退款'
 
 const suggestedAmount = computed(() => {
   if (!currentRow.value) return '0.00'
-  return formatPrice(currentRow.value.discountPrice || 0)
+  return formatPrice(currentRow.value.discount_price || 0)
 })
 
 function getStatusText(status) {
@@ -223,7 +222,7 @@ function handleReset() {
 
 function handleAgree(row) {
   currentRow.value = row
-  refundForm.amount = row.discountPrice || 0
+  refundForm.amount = row.discount_price || 0
   agreeDialogVisible.value = true
 }
 

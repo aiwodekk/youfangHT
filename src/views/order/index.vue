@@ -66,9 +66,9 @@
                 <el-table-column prop="classes" label="班级" width="60" />
                 <el-table-column prop="minzu" label="民族" width="60" />
                 <el-table-column prop="mobile" label="手机号码" width="120" />
-                <el-table-column prop="idType" label="身份类型" width="40" />
-                <el-table-column prop="idCard" label="身份证号" width="175" />
-                <el-table-column prop="healthStatus" label="健康情况" width="40" />
+                <el-table-column prop="id_type" label="身份类型" width="40" />
+                <el-table-column prop="id_card" label="身份证号" width="175" />
+                <el-table-column prop="health_status" label="健康情况" width="40" />
                 <el-table-column prop="discount" label="优惠" width="40" />
                 <el-table-column prop="education" label="学校" min-width="100" />
                 <el-table-column prop="allergy" label="过敏史" min-width="100" />
@@ -83,8 +83,8 @@
                 <el-table-column prop="id" label="id" width="60" />
                 <el-table-column prop="role" label="关系" width="60" />
                 <el-table-column prop="mobile" label="手机号码" width="120" />
-                <el-table-column prop="idType" label="身份类型" width="60" />
-                <el-table-column prop="idCard" label="身份证号" width="175" />
+                <el-table-column prop="id_type" label="身份类型" width="60" />
+                <el-table-column prop="id_card" label="身份证号" width="175" />
                 <el-table-column label="操作" width="100">
                   <template #default="{ row: guardian }">
                     <el-button size="small" type="primary" link @click="handleEditGuardian(guardian, row)">编辑</el-button>
@@ -95,21 +95,21 @@
           </template>
         </el-table-column>
         <el-table-column prop="id" label="订单id" width="95" sortable />
-        <el-table-column prop="courseId" label="课程ID" width="90" sortable />
-        <el-table-column prop="courseRuleId" label="路线ID" width="90" sortable />
-        <el-table-column prop="userId" label="用户ID" width="90" sortable />
-        <el-table-column prop="originalPrice" label="订单价格" sortable />
+        <el-table-column prop="course_id" label="课程ID" width="90" sortable />
+        <el-table-column prop="course_rule_id" label="路线ID" width="90" sortable />
+        <el-table-column prop="user_id" label="用户ID" width="90" sortable />
+        <el-table-column prop="original_price" label="订单价格" sortable />
         <el-table-column prop="num" label="购买数量" width="90" sortable />
-        <el-table-column prop="createTime" label="订单创建时间" width="180" />
-        <el-table-column prop="payTime" label="支付时间" width="160" />
+        <el-table-column prop="create_time" label="订单创建时间" width="180" />
+        <el-table-column prop="pay_time" label="支付时间" width="160" />
         <el-table-column prop="status" label="订单状态" width="100" sortable>
           <template #default="{ row }">{{ getStatusText(row.status) }}</template>
         </el-table-column>
-        <el-table-column prop="personalSchool" label="报名渠道" width="90" sortable>
-          <template #default="{ row }">{{ row.personalSchool === 1 ? '学校' : '个人' }}</template>
+        <el-table-column prop="personal_school" label="报名渠道" width="90" sortable>
+          <template #default="{ row }">{{ row.personal_school === 1 ? '学校' : '个人' }}</template>
         </el-table-column>
-        <el-table-column prop="onOff" label="线上/线下" width="90" sortable>
-          <template #default="{ row }">{{ row.onOff === 1 ? '线下' : '线上' }}</template>
+        <el-table-column prop="on_off" label="线上/线下" width="90" sortable>
+          <template #default="{ row }">{{ row.on_off === 1 ? '线下' : '线上' }}</template>
         </el-table-column>
         <el-table-column label="操作" width="180">
           <template #default="{ row }">
@@ -150,9 +150,9 @@
         <el-form-item label="班级"><el-input v-model="studentForm.classes" /></el-form-item>
         <el-form-item label="民族"><el-input v-model="studentForm.minzu" /></el-form-item>
         <el-form-item label="手机号码"><el-input v-model="studentForm.mobile" /></el-form-item>
-        <el-form-item label="身份类型"><el-input v-model="studentForm.idType" /></el-form-item>
-        <el-form-item label="身份证号"><el-input v-model="studentForm.idCard" /></el-form-item>
-        <el-form-item label="健康情况"><el-input v-model="studentForm.healthStatus" /></el-form-item>
+        <el-form-item label="身份类型"><el-input v-model="studentForm.id_type" /></el-form-item>
+        <el-form-item label="身份证号"><el-input v-model="studentForm.id_card" /></el-form-item>
+        <el-form-item label="健康情况"><el-input v-model="studentForm.health_status" /></el-form-item>
         <el-form-item label="优惠"><el-input v-model="studentForm.discount" /></el-form-item>
         <el-form-item label="学校"><el-input v-model="studentForm.education" /></el-form-item>
         <el-form-item label="过敏史"><el-input v-model="studentForm.allergy" /></el-form-item>
@@ -167,8 +167,8 @@
       <el-form :model="guardianForm" label-width="100px">
         <el-form-item label="关系"><el-input v-model="guardianForm.role" /></el-form-item>
         <el-form-item label="手机号码"><el-input v-model="guardianForm.mobile" /></el-form-item>
-        <el-form-item label="身份类型"><el-input v-model="guardianForm.idType" /></el-form-item>
-        <el-form-item label="身份证号"><el-input v-model="guardianForm.idCard" /></el-form-item>
+        <el-form-item label="身份类型"><el-input v-model="guardianForm.id_type" /></el-form-item>
+        <el-form-item label="身份证号"><el-input v-model="guardianForm.id_card" /></el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="guardianDialogVisible = false">取 消</el-button>
@@ -271,14 +271,14 @@ const studentDialogVisible = ref(false)
 const studentSubmitLoading = ref(false)
 const studentForm = reactive({
   id: null, name: '', height: '', gender: '', cloth: '', birthday: '',
-  grade: '', classes: '', minzu: '', mobile: '', idType: '', idCard: '',
-  healthStatus: '', discount: '', education: '', allergy: '',
+  grade: '', classes: '', minzu: '', mobile: '', id_type: '', id_card: '',
+  health_status: '', discount: '', education: '', allergy: '',
 })
 const currentOrderCode = ref('')
 
 const guardianDialogVisible = ref(false)
 const guardianSubmitLoading = ref(false)
-const guardianForm = reactive({ id: null, role: '', mobile: '', idType: '', idCard: '' })
+const guardianForm = reactive({ id: null, role: '', mobile: '', id_type: '', id_card: '' })
 
 const exportDialogVisible = ref(false)
 const multiExportDialogVisible = ref(false)
@@ -295,7 +295,7 @@ function formatTableData(orders) {
   for (const order of orders) {
     if (order.status !== 3 && order.status !== 5) {
       order.canRefund = 1
-      order.payTime = ''
+      order.pay_time = ''
     } else {
       order.canRefund = 0
     }
@@ -354,7 +354,7 @@ async function searchOrders() {
   try {
     const params = { page: page.value, size: pageSize.value }
     if (filters.name) params.student_name = filters.name
-    if (filters.education) params.personal_school = filters.education
+    if (filters.education) params.education = filters.education
     if (filters.courseId) params.course_id = filters.courseId
     if (filters.courseRuleId) params.course_rule_id = filters.courseRuleId
     if (filters.status !== '' && filters.status !== null) params.status = filters.status
@@ -378,7 +378,7 @@ async function searchOrders() {
 async function endOrder(row) {
   try {
     await changeOrderStatus({ code: row.code, id: row.id, status: 5 })
-    await refundAction({ code: row.code, reason: '强制终止订单并退款', action: 'y', amount: row.discountPrice })
+    await refundAction({ code: row.code, reason: '强制终止订单并退款', action: 'y', amount: row.discount_price })
     ElMessage.success('订单已终止并退款')
     fetchData()
   } catch (err) {
@@ -392,8 +392,8 @@ function handleEditStudent(student, order) {
     id: student.id, name: student.name || '', height: student.height || '',
     gender: student.gender || '', cloth: student.cloth || '', birthday: student.birthday || '',
     grade: student.grade || '', classes: student.classes || '', minzu: student.minzu || '',
-    mobile: student.mobile || '', idType: student.idType || '', idCard: student.idCard || '',
-    healthStatus: student.healthStatus || '', discount: student.discount || '',
+    mobile: student.mobile || '', id_type: student.id_type || '', id_card: student.id_card || '',
+    health_status: student.health_status || '', discount: student.discount || '',
     education: student.education || '', allergy: student.allergy || '',
   })
   studentDialogVisible.value = true
@@ -418,7 +418,7 @@ function handleEditGuardian(guardian, order) {
   currentOrderCode.value = order.code
   Object.assign(guardianForm, {
     id: guardian.id, role: guardian.role || '', mobile: guardian.mobile || '',
-    idType: guardian.idType || '', idCard: guardian.idCard || '',
+    id_type: guardian.id_type || '', id_card: guardian.id_card || '',
   })
   guardianDialogVisible.value = true
 }
@@ -441,11 +441,11 @@ async function handleGuardianSubmit() {
 function doMultiExport() {
   const params = new URLSearchParams()
   if (exportFilters.education) params.append('education', exportFilters.education)
-  if (exportFilters.courseId) params.append('courseId', exportFilters.courseId)
-  if (exportFilters.courseRuleId) params.append('courseRuleId', exportFilters.courseRuleId)
+  if (exportFilters.courseId) params.append('course_id', exportFilters.courseId)
+  if (exportFilters.courseRuleId) params.append('course_rule_id', exportFilters.courseRuleId)
   if (exportFilters.status !== '' && exportFilters.status !== null) params.append('status', exportFilters.status)
-  if (exportFilters.personalSchool !== '' && exportFilters.personalSchool !== null) params.append('personalSchool', exportFilters.personalSchool)
-  if (exportFilters.date) params.append('timeCreate', Date.parse(exportFilters.date))
+  if (exportFilters.personalSchool !== '' && exportFilters.personalSchool !== null) params.append('personal_school', exportFilters.personalSchool)
+  if (exportFilters.date) params.append('time_create', Date.parse(exportFilters.date))
   params.append('filename', 'totalorders')
   window.open(`${exportBase}/basic/orders/exportToExcel?${params.toString()}`)
   multiExportDialogVisible.value = false

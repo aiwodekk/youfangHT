@@ -10,7 +10,7 @@
 
       <el-table :data="tableData" v-loading="loading" border style="width: 100%">
         <el-table-column prop="id" label="学校Id" width="100" sortable />
-        <el-table-column prop="school_name" label="学校名称" sortable />
+        <el-table-column prop="name" label="学校名称" sortable />
         <el-table-column label="操作" width="170">
           <template #default="{ row }">
             <el-button size="small" type="primary" link @click="handleEdit(row)">编辑</el-button>
@@ -26,8 +26,8 @@
 
     <el-dialog v-model="dialogVisible" :title="isAdd ? '添加学校' : '修改学校信息'" width="500px" destroy-on-close>
       <el-form ref="formRef" :model="formData" label-width="120px">
-        <el-form-item label="学校名称" prop="school_name">
-          <el-input v-model="formData.school_name" />
+        <el-form-item label="学校名称" prop="name">
+          <el-input v-model="formData.name" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -53,7 +53,7 @@ const isAdd = ref(true)
 const formRef = ref(null)
 const formData = reactive({
   id: null,
-  school_name: '',
+  name: '',
 })
 
 async function fetchData() {
@@ -71,13 +71,13 @@ async function fetchData() {
 
 function handleAdd() {
   isAdd.value = true
-  Object.assign(formData, { id: null, school_name: '' })
+  Object.assign(formData, { id: null, name: '' })
   dialogVisible.value = true
 }
 
 function handleEdit(row) {
   isAdd.value = false
-  Object.assign(formData, { id: row.id, school_name: row.school_name || '' })
+  Object.assign(formData, { id: row.id, name: row.name || '' })
   dialogVisible.value = true
 }
 
@@ -85,10 +85,10 @@ async function handleSubmit() {
   submitLoading.value = true
   try {
     if (isAdd.value) {
-      await addSchool({ school_name: formData.school_name })
+      await addSchool({ name: formData.name })
       ElMessage.success('添加成功')
     } else {
-      await updateSchool(formData.id, { school_name: formData.school_name })
+      await updateSchool(formData.id, { name: formData.name })
       ElMessage.success('更新成功')
     }
     dialogVisible.value = false

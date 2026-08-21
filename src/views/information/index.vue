@@ -22,14 +22,14 @@
 
       <el-table :data="tableData" v-loading="loading" border stripe style="width: 100%">
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="name" label="资讯名称" min-width="200" />
-        <el-table-column prop="link" label="链接" min-width="250" show-overflow-tooltip />
+        <el-table-column prop="title" label="资讯标题" min-width="200" />
+        <el-table-column prop="content" label="内容" min-width="250" show-overflow-tooltip />
         <el-table-column label="图片" width="100">
           <template #default="{ row }">
             <el-image
-              v-if="row.image_url"
-              :src="getImageUrl(row.image_url)"
-              :preview-src-list="[getImageUrl(row.image_url)]"
+              v-if="row.cover_url"
+              :src="getImageUrl(row.cover_url)"
+              :preview-src-list="[getImageUrl(row.cover_url)]"
               fit="cover"
               style="width: 60px; height: 60px; border-radius: 4px"
             />
@@ -63,11 +63,11 @@
 
     <el-dialog v-model="dialogVisible" :title="dialogTitle" width="600px" destroy-on-close>
       <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
-        <el-form-item label="资讯名称" prop="name">
-          <el-input v-model="formData.name" placeholder="请输入资讯名称" />
+        <el-form-item label="资讯标题" prop="title">
+          <el-input v-model="formData.title" placeholder="请输入资讯标题" />
         </el-form-item>
-        <el-form-item label="链接地址" prop="link">
-          <el-input v-model="formData.link" placeholder="请输入链接地址" />
+        <el-form-item label="资讯内容" prop="content">
+          <el-input v-model="formData.content" type="textarea" :rows="4" placeholder="请输入资讯内容" />
         </el-form-item>
         <el-form-item label="封面图片">
           <el-upload
@@ -79,8 +79,8 @@
             accept="image/*"
           >
             <el-image
-              v-if="formData.image_url"
-              :src="getImageUrl(formData.image_url)"
+              v-if="formData.cover_url"
+              :src="getImageUrl(formData.cover_url)"
               fit="cover"
               style="width: 120px; height: 120px; border-radius: 4px"
             />
@@ -124,13 +124,13 @@ const isEdit = ref(false)
 const formRef = ref(null)
 const formData = reactive({
   id: null,
-  name: '',
-  link: '',
-  image_url: '',
+  title: '',
+  content: '',
+  cover_url: '',
 })
 
 const formRules = {
-  name: [{ required: true, message: '请输入资讯名称', trigger: 'blur' }],
+  title: [{ required: true, message: '请输入资讯标题', trigger: 'blur' }],
 }
 
 const uploadAction = '/api/stream/uploadImage'
@@ -142,7 +142,7 @@ async function fetchData() {
   loading.value = true
   try {
     const params = { page: page.value, size: size.value }
-    if (searchName.value) params.name = searchName.value
+    if (searchName.value) params.title = searchName.value
     const res = await getInformationList(params)
     const items = res.data?.items || res.data || []
     total.value = res.data?.total || items.length
@@ -157,7 +157,7 @@ async function fetchData() {
 function handleAdd() {
   isEdit.value = false
   dialogTitle.value = '添加资讯'
-  Object.assign(formData, { id: null, name: '', link: '', image_url: '' })
+  Object.assign(formData, { id: null, title: '', content: '', cover_url: '' })
   dialogVisible.value = true
 }
 
@@ -166,9 +166,9 @@ function handleEdit(row) {
   dialogTitle.value = '编辑资讯'
   Object.assign(formData, {
     id: row.id,
-    name: row.name || '',
-    link: row.link || '',
-    image_url: row.image_url || '',
+    title: row.title || '',
+    content: row.content || '',
+    cover_url: row.cover_url || '',
   })
   dialogVisible.value = true
 }
@@ -183,7 +183,7 @@ function beforeUpload(file) {
 
 function handleUploadSuccess(response) {
   if (response.code === 200 && response.data) {
-    formData.image_url = response.data
+    formData.cover_url = response.data
     ElMessage.success('上传成功')
   } else {
     ElMessage.error(response.message || '上传失败')
@@ -197,7 +197,7 @@ async function handleSubmit() {
     if (!valid) return
     submitLoading.value = true
     try {
-      const data = { name: formData.name, link: formData.link, image_url: formData.image_url }
+      const data = { title: formData.title, content: formData.content, cover_url: formData.cover_url }
       if (isEdit.value) {
         await updateInformation(formData.id, data)
         ElMessage.success('更新成功')
