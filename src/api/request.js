@@ -62,4 +62,23 @@ service.interceptors.response.use(
   }
 )
 
+export function downloadBlob(url, filename) {
+  const token = getToken()
+  const fullUrl = url.startsWith('http') ? url : `/api${url}`
+  return fetch(fullUrl, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  }).then((res) => {
+    if (!res.ok) throw new Error(`下载失败 (${res.status})`)
+    return res.blob()
+  }).then((blob) => {
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = filename || 'download'
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(a.href)
+  })
+}
+
 export default service

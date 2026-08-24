@@ -178,21 +178,21 @@
 
     <el-dialog v-model="exportDialogVisible" title="导出数据库表" width="500px">
       <div class="export-link-list">
-        <a :href="exportBase + '/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+orders%3B&filename=orders'" target="_blank" class="export-link-item">
+        <div class="export-link-item" @click="handleExportOrders">
           <el-icon><Document /></el-icon> 订单数据表
-        </a>
-        <a :href="exportBase + '/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+order_student%3B&filename=order_student'" target="_blank" class="export-link-item">
+        </div>
+        <div class="export-link-item" @click="handleExportOrderStudent">
           <el-icon><Document /></el-icon> 订单学生关系数据表
-        </a>
-        <a :href="exportBase + '/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+order_guardian%3B&filename=order_guardian'" target="_blank" class="export-link-item">
+        </div>
+        <div class="export-link-item" @click="handleExportOrderGuardian">
           <el-icon><Document /></el-icon> 订单家长关系数据表
-        </a>
-        <a :href="exportBase + '/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+students%3B&filename=students'" target="_blank" class="export-link-item">
+        </div>
+        <div class="export-link-item" @click="handleExportStudents">
           <el-icon><Document /></el-icon> 学生数据表
-        </a>
-        <a :href="exportBase + '/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+guardian%3B&filename=guardian'" target="_blank" class="export-link-item">
+        </div>
+        <div class="export-link-item" @click="handleExportGuardian">
           <el-icon><Document /></el-icon> 家长数据表
-        </a>
+        </div>
       </div>
     </el-dialog>
 
@@ -232,7 +232,7 @@
 
     <el-dialog v-model="offlineDialogVisible" title="上传线下订单" width="500px">
       <div style="margin-bottom: 16px">
-        <el-link type="primary" :href="exportBase + '/basic/orders/excel/1'" target="_blank" :underline="false">
+        <el-link type="primary" :underline="false" @click="handleDownloadTemplate">
           <el-icon><Download /></el-icon> 下载模板
         </el-link>
       </div>
@@ -251,9 +251,9 @@ import {
   offlineEntry, updateAll,
 } from '@/api/order'
 import { refundAction } from '@/api/refund'
+import { downloadBlob } from '@/api/request'
 import { formatPrice } from '@/utils/format'
 
-const exportBase = '/api'
 const loading = ref(false)
 const tableData = ref([])
 const total = ref(0)
@@ -447,7 +447,7 @@ function doMultiExport() {
   if (exportFilters.personalSchool !== '' && exportFilters.personalSchool !== null) params.append('personal_school', exportFilters.personalSchool)
   if (exportFilters.date) params.append('time_create', Date.parse(exportFilters.date))
   params.append('filename', 'totalorders')
-  window.open(`${exportBase}/basic/orders/exportToExcel?${params.toString()}`)
+  downloadBlob(`/basic/orders/exportToExcel?${params.toString()}`, 'totalorders.xlsx')
   multiExportDialogVisible.value = false
 }
 
@@ -478,6 +478,25 @@ async function handleOfflineUpload(e) {
   } catch (err) {
     ElMessage.error('导入失败: ' + (err.message || '未知错误'))
   }
+}
+
+function handleExportOrders() {
+  downloadBlob('/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+orders%3B&filename=orders', 'orders.xlsx')
+}
+function handleExportOrderStudent() {
+  downloadBlob('/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+order_student%3B&filename=order_student', 'order_student.xlsx')
+}
+function handleExportOrderGuardian() {
+  downloadBlob('/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+order_guardian%3B&filename=order_guardian', 'order_guardian.xlsx')
+}
+function handleExportStudents() {
+  downloadBlob('/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+students%3B&filename=students', 'students.xlsx')
+}
+function handleExportGuardian() {
+  downloadBlob('/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+guardian%3B&filename=guardian', 'guardian.xlsx')
+}
+function handleDownloadTemplate() {
+  downloadBlob('/basic/orders/excel/1', 'template.xlsx')
 }
 
 onMounted(() => {
