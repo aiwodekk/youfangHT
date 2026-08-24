@@ -7,7 +7,3 @@ export function login(data) {
 export function getUserInfo() {
   return request({ url: '/info/user', method: 'get' })
 }
-
-export function logout() {
-  return request({ url: '/auth/tokenUpdate', method: 'post', data: {} })
-}

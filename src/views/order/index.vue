@@ -481,19 +481,19 @@ async function handleOfflineUpload(e) {
 }
 
 function handleExportOrders() {
-  downloadBlob('/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+orders%3B&filename=orders', 'orders.xlsx')
+  downloadBlob('/basic/orders/exportTable?table=orders', 'orders.xlsx')
 }
 function handleExportOrderStudent() {
-  downloadBlob('/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+order_student%3B&filename=order_student', 'order_student.xlsx')
+  downloadBlob('/basic/orders/exportTable?table=order_student', 'order_student.xlsx')
 }
 function handleExportOrderGuardian() {
-  downloadBlob('/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+order_guardian%3B&filename=order_guardian', 'order_guardian.xlsx')
+  downloadBlob('/basic/orders/exportTable?table=order_guardian', 'order_guardian.xlsx')
 }
 function handleExportStudents() {
-  downloadBlob('/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+students%3B&filename=students', 'students.xlsx')
+  downloadBlob('/basic/orders/exportTable?table=students', 'students.xlsx')
 }
 function handleExportGuardian() {
-  downloadBlob('/basic/orders/exportToExcel?sqlQuery=SELECT+*+FROM+guardian%3B&filename=guardian', 'guardian.xlsx')
+  downloadBlob('/basic/orders/exportTable?table=guardian', 'guardian.xlsx')
 }
 function handleDownloadTemplate() {
   downloadBlob('/basic/orders/excel/1', 'template.xlsx')

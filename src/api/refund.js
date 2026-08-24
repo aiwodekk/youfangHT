@@ -1,7 +1,7 @@
 import request from './request'
 
-export function getRefundList() {
-  return request({ url: '/basic/orders/refund/list', method: 'get' })
+export function getRefundList(params) {
+  return request({ url: '/basic/orders/refund/list', method: 'get', params })
 }
 
 export function refundAction(data) {
