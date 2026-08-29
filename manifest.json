@@ -1,0 +1,33 @@
+{
+	"name": "有方研学",
+	"appid": "__UNI__4DBA8D0",
+	"description": "有方青少研学旅行",
+	"versionName": "1.0.0",
+	"versionCode": "100",
+	"transformPx": false,
+	"app-plus": {
+		"nvueCompiler": "uni-app",
+		"compilerVersion": 3,
+		"modules": {},
+		"distribute": {
+			"android": {
+				"permissions": []
+			},
+			"ios": {},
+			"sdkConfigs": {}
+		}
+	},
+	"quickapp": {},
+	"mp-weixin": {
+		"appid": "wx08429cb739b8f763",
+		"setting": {
+			"urlCheck": false,
+			"checkSiteMap": false
+		},
+		"optimization": {
+			"subPackages": true
+		},
+		"lazyCodeLoading": "requiredComponents"
+	},
+	"vueVersion": "3"
+}

@@ -1,0 +1,152 @@
+{
+	"pages": [
+		{
+			"path": "pages/home/index",
+			"style": {
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/news/index",
+			"style": {
+				"navigationBarTitleText": "资讯",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/trip/index",
+			"style": {
+				"navigationBarTitleText": "行程",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/my/index",
+			"style": {
+				"navigationStyle": "custom"
+			}
+		}
+	],
+	"subPackages": [
+		{
+			"root": "subpkg",
+			"pages": [
+				{
+					"path": "search/index",
+					"style": {
+						"navigationBarTitleText": "搜索"
+					}
+				},
+				{
+					"path": "search-result/index",
+					"style": {
+						"navigationBarTitleText": "搜索结果",
+						"enablePullDownRefresh": true
+					}
+				},
+				{
+					"path": "detail/index",
+					"style": {
+						"navigationBarTitleText": "研学详情",
+						"navigationStyle": "custom"
+					}
+				},
+				{
+					"path": "more/index",
+					"style": {
+						"navigationBarTitleText": "更多研学",
+						"enablePullDownRefresh": true
+					}
+				},
+				{
+					"path": "apply/index",
+					"style": {
+						"navigationBarTitleText": "申请报名"
+					}
+				},
+				{
+					"path": "order/index",
+					"style": {
+						"navigationBarTitleText": "我的订单",
+						"enablePullDownRefresh": true
+					}
+				},
+				{
+					"path": "order-detail/index",
+					"style": {
+						"navigationBarTitleText": "订单详情"
+					}
+				},
+				{
+					"path": "payment/index",
+					"style": {
+						"navigationBarTitleText": "订单支付"
+					}
+				},
+				{
+					"path": "payment-result/index",
+					"style": {
+						"navigationBarTitleText": "支付成功"
+					}
+				},
+				{
+					"path": "collection/index",
+					"style": {
+						"navigationBarTitleText": "我的收藏",
+						"enablePullDownRefresh": true
+					}
+				},
+				{
+					"path": "news-detail/index",
+					"style": {
+						"navigationBarTitleText": "资讯详情"
+					}
+				},
+				{
+					"path": "service/index",
+					"style": {
+						"navigationBarTitleText": "客服服务"
+					}
+				}
+			]
+		}
+	],
+	"globalStyle": {
+		"navigationBarTextStyle": "white",
+		"navigationBarTitleText": "有方青少研学旅行",
+		"navigationBarBackgroundColor": "#02898a",
+		"backgroundColor": "#F5F6FA"
+	},
+	"tabBar": {
+		"color": "#999999",
+		"selectedColor": "#02898a",
+		"backgroundColor": "#FFFFFF",
+		"borderStyle": "white",
+		"list": [
+			{
+				"pagePath": "pages/home/index",
+				"text": "首页",
+				"iconPath": "static/tabbar/home.png",
+				"selectedIconPath": "static/tabbar/home_selected.png"
+			},
+			{
+				"pagePath": "pages/news/index",
+				"text": "资讯",
+				"iconPath": "static/tabbar/square.png",
+				"selectedIconPath": "static/tabbar/square_selected.png"
+			},
+			{
+				"pagePath": "pages/trip/index",
+				"text": "行程",
+				"iconPath": "static/tabbar/trip.png",
+				"selectedIconPath": "static/tabbar/trip_selected.png"
+			},
+			{
+				"pagePath": "pages/my/index",
+				"text": "我",
+				"iconPath": "static/tabbar/my.png",
+				"selectedIconPath": "static/tabbar/my_selected.png"
+			}
+		]
+	}
+}

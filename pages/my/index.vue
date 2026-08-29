@@ -1,0 +1,207 @@
+<template>
+	<view class="page">
+		<view class="header" :style="{ paddingTop: (statusBarHeight + 10) + 'px' }">
+			<view v-if="userStore.isLoggedIn" class="user-info">
+				<view class="avatar-wrap" @click="changeAvatar">
+					<image class="avatar" :src="userStore.avatar || '/static/default-avatar.png'" mode="aspectFill" />
+					<view class="avatar-edit">
+						<text class="edit-icon">📷</text>
+					</view>
+				</view>
+				<view class="user-text">
+					<text class="nickname">{{ userStore.nickname }}</text>
+					<view class="phone-row" v-if="userStore.phone">
+						<text class="phone">{{ userStore.phone }}</text>
+					</view>
+					<view class="phone-row" v-else>
+						<button class="bind-phone-btn" open-type="getPhoneNumber" @getphonenumber="onGetPhoneNumber">
+							<text class="bind-phone-text">绑定手机号</text>
+						</button>
+					</view>
+				</view>
+			</view>
+			<view v-else class="login-hint" @click="doLogin">
+				<view class="avatar avatar-placeholder">
+					<text class="avatar-icon">👤</text>
+				</view>
+				<view class="user-text">
+					<text class="nickname">点击登录</text>
+					<text class="phone">登录后享受更多服务</text>
+				</view>
+			</view>
+		</view>
+
+		<view class="order-nav">
+			<view class="nav-header">
+				<text class="nav-title">我的订单</text>
+				<view class="nav-all" @click="goOrders">
+					<text class="all-text">全部订单</text>
+					<text class="all-arrow">›</text>
+				</view>
+			</view>
+			<view class="order-grid">
+				<view class="order-item" @click="goOrders('全部')">
+					<view class="order-icon-wrap">
+						<text class="order-icon">📋</text>
+					</view>
+					<text class="order-name">全部</text>
+				</view>
+				<view class="order-item" @click="goOrders('未付款')">
+					<view class="order-icon-wrap">
+						<text class="order-icon">💰</text>
+					</view>
+					<text class="order-name">待付款</text>
+				</view>
+				<view class="order-item" @click="goOrders('已付款')">
+					<view class="order-icon-wrap">
+						<text class="order-icon">✅</text>
+					</view>
+					<text class="order-name">已付款</text>
+				</view>
+				<view class="order-item" @click="goOrders('退款')">
+					<view class="order-icon-wrap">
+						<text class="order-icon">🔄</text>
+					</view>
+					<text class="order-name">退款</text>
+				</view>
+			</view>
+		</view>
+
+		<view class="menu-section">
+			<view class="menu-item" @click="goFavorite">
+				<view class="menu-icon-wrap" style="background: rgba(#02898a, 0.1)">
+					<text class="menu-icon">❤️</text>
+				</view>
+				<text class="menu-name">我的收藏</text>
+				<text class="menu-arrow">›</text>
+			</view>
+			<view class="menu-item" @click="goService">
+				<view class="menu-icon-wrap" style="background: rgba(#00B894, 0.1)">
+					<text class="menu-icon">💬</text>
+				</view>
+				<text class="menu-name">联系客服</text>
+				<text class="menu-arrow">›</text>
+			</view>
+			<view class="menu-item" @click="goSettings">
+				<view class="menu-icon-wrap" style="background: rgba(#FDCB6E, 0.1)">
+					<text class="menu-icon">⚙️</text>
+				</view>
+				<text class="menu-name">设置</text>
+				<text class="menu-arrow">›</text>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import { useUserStore } from '@/store/user'
+import { useAuth } from '@/composables/useAuth'
+import { getPhoneNumber, uploadImage } from '@/api/user'
+import { updateUserMobile } from '@/api/user'
+
+const statusBarHeight = ref(20)
+const userStore = useUserStore()
+const { doLogin } = useAuth()
+
+const goOrders = (tab) => {
+	if (!userStore.isLoggedIn) { doLogin(); return }
+	const query = tab ? `?tab=${encodeURIComponent(tab)}` : ''
+	uni.navigateTo({ url: '/subpkg/order/index' + query })
+}
+
+const goFavorite = () => {
+	if (!userStore.isLoggedIn) { doLogin(); return }
+	uni.navigateTo({ url: '/subpkg/collection/index' })
+}
+
+const goService = () => {
+	uni.navigateTo({ url: '/subpkg/service/index' })
+}
+
+const goSettings = () => {
+	if (!userStore.isLoggedIn) { doLogin(); return }
+}
+
+const onGetPhoneNumber = async (e) => {
+	if (e.detail.errMsg !== 'getPhoneNumber:ok') return
+	try {
+		const res = await getPhoneNumber(e.detail.code)
+		if (res) {
+			await updateUserMobile({ mobile: res })
+			userStore.updateInfo({ mobile: res })
+			uni.showToast({ title: '手机号绑定成功', icon: 'success' })
+		}
+	} catch (err) {
+		uni.showToast({ title: '绑定失败，请重试', icon: 'none' })
+	}
+}
+
+const changeAvatar = () => {
+	uni.chooseImage({
+		count: 1,
+		sizeType: ['compressed'],
+		sourceType: ['album', 'camera'],
+		success: async (chooseRes) => {
+			const filePath = chooseRes.tempFilePaths[0]
+			uni.showLoading({ title: '上传中...' })
+			try {
+				const url = await uploadImage(filePath)
+				if (url) {
+					await updateUserInfo({ avatarUrl: url })
+					userStore.updateInfo({ avatar_url: url })
+					uni.showToast({ title: '头像更新成功', icon: 'success' })
+				}
+			} catch (err) {
+				uni.showToast({ title: '上传失败', icon: 'none' })
+			} finally {
+				uni.hideLoading()
+			}
+		}
+	})
+}
+
+onMounted(() => {
+	const sysInfo = uni.getSystemInfoSync()
+	statusBarHeight.value = sysInfo.statusBarHeight || 20
+	if (userStore.isLoggedIn) {
+		userStore.fetchUser()
+	}
+})
+</script>
+
+<style lang="scss" scoped>
+.page { min-height: 100vh; background: $bg-page; }
+.header { background: $primary-gradient; padding-bottom: 40rpx; }
+.user-info, .login-hint { display: flex; align-items: center; padding: 40rpx 32rpx; }
+.avatar-wrap { position: relative; flex-shrink: 0; }
+.avatar { width: 120rpx; height: 120rpx; border-radius: 50%; border: 4rpx solid rgba(255,255,255,0.5); flex-shrink: 0; }
+.avatar-edit { position: absolute; bottom: 0; right: 0; width: 36rpx; height: 36rpx; background: rgba(255,255,255,0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.edit-icon { font-size: 20rpx; }
+.avatar-placeholder { background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; }
+.avatar-icon { font-size: 48rpx; }
+.user-text { margin-left: 24rpx; flex: 1; }
+.nickname { font-size: $font-xl; font-weight: 700; color: #FFFFFF; display: block; }
+.phone-row { margin-top: 8rpx; }
+.phone { font-size: $font-sm; color: rgba(255,255,255,0.8); display: block; }
+.bind-phone-btn { background: rgba(255,255,255,0.2); border: none; padding: 6rpx 20rpx; border-radius: 20rpx; margin: 0; line-height: 1.5; }
+.bind-phone-btn::after { border: none; }
+.bind-phone-text { font-size: $font-sm; color: rgba(255,255,255,0.9); }
+.order-nav { background: #FFFFFF; margin: -20rpx 32rpx 0; border-radius: $radius-lg; padding: 32rpx; position: relative; z-index: 1; box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.06); }
+.nav-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24rpx; }
+.nav-title { font-size: $font-lg; font-weight: 700; color: $text-primary; }
+.nav-all { display: flex; align-items: center; }
+.all-text { font-size: $font-sm; color: $text-placeholder; }
+.all-arrow { font-size: $font-lg; color: $text-placeholder; margin-left: 4rpx; }
+.order-grid { display: flex; justify-content: space-between; }
+.order-item { display: flex; flex-direction: column; align-items: center; width: 25%; }
+.order-icon-wrap { width: 88rpx; height: 88rpx; border-radius: 50%; background: $bg-page; display: flex; align-items: center; justify-content: center; margin-bottom: 12rpx; }
+.order-icon { font-size: 36rpx; }
+.order-name { font-size: $font-sm; color: $text-secondary; }
+.menu-section { background: #FFFFFF; margin: 20rpx 32rpx; border-radius: $radius-lg; padding: 8rpx 0; box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04); }
+.menu-item { display: flex; align-items: center; padding: 28rpx 32rpx; }
+.menu-icon-wrap { width: 64rpx; height: 64rpx; border-radius: $radius-md; display: flex; align-items: center; justify-content: center; margin-right: 24rpx; }
+.menu-icon { font-size: 28rpx; }
+.menu-name { flex: 1; font-size: $font-md; color: $text-primary; font-weight: 500; }
+.menu-arrow { font-size: $font-lg; color: $text-placeholder; }
+</style>

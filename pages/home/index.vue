@@ -1,0 +1,211 @@
+<template>
+	<view class="page">
+		<view class="nav-bar" :style="{ paddingTop: statusBarHeight + 'px' }">
+			<view class="nav-content">
+				<text class="logo-text">有方研学</text>
+				<view class="nav-search" @click="goSearch">
+					<text class="search-icon">🔍</text>
+					<text class="search-placeholder">搜索研学课程</text>
+				</view>
+			</view>
+		</view>
+		<view class="nav-placeholder" :style="{ height: (statusBarHeight + 44) + 'px' }"></view>
+
+		<scroll-view class="scroll-content" scroll-y
+			:refresher-enabled="true" :refresher-triggered="refreshing"
+			@refresherrefresh="onRefresh" @scrolltolower="onLoadMore">
+			<!-- 轮播 -->
+			<view class="carousel-section">
+				<swiper class="carousel" :indicator-dots="true"
+					indicator-color="rgba(255,255,255,0.4)" indicator-active-color="#FFFFFF"
+					:autoplay="true" :interval="4000" :duration="500" :circular="true">
+					<swiper-item v-for="(item, index) in carouselList" :key="index">
+						<view class="carousel-item">
+							<image class="carousel-image" :src="item" mode="aspectFill" />
+						</view>
+					</swiper-item>
+				</swiper>
+			</view>
+
+			<!-- 分类 -->
+			<view class="category-section">
+				<view class="category-grid">
+					<view class="category-item" @click="goMore('国内')">
+						<view class="category-icon" style="background: linear-gradient(135deg, #02898a, #04b0b2)">
+							<text class="icon-emoji">🇨🇳</text>
+						</view>
+						<text class="category-name">国内研学</text>
+					</view>
+					<view class="category-item" @click="goMore('国际')">
+						<view class="category-icon" style="background: linear-gradient(135deg, #6C5CE7, #A29BFE)">
+							<text class="icon-emoji">🌍</text>
+						</view>
+						<text class="category-name">国际研学</text>
+					</view>
+					<view class="category-item" @click="goMore('冬令营')">
+						<view class="category-icon" style="background: linear-gradient(135deg, #0984E3, #74B9FF)">
+							<text class="icon-emoji">❄️</text>
+						</view>
+						<text class="category-name">冬令营</text>
+					</view>
+					<view class="category-item" @click="goMore('夏令营')">
+						<view class="category-icon" style="background: linear-gradient(135deg, #FDCB6E, #F39C12)">
+							<text class="icon-emoji">☀️</text>
+						</view>
+						<text class="category-name">夏令营</text>
+					</view>
+				</view>
+			</view>
+
+			<!-- 热门推荐 -->
+			<view class="section">
+				<view class="section-header">
+					<text class="section-title">热门推荐</text>
+					<view class="section-more" @click="goMore()">
+						<text class="more-text">更多</text>
+						<text class="more-arrow">›</text>
+					</view>
+				</view>
+
+				<view v-if="loading && courseList.length === 0" class="section-loading">
+					<text class="loading-tip">加载中...</text>
+				</view>
+				<view v-else-if="courseList.length === 0" class="section-empty">
+					<EmptyState icon="📚" text="暂无课程" />
+				</view>
+				<view v-else class="course-list">
+					<CourseCard v-for="(item, index) in courseList" :key="item.id || index"
+						:title="item.name" :desc="item.topic || item.position"
+						:price="(item.price / 100).toFixed(0)" unit="/人"
+						:count="item.student" :image="courseImages[item.id]"
+						:color="getColor(index)" :tag="item.topic || item.position" :show-tag="true"
+						@click="goDetail(item)" />
+				</view>
+				<view v-if="courseList.length > 0 && finished" class="list-end">
+					<text class="end-text">— 已经到底了 —</text>
+				</view>
+			</view>
+		</scroll-view>
+	</view>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import { onPullDownRefresh as onPullDown } from '@dcloudio/uni-app'
+import { getCarousel, getCommentedCourses, getCoursePictures } from '@/api/course'
+import { getImageUrl } from '@/utils/helpers'
+
+const statusBarHeight = ref(20)
+const refreshing = ref(false)
+const carouselList = ref([])
+const courseList = ref([])
+const courseImages = ref({})
+const page = ref(1)
+const loading = ref(false)
+const finished = ref(false)
+const colors = ['#02898a', '#6C5CE7', '#0984E3', '#E17055', '#00B894', '#FDCB6E', '#E84393']
+const getColor = (i) => colors[i % colors.length]
+
+const safeArray = (data) => {
+	if (Array.isArray(data)) return data
+	if (Array.isArray(data?.items)) return data.items
+	if (Array.isArray(data?.data)) return data.data
+	return []
+}
+
+const loadData = async (isRefresh = false) => {
+	if (loading.value) return
+	loading.value = true
+	if (isRefresh) { page.value = 1; finished.value = false }
+
+	try {
+		const [carouselRes, courseRes] = await Promise.all([
+			page.value === 1 ? getCarousel().catch(() => null) : Promise.resolve(null),
+			getCommentedCourses({ page: page.value, size: 10 })
+		])
+
+		const carouselItems = safeArray(carouselRes)
+		if (carouselItems.length > 0) {
+			carouselList.value = carouselItems.map(item => {
+				if (typeof item === 'string') return getImageUrl(item)
+				return getImageUrl(item.url || item.path || item)
+			}).filter(Boolean)
+		}
+
+		const records = safeArray(courseRes)
+		for (const course of records) {
+			if (course.id && !courseImages.value[course.id]) {
+				getCoursePictures(course.id).then(res => {
+					const pics = safeArray(res)
+					if (pics.length > 0) {
+						const img = pics[0]
+						courseImages.value[course.id] = getImageUrl(typeof img === 'string' ? img : img.url || img.path)
+					}
+				}).catch(() => {})
+			}
+		}
+
+		courseList.value = isRefresh ? records : [...courseList.value, ...records]
+		if (records.length < 10) finished.value = true
+		else page.value++
+	} catch (e) {
+		console.error('加载失败', e)
+	} finally {
+		loading.value = false
+		refreshing.value = false
+	}
+}
+
+const onRefresh = () => { refreshing.value = true; loadData(true) }
+const onLoadMore = () => { if (!finished.value && !loading.value) loadData() }
+const goSearch = () => uni.navigateTo({ url: '/subpkg/search/index' })
+const goMore = (topic) => {
+	const query = topic ? `?topic=${encodeURIComponent(topic)}` : ''
+	uni.navigateTo({ url: '/subpkg/more/index' + query })
+}
+const goDetail = (item) => {
+	uni.setStorageSync('currentCourse', item)
+	uni.navigateTo({ url: '/subpkg/detail/index' })
+}
+
+onPullDown(() => onRefresh())
+
+onMounted(() => {
+	const sysInfo = uni.getSystemInfoSync()
+	statusBarHeight.value = sysInfo.statusBarHeight || 20
+	loadData(true)
+})
+</script>
+
+<style lang="scss" scoped>
+.page { min-height: 100vh; background: $bg-page; }
+.nav-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: $primary-gradient; }
+.nav-content { display: flex; align-items: center; height: 88rpx; padding: 0 32rpx; }
+.logo-text { font-size: $font-xl; font-weight: 700; color: #FFFFFF; letter-spacing: 2rpx; }
+.nav-search { flex: 1; display: flex; align-items: center; height: 64rpx; background: rgba(255,255,255,0.2); border-radius: 32rpx; margin-left: 32rpx; padding: 0 24rpx; }
+.search-icon { font-size: 28rpx; margin-right: 12rpx; }
+.search-placeholder { font-size: 26rpx; color: rgba(255,255,255,0.8); }
+.nav-placeholder { width: 100%; }
+.scroll-content { height: calc(100vh - env(safe-area-inset-bottom)); }
+.carousel-section { padding: 20rpx 32rpx 0; }
+.carousel { height: 320rpx; border-radius: $radius-lg; overflow: hidden; }
+.carousel-item { width: 100%; height: 100%; }
+.carousel-image { width: 100%; height: 100%; }
+.category-section { padding: 32rpx; }
+.category-grid { display: flex; justify-content: space-between; }
+.category-item { display: flex; flex-direction: column; align-items: center; width: 25%; }
+.category-icon { width: 96rpx; height: 96rpx; border-radius: $radius-lg; display: flex; align-items: center; justify-content: center; margin-bottom: 12rpx; }
+.icon-emoji { font-size: 40rpx; }
+.category-name { font-size: $font-sm; color: $text-primary; font-weight: 500; }
+.section { padding: 0 32rpx 32rpx; }
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24rpx; }
+.section-title { font-size: $font-lg; font-weight: 700; color: $text-primary; }
+.section-more { display: flex; align-items: center; }
+.more-text { font-size: $font-sm; color: $text-placeholder; }
+.more-arrow { font-size: $font-lg; color: $text-placeholder; margin-left: 4rpx; }
+.section-loading, .section-empty { padding: 60rpx 0; }
+.loading-tip { font-size: $font-sm; color: $text-placeholder; }
+.course-list { display: flex; flex-direction: column; gap: 20rpx; }
+.list-end { padding: 40rpx 0; text-align: center; }
+.end-text { font-size: $font-xs; color: $text-placeholder; }
+</style>

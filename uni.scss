@@ -1,0 +1,53 @@
+/* ===== 主题色 ===== */
+$primary: #02898a;
+$primary-light: #04b0b2;
+$primary-dark: #016b6c;
+$primary-gradient: linear-gradient(135deg, #02898a, #04b0b2);
+
+/* ===== 文字颜色 ===== */
+$text-primary: #1A1A2E;
+$text-secondary: #666666;
+$text-placeholder: #999999;
+$text-white: #FFFFFF;
+
+/* ===== 背景色 ===== */
+$bg-page: #F5F6FA;
+$bg-card: #FFFFFF;
+$bg-hover: #F0F0F0;
+$bg-mask: rgba(0, 0, 0, 0.5);
+
+/* ===== 边框 ===== */
+$border-color: #EEEEEE;
+$border-light: #F5F5F5;
+
+/* ===== 圆角 ===== */
+$radius-sm: 8rpx;
+$radius-md: 16rpx;
+$radius-lg: 24rpx;
+$radius-xl: 32rpx;
+$radius-full: 999rpx;
+
+/* ===== 阴影 ===== */
+$shadow-sm: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+$shadow-md: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+$shadow-lg: 0 8rpx 32rpx rgba(0, 0, 0, 0.08);
+
+/* ===== 字体大小 ===== */
+$font-xs: 22rpx;
+$font-sm: 24rpx;
+$font-base: 28rpx;
+$font-md: 30rpx;
+$font-lg: 32rpx;
+$font-xl: 36rpx;
+$font-xxl: 44rpx;
+
+/* ===== 间距 ===== */
+$spacing-xs: 8rpx;
+$spacing-sm: 16rpx;
+$spacing-md: 24rpx;
+$spacing-lg: 32rpx;
+$spacing-xl: 40rpx;
+
+/* ===== 价格色 ===== */
+$price-color: #FF6B35;
+$price-bg: #FFF5F0;
