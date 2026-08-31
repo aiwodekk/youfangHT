@@ -28,12 +28,21 @@
               <el-table :data="row.rules || []" border size="small" style="width: 100%">
                 <el-table-column prop="id" label="出发批次序号" width="100" />
                 <el-table-column prop="departure_location" label="出发地" width="120" />
-                <el-table-column prop="departure_time" label="出发时间" width="120" />
+                <el-table-column label="出发时间" width="120">
+                  <template #default="{ row: rule }">
+                    {{ rule.departure_time ? formatDate(rule.departure_time) : '-' }}
+                  </template>
+                </el-table-column>
                 <el-table-column label="价格" width="120">
                   <template #default="{ row: rule }">{{ formatPrice(rule.price) }}</template>
                 </el-table-column>
                 <el-table-column label="原价" width="120">
                   <template #default="{ row: rule }">{{ formatPrice(rule.original_price) }}</template>
+                </el-table-column>
+                <el-table-column label="报名截止时间" width="150">
+                  <template #default="{ row: rule }">
+                    {{ rule.registration_deadline ? formatDateTime(rule.registration_deadline) : '-' }}
+                  </template>
                 </el-table-column>
                 <el-table-column label="操作" width="170">
                   <template #default="{ row: rule }">
@@ -139,6 +148,9 @@
         <el-form-item label="原价" prop="original_price">
           <el-input v-model="ruleForm.original_price" />
         </el-form-item>
+        <el-form-item label="报名截止时间" prop="registration_deadline">
+          <el-date-picker v-model="ruleForm.registration_deadline" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" placeholder="选择报名截止时间" style="width: 100%" />
+        </el-form-item>
         <el-form-item label="领队微信图片">
           <div>
             <input type="file" accept=".jpg,.png,.jpeg" multiple @change="handleRuleFileChange" class="file-input" />
@@ -185,7 +197,7 @@ import {
   getCourseRulePictures, addCourseRulePictures, deleteCourseRulePictures,
 } from '@/api/course'
 import { uploadImage, getImageUrl } from '@/api/file'
-import { formatPrice } from '@/utils/format'
+import { formatPrice, formatDateTime, formatDate } from '@/utils/format'
 
 const loading = ref(false)
 const submitLoading = ref(false)
@@ -229,7 +241,7 @@ const currentCourseId = ref(null)
 const ruleFormRef = ref(null)
 const ruleForm = reactive({
   id: null, departure_location: '', departure_time: '',
-  price: '', original_price: '',
+  price: '', original_price: '', registration_deadline: '',
 })
 
 const rulePictureFiles = ref([])
@@ -398,6 +410,7 @@ function handleEditRule(rule, course) {
     departure_time: rule.departure_time || '',
     price: rule.price || '',
     original_price: rule.original_price || '',
+    registration_deadline: rule.registration_deadline || '',
   })
   rulePictureFiles.value = []
   rulePictureUrls.value = []
@@ -447,6 +460,7 @@ async function handleRuleSubmit() {
   submitLoading.value = true
   try {
     const data = { ...ruleForm, course_id: currentCourseId.value }
+    if (!data.registration_deadline) delete data.registration_deadline
     if (isRuleEdit.value) {
       await updateCourseRule(ruleForm.id, data)
       ElMessage.success('更新成功')
