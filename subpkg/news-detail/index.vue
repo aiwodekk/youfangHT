@@ -2,7 +2,7 @@
 	<view class="page">
 		<web-view v-if="url" :src="url"></web-view>
 		<view v-else class="content-section">
-			<view v-if="detail" class="news-content">
+			<view v-show="detail" class="news-content">
 				<text class="news-title">{{ detail.title }}</text>
 				<view class="news-meta">
 					<text class="meta-source">有方研学</text>
@@ -12,8 +12,11 @@
 					<text class="body-text">{{ detail.content }}</text>
 				</view>
 			</view>
-			<view v-else class="empty-state">
-				<EmptyState icon="📄" text="暂无内容" />
+			<view v-show="!detail" class="empty-state">
+				<view class="empty-box">
+					<text class="icon-text">📄</text>
+					<text class="empty-text">暂无内容</text>
+				</view>
 			</view>
 		</view>
 	</view>
@@ -90,5 +93,21 @@ onMounted(() => {
 
 .empty-state {
 	padding: 120rpx 0;
+}
+
+.empty-box {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.icon-text {
+	font-size: 72rpx;
+	margin-bottom: 32rpx;
+}
+
+.empty-text {
+	font-size: 28rpx;
+	color: #999999;
 }
 </style>

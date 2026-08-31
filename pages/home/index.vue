@@ -67,20 +67,33 @@
 					</view>
 				</view>
 
-				<view v-if="loading && courseList.length === 0" class="section-loading">
+				<view v-show="loading && courseList.length === 0" class="section-loading">
 					<text class="loading-tip">加载中...</text>
 				</view>
-				<view v-else-if="courseList.length === 0" class="section-empty">
-					<EmptyState icon="📚" text="暂无课程" />
+				<view v-show="!loading && courseList.length === 0" class="section-empty">
+					<view class="empty-box">
+						<text class="empty-icon">📚</text>
+						<text class="empty-text">暂无课程</text>
+					</view>
 				</view>
-				<view v-else class="course-list">
-					<CourseCard v-for="(item, index) in courseList" :key="item.id || index"
-						:title="item.name" :desc="item.topic || item.position"
-						:price="''" :count="''" :image="courseImages[item.id]"
-						:color="getColor(index)" :tag="item.topic || item.position" :show-tag="true" :show-price="false"
-						@click="goDetail(item)" />
+				<view v-show="!loading && courseList.length > 0" class="course-list">
+					<view class="course-card" v-for="(item, index) in courseList" :key="item.id || index" @click="goDetail(item)">
+						<view class="card-cover" :style="{ backgroundColor: getColor(index) }">
+							<image v-if="courseImages[item.id]" class="cover-image" :src="courseImages[item.id]" mode="aspectFill" />
+							<view v-else class="cover-placeholder">
+								<text class="cover-icon">📚</text>
+							</view>
+							<view v-if="item.topic || item.position" class="card-tag">
+								<text class="tag-text">{{ item.topic || item.position }}</text>
+							</view>
+						</view>
+						<view class="card-body">
+							<text class="card-title text-ellipsis">{{ item.name }}</text>
+							<text class="card-desc text-ellipsis">{{ item.topic || item.position }}</text>
+						</view>
+					</view>
 				</view>
-				<view v-if="courseList.length > 0 && finished" class="list-end">
+				<view v-show="courseList.length > 0 && finished" class="list-end">
 					<text class="end-text">— 已经到底了 —</text>
 				</view>
 			</view>
@@ -197,11 +210,11 @@ onMounted(() => {
 .carousel-item { width: 100%; height: 100%; }
 .carousel-image { width: 100%; height: 100%; }
 .category-section { padding: 32rpx; }
-.category-grid { display: flex; justify-content: space-between; }
-.category-item { display: flex; flex-direction: column; align-items: center; width: 25%; }
-.category-icon { width: 96rpx; height: 96rpx; border-radius: $radius-lg; display: flex; align-items: center; justify-content: center; margin-bottom: 12rpx; }
+.category-grid { display: flex; justify-content: space-between; gap: 24rpx; }
+.category-item { flex: 1; display: flex; align-items: center; background: #FFFFFF; border-radius: $radius-lg; padding: 24rpx; box-shadow: $shadow-sm; }
+.category-icon { width: 88rpx; height: 88rpx; border-radius: $radius-md; display: flex; align-items: center; justify-content: center; margin-right: 20rpx; flex-shrink: 0; }
 .icon-emoji { font-size: 40rpx; }
-.category-name { font-size: $font-sm; color: $text-primary; font-weight: 500; }
+.category-name { flex: 1; font-size: $font-base; color: $text-primary; font-weight: 600; }
 .section { padding: 0 32rpx 32rpx; }
 .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24rpx; }
 .section-title { font-size: $font-lg; font-weight: 700; color: $text-primary; }
@@ -211,6 +224,20 @@ onMounted(() => {
 .section-loading, .section-empty { padding: 60rpx 0; }
 .loading-tip { font-size: $font-sm; color: $text-placeholder; }
 .course-list { display: flex; flex-direction: column; gap: 20rpx; }
+.course-card { background: #FFFFFF; border-radius: $radius-lg; overflow: hidden; box-shadow: $shadow-sm; }
+.course-card:active { transform: scale(0.98); }
+.card-cover { position: relative; width: 100%; height: 320rpx; overflow: hidden; }
+.cover-image { width: 100%; height: 100%; }
+.cover-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.cover-icon { font-size: 80rpx; opacity: 0.6; }
+.card-tag { position: absolute; top: 16rpx; left: 16rpx; padding: 6rpx 20rpx; background: rgba(2, 137, 138, 0.9); border-radius: $radius-full; }
+.tag-text { font-size: 22rpx; color: #FFFFFF; }
+.card-body { padding: 24rpx; }
+.card-title { font-size: $font-md; font-weight: 600; color: $text-primary; display: block; margin-bottom: 8rpx; }
+.card-desc { font-size: $font-sm; color: $text-placeholder; display: block; margin-bottom: 16rpx; }
+.empty-box { display: flex; flex-direction: column; align-items: center; }
+.empty-icon { font-size: 72rpx; margin-bottom: 16rpx; }
+.empty-text { font-size: $font-sm; color: $text-placeholder; }
 .list-end { padding: 40rpx 0; text-align: center; }
 .end-text { font-size: $font-xs; color: $text-placeholder; }
 </style>

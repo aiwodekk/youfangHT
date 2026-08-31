@@ -22,30 +22,58 @@
 			:refresher-triggered="refreshing"
 			@refresherrefresh="onRefresh"
 		>
-			<view v-if="loading" class="loading-box">
+			<view v-show="loading" class="loading-box">
 				<text class="loading-text">加载中...</text>
 			</view>
 
-			<view v-else-if="filteredList.length === 0" class="empty-box">
-				<EmptyState icon="📋" text="暂无订单" show-action action-text="去逛逛" @action="goHome" />
+			<view v-show="!loading && filteredList.length === 0" class="empty-box">
+				<view class="empty-state">
+					<view class="empty-icon">
+						<text class="icon-text">📋</text>
+					</view>
+					<text class="empty-text">暂无订单</text>
+					<view class="empty-action" @click="goHome">
+						<text class="action-text">去逛逛</text>
+					</view>
+				</view>
 			</view>
 
-			<view v-else class="order-list">
-				<OrderCard
-					v-for="(item, index) in filteredList"
-					:key="item.code || index"
-					:title="meta[item.code]?.title || (item.courseName || '研学课程')"
-					:date="formatDate(item.create_time)"
-					:status="getOrderStatus(item.status)"
-					:status-text="getOrderStatusText(item.status)"
-					:departure="meta[item.code]?.departure || ''"
-					:destination="meta[item.code]?.destination || ''"
-					:people="item.num"
-					:price="formatPrice((item.discount_price || 0) / 100)"
-					:image="getImageUrl(item.course_picture)"
-					:show-price="true"
-					@click="goDetail(item)"
-				/>
+			<view v-show="!loading && filteredList.length > 0" class="order-list">
+				<view class="order-card" v-for="(item, index) in filteredList" :key="item.code || index" @click="goDetail(item)">
+					<view class="card-header">
+						<text class="order-date">{{ formatDate(item.create_time) }}</text>
+						<view class="status-badge" :class="orderStatusClass(getOrderStatus(item.status))">
+							<text class="status-text">{{ getOrderStatusText(item.status) }}</text>
+						</view>
+					</view>
+					<view class="card-body">
+						<view class="order-cover">
+							<image v-if="getImageUrl(item.course_picture)" class="cover-img" :src="getImageUrl(item.course_picture)" mode="aspectFill" />
+						</view>
+						<view class="order-info">
+							<text class="order-title text-ellipsis">{{ meta[item.code]?.title || (item.courseName || '研学课程') }}</text>
+							<view class="info-row">
+								<text class="info-label">出发地</text>
+								<text class="info-value">{{ meta[item.code]?.departure || '' }}</text>
+							</view>
+							<view class="info-row">
+								<text class="info-label">目的地</text>
+								<text class="info-value">{{ meta[item.code]?.destination || '' }}</text>
+							</view>
+							<view class="info-row">
+								<text class="info-label">人数</text>
+								<text class="info-value">{{ item.num }}人</text>
+							</view>
+						</view>
+					</view>
+					<view class="card-footer">
+						<text class="footer-label">订单金额</text>
+						<view class="footer-price">
+							<text class="price-symbol">¥</text>
+							<text class="price-value">{{ formatPrice((item.discount_price || 0) / 100) }}</text>
+						</view>
+					</view>
+				</view>
 			</view>
 		</scroll-view>
 	</view>
@@ -92,6 +120,9 @@ const getOrderStatusText = (status) => {
 	const map = { 0: '已取消', 1: '待支付', 2: '待支付', 3: '已支付', 4: '已退款', 5: '其他' }
 	return map[s] || '待支付'
 }
+
+const statusClassMap = { pending: 'status-pending', ongoing: 'status-ongoing', completed: 'status-completed', cancelled: 'status-cancelled', refunding: 'status-refunding' }
+const orderStatusClass = (status) => statusClassMap[status] || 'status-pending'
 
 const courseCache = {}
 const enrichOrder = async (item) => {
@@ -198,4 +229,38 @@ onMounted(() => {
 .loading-box, .empty-box { padding: 120rpx 0; }
 .loading-text { font-size: $font-sm; color: $text-placeholder; }
 .order-list { padding: 24rpx 32rpx; }
+.order-card { background: #FFFFFF; border-radius: $radius-lg; padding: 28rpx; margin-bottom: 20rpx; box-shadow: $shadow-sm; }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20rpx; }
+.order-date { font-size: $font-sm; color: $text-placeholder; }
+.status-badge { padding: 6rpx 20rpx; border-radius: $radius-full; }
+.status-text { font-size: $font-xs; font-weight: 500; }
+.status-pending { background: #FFF3E0; }
+.status-pending .status-text { color: #F57C00; }
+.status-ongoing { background: #E8F5E9; }
+.status-ongoing .status-text { color: #43A047; }
+.status-completed { background: #F0F0F0; }
+.status-completed .status-text { color: #999999; }
+.status-cancelled { background: #FBE9E7; }
+.status-cancelled .status-text { color: #E53935; }
+.status-refunding { background: #FFF3E0; }
+.status-refunding .status-text { color: #FB8C00; }
+.card-body { display: flex; }
+.order-cover { width: 160rpx; height: 120rpx; border-radius: $radius-md; overflow: hidden; flex-shrink: 0; background: #02898a; }
+.cover-img { width: 100%; height: 100%; }
+.order-info { flex: 1; margin-left: 24rpx; }
+.order-title { font-size: $font-md; font-weight: 600; color: $text-primary; display: block; margin-bottom: 12rpx; }
+.info-row { display: flex; align-items: center; margin-bottom: 6rpx; }
+.info-label { font-size: $font-xs; color: $text-placeholder; width: 80rpx; }
+.info-value { font-size: $font-sm; color: $text-secondary; }
+.card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 20rpx; padding-top: 20rpx; border-top: 1rpx solid $border-light; }
+.footer-label { font-size: $font-sm; color: $text-placeholder; }
+.footer-price { display: flex; align-items: baseline; }
+.price-symbol { font-size: $font-sm; color: $price-color; font-weight: 600; }
+.price-value { font-size: $font-lg; color: $price-color; font-weight: 700; }
+.empty-state { display: flex; flex-direction: column; align-items: center; }
+.empty-icon { width: 160rpx; height: 160rpx; border-radius: 50%; background: #F0F8F8; display: flex; align-items: center; justify-content: center; margin-bottom: 32rpx; }
+.icon-text { font-size: 72rpx; }
+.empty-text { font-size: 28rpx; color: #999999; margin-bottom: 32rpx; }
+.empty-action { padding: 16rpx 48rpx; background: #02898a; border-radius: 40rpx; }
+.action-text { font-size: 28rpx; color: #FFFFFF; }
 </style>

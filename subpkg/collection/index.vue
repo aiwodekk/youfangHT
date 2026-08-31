@@ -7,29 +7,38 @@
 			:refresher-triggered="refreshing"
 			@refresherrefresh="onRefresh"
 		>
-			<view v-if="loading" class="loading-box">
+			<view v-show="loading" class="loading-box">
 				<text class="loading-text">加载中...</text>
 			</view>
 
-			<view v-else-if="list.length === 0" class="empty-box">
-				<EmptyState icon="⭐" text="暂无收藏研学路线" show-action action-text="去发现" @action="goMore" />
+			<view v-show="!loading && list.length === 0" class="empty-box">
+				<view class="empty-state">
+					<view class="empty-icon">
+						<text class="icon-text">⭐</text>
+					</view>
+					<text class="empty-text">暂无收藏研学路线</text>
+					<view class="empty-action" @click="goMore">
+						<text class="action-text">去发现</text>
+					</view>
+				</view>
 			</view>
 
-			<view v-else class="collection-list">
-				<CourseCard
-					v-for="(item, index) in list"
-					:key="item.id || index"
-					:title="item.name"
-					:desc="item.topic || item.position"
-					:price="''"
-					:count="''"
-					:image="courseImages[item.id]"
-					:color="getColor(index)"
-					:tag="item.topic || item.position"
-					:show-tag="true"
-					:show-price="false"
-					@click="goDetail(item)"
-				/>
+			<view v-show="!loading && list.length > 0" class="collection-list">
+				<view class="course-card" v-for="(item, index) in list" :key="item.id || index" @click="goDetail(item)">
+					<view class="card-cover" :style="{ backgroundColor: getColor(index) }">
+						<image v-if="courseImages[item.id]" class="cover-image" :src="courseImages[item.id]" mode="aspectFill" />
+						<view v-else class="cover-placeholder">
+							<text class="cover-icon">📚</text>
+						</view>
+						<view v-if="item.topic || item.position" class="card-tag">
+							<text class="tag-text">{{ item.topic || item.position }}</text>
+						</view>
+					</view>
+					<view class="card-body">
+						<text class="card-title text-ellipsis">{{ item.name }}</text>
+						<text class="card-desc text-ellipsis">{{ item.topic || item.position }}</text>
+					</view>
+				</view>
 			</view>
 		</scroll-view>
 	</view>
@@ -99,4 +108,21 @@ onMounted(() => loadData())
 .loading-box, .empty-box { padding: 120rpx 0; }
 .loading-text { font-size: $font-sm; color: $text-placeholder; }
 .collection-list { padding: 24rpx 32rpx; display: flex; flex-direction: column; gap: 20rpx; }
+.course-card { background: #FFFFFF; border-radius: $radius-lg; overflow: hidden; box-shadow: $shadow-sm; }
+.course-card:active { transform: scale(0.98); }
+.card-cover { position: relative; width: 100%; height: 320rpx; overflow: hidden; }
+.cover-image { width: 100%; height: 100%; }
+.cover-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.cover-icon { font-size: 80rpx; opacity: 0.6; }
+.card-tag { position: absolute; top: 16rpx; left: 16rpx; padding: 6rpx 20rpx; background: rgba(2, 137, 138, 0.9); border-radius: $radius-full; }
+.tag-text { font-size: 22rpx; color: #FFFFFF; }
+.card-body { padding: 24rpx; }
+.card-title { font-size: $font-md; font-weight: 600; color: $text-primary; display: block; margin-bottom: 8rpx; }
+.card-desc { font-size: $font-sm; color: $text-placeholder; display: block; margin-bottom: 16rpx; }
+.empty-state { display: flex; flex-direction: column; align-items: center; }
+.empty-icon { width: 160rpx; height: 160rpx; border-radius: 50%; background: #F0F8F8; display: flex; align-items: center; justify-content: center; margin-bottom: 32rpx; }
+.icon-text { font-size: 72rpx; }
+.empty-text { font-size: 28rpx; color: #999999; margin-bottom: 32rpx; }
+.empty-action { padding: 16rpx 48rpx; background: #02898a; border-radius: 40rpx; }
+.action-text { font-size: 28rpx; color: #FFFFFF; }
 </style>

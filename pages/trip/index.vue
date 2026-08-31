@@ -10,13 +10,18 @@
 		<scroll-view class="scroll-content" scroll-y
 			:refresher-enabled="true" :refresher-triggered="refreshing"
 			@refresherrefresh="onRefresh">
-			<view v-if="loading && list.length === 0" class="loading-box">
+			<view v-show="loading && list.length === 0" class="loading-box">
 				<text class="loading-tip">加载中...</text>
 			</view>
-			<view v-else-if="list.length === 0" class="empty-box">
-				<EmptyState icon="🗺️" text="暂无行程" />
+			<view v-show="!loading && list.length === 0" class="empty-box">
+				<view class="empty-state">
+					<view class="empty-icon">
+						<text class="icon-text">🗺️</text>
+					</view>
+					<text class="empty-text">暂无行程</text>
+				</view>
 			</view>
-			<view v-else class="trip-list">
+			<view v-show="!loading && list.length > 0" class="trip-list">
 				<view v-for="(item, index) in list" :key="item.courseId || index"
 					class="trip-card" @click="goDetail(item)">
 					<view class="trip-image-wrap">
@@ -146,4 +151,8 @@ onMounted(() => {
 .trip-status { margin-top: 16rpx; }
 .status-tag { display: inline-flex; padding: 6rpx 20rpx; border-radius: 20rpx; background: rgba($success, 0.1); }
 .status-text { font-size: $font-xs; color: $success; }
+.empty-state { display: flex; flex-direction: column; align-items: center; }
+.empty-icon { width: 160rpx; height: 160rpx; border-radius: 50%; background: #F0F8F8; display: flex; align-items: center; justify-content: center; margin-bottom: 32rpx; }
+.icon-text { font-size: 72rpx; }
+.empty-text { font-size: 28rpx; color: #999999; }
 </style>
