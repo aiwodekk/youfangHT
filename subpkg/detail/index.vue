@@ -61,6 +61,10 @@
 						</text>
 						<text class="picker-arrow">›</text>
 					</view>
+					<view class="departure-row" v-if="selectedRule && selectedRule.registration_deadline">
+						<text class="dep-label">截止报名</text>
+						<text class="dep-value deadline">{{ formatDateTime(selectedRule.registration_deadline) }}</text>
+					</view>
 				</view>
 
 				<!-- 班期选择弹窗 -->
@@ -76,11 +80,12 @@
 								@click="selectRule(index)"
 							>
 <view class="rule-main">
-								<text class="rule-time">{{ rule.departure_time }}</text>
+								<text class="rule-time">{{ formatDate(rule.departure_time) }}</text>
 								<text class="rule-dep">{{ rule.departure_location }}</text>
 							</view>
 								<view class="rule-side">
 									<text class="rule-price">¥{{ displayPrice(rule) }}/人</text>
+									<text v-if="rule.registration_deadline" class="rule-deadline">截止：{{ formatDateTime(rule.registration_deadline) }}</text>
 								</view>
 							</view>
 						</scroll-view>
@@ -175,7 +180,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { getCourseDetail } from '@/api/course'
 import { likeCourse, dislikeCourse, isLikeCourse } from '@/api/actions'
-import { getImageUrl } from '@/utils/helpers'
+import { getImageUrl, formatDate, formatDateTime } from '@/utils/helpers'
 import { useAuth } from '@/composables/useAuth'
 import { useUserStore } from '@/store/user'
 
@@ -198,7 +203,7 @@ const agreed = ref(false)
 
 const selectedRuleText = computed(() => {
 	if (!selectedRule.value) return '请选择出发地和出发时间'
-	return '出发时间：' + (selectedRule.value.departure_time || '') + ' —— 出发地：' + (selectedRule.value.departure_location || '')
+	return '出发时间：' + (formatDate(selectedRule.value.departure_time) || '') + ' —— 出发地：' + (selectedRule.value.departure_location || '')
 })
 
 const durationText = computed(() => {
@@ -322,9 +327,20 @@ const confirmRule = () => {
 	showRulePicker.value = false
 }
 
+const isDeadlinePassed = () => {
+	if (!selectedRule.value?.registration_deadline) return false
+	const deadline = new Date(selectedRule.value.registration_deadline).getTime()
+	if (isNaN(deadline)) return false
+	return Date.now() > deadline
+}
+
 const handleApply = () => {
 	if (!selectedRule.value) {
 		uni.showToast({ title: '请选择出发地和出发时间', icon: 'none' })
+		return
+	}
+	if (isDeadlinePassed()) {
+		uni.showToast({ title: '该班期已超过报名截止时间，无法报名', icon: 'none' })
 		return
 	}
 	agreed.value = false
@@ -334,6 +350,10 @@ const handleApply = () => {
 const confirmAgreement = () => {
 	if (!agreed.value) {
 		uni.showToast({ title: '请阅读完所有的服务协议!', icon: 'none' })
+		return
+	}
+	if (isDeadlinePassed()) {
+		uni.showToast({ title: '该班期已超过报名截止时间，无法报名', icon: 'none' })
 		return
 	}
 	requireLogin(() => {

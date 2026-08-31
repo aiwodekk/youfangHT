@@ -219,8 +219,21 @@ const validate = () => {
 	return true
 }
 
+const isDeadlinePassed = () => {
+	if (!rule.value?.registration_deadline) return false
+	const deadline = new Date(rule.value.registration_deadline).getTime()
+	if (isNaN(deadline)) return false
+	if (Date.now() > deadline) {
+		uni.showToast({ title: '该班期已超过报名截止时间，无法报名', icon: 'none' })
+		return true
+	}
+	return false
+}
+
 const handleSubmit = () => {
 	if (!validate()) return
+
+	if (isDeadlinePassed()) return
 
 	const num = students.value.length
 
