@@ -111,6 +111,14 @@
 			]
 		}
 	],
+	"easycom": {
+		"autoscan": true,
+		"custom": {
+			"^CourseCard$": "@/components/CourseCard.vue",
+			"^EmptyState$": "@/components/EmptyState.vue",
+			"^OrderCard$": "@/components/OrderCard.vue"
+		}
+	},
 	"globalStyle": {
 		"navigationBarTextStyle": "white",
 		"navigationBarTitleText": "有方青少研学旅行",

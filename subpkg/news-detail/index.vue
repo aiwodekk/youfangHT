@@ -5,11 +5,11 @@
 			<view v-if="detail" class="news-content">
 				<text class="news-title">{{ detail.title }}</text>
 				<view class="news-meta">
-					<text class="meta-source">{{ detail.source }}</text>
-					<text class="meta-time">{{ detail.createTime }}</text>
+					<text class="meta-source">有方研学</text>
+					<text class="meta-time">{{ detail.publish_time }}</text>
 				</view>
 				<view class="news-body">
-					<text class="body-text">{{ detail.content || detail.summary }}</text>
+					<text class="body-text">{{ detail.content }}</text>
 				</view>
 			</view>
 			<view v-else class="empty-state">
@@ -33,7 +33,7 @@ onMounted(() => {
 	if (options.url) {
 		url.value = decodeURIComponent(options.url)
 	} else {
-		const stored = uni.getStorageSync('newsDetail')
+		const stored = uni.getStorageSync('currentNews')
 		if (stored) detail.value = stored
 	}
 })

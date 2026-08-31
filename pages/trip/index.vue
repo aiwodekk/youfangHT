@@ -17,16 +17,16 @@
 				<EmptyState icon="🗺️" text="暂无行程" />
 			</view>
 			<view v-else class="trip-list">
-				<view v-for="(item, index) in list" :key="item.id || index"
+				<view v-for="(item, index) in list" :key="item.courseId || index"
 					class="trip-card" @click="goDetail(item)">
 					<view class="trip-image-wrap">
-						<image v-if="courseImages[item.id]" class="trip-image" :src="courseImages[item.id]" mode="aspectFill" />
+						<image v-if="courseImages[item.courseId]" class="trip-image" :src="courseImages[item.courseId]" mode="aspectFill" />
 					</view>
 					<view class="trip-info">
 						<text class="trip-name">{{ item.name }}</text>
 						<view class="trip-meta">
-							<text class="trip-date">{{ item.departure_time }}</text>
-							<text class="trip-location">{{ item.departure_location }}</text>
+							<text class="trip-date">{{ item.departureTime ? formatDate(item.departureTime) : '待定' }}</text>
+							<text v-if="meta[item.courseId]?.departure" class="trip-location">{{ meta[item.courseId].departure }}</text>
 						</view>
 						<view class="trip-status">
 							<view class="status-tag">
@@ -44,13 +44,14 @@
 import { ref, onMounted } from 'vue'
 import { onPullDownRefresh as onPullDown } from '@dcloudio/uni-app'
 import { getTrips } from '@/api/actions'
-import { getCoursePictures } from '@/api/course'
-import { getImageUrl } from '@/utils/helpers'
+import { getCourseDetail, getCoursePictures } from '@/api/course'
+import { getImageUrl, formatDate } from '@/utils/helpers'
 
 const statusBarHeight = ref(20)
 const refreshing = ref(false)
 const list = ref([])
 const courseImages = ref({})
+const meta = ref({})
 const loading = ref(false)
 
 const safeArray = (data) => {
@@ -61,8 +62,21 @@ const safeArray = (data) => {
 }
 
 const getStatusText = (status) => {
-	const map = { 0: '已取消', 2: '未付款', 3: '已付款', 4: '退款中', 5: '其他' }
-	return map[status] || '未知'
+	const s = Number(status)
+	if (s === 1) return '即将出发'
+	if (s === 3) return '已出发'
+	return '暂无班期'
+}
+
+const enrichTrip = async (item) => {
+	const cid = item.courseId
+	if (!cid || meta.value[cid]) return
+	try {
+		const detail = await getCourseDetail(cid)
+		meta.value[cid] = {
+			departure: detail?.rules?.[0]?.departure_location || ''
+		}
+	} catch (e) {}
 }
 
 const loadData = async (isRefresh = false) => {
@@ -74,15 +88,18 @@ const loadData = async (isRefresh = false) => {
 		const res = await getTrips()
 		const records = safeArray(res)
 		for (const trip of records) {
-			const courseId = trip.course_id || trip.courseId || trip.id
-			if (courseId && !courseImages.value[courseId]) {
-				getCoursePictures(courseId).then(picRes => {
-					const pics = safeArray(picRes)
-					if (pics.length > 0) {
-						const img = pics[0]
-						courseImages.value[courseId] = getImageUrl(typeof img === 'string' ? img : img.url || img.path)
-					}
-				}).catch(() => {})
+			const cid = trip.courseId || trip.id
+			if (cid) {
+				enrichTrip(trip)
+				if (!courseImages.value[cid]) {
+					getCoursePictures(cid).then(picRes => {
+						const pics = safeArray(picRes)
+						if (pics.length > 0) {
+							const img = pics[0]
+							courseImages.value[cid] = getImageUrl(typeof img === 'string' ? img : img.url || img.path)
+						}
+					}).catch(() => {})
+				}
 			}
 		}
 		list.value = records
@@ -96,8 +113,8 @@ const loadData = async (isRefresh = false) => {
 
 const onRefresh = () => loadData(true)
 const goDetail = (item) => {
-	uni.setStorageSync('currentOrder', item)
-	uni.navigateTo({ url: '/subpkg/order-detail/index' })
+	uni.setStorageSync('currentCourse', { ...item, id: item.courseId })
+	uni.navigateTo({ url: '/subpkg/detail/index' })
 }
 
 onPullDown(() => onRefresh())

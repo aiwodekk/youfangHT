@@ -46,9 +46,9 @@ export const useUserStore = defineStore('user', () => {
 			if (res) {
 				userInfo.value = res
 				uni.setStorageSync('userInfo', res)
-				if (res.personalSchool != null) {
-					applicationMethod.value = Number(res.personalSchool)
-					uni.setStorageSync('personalSchool', String(res.personalSchool))
+				if (res.personal_school != null) {
+					applicationMethod.value = Number(res.personal_school)
+					uni.setStorageSync('personalSchool', String(res.personal_school))
 				}
 			}
 		} catch (e) {

@@ -22,7 +22,7 @@
 					:title="item.name"
 					:desc="item.topic || item.position"
 					:price="''"
-					:count="item.studentNumber"
+					:count="''"
 					:image="courseImages[item.id]"
 					:color="getColor(index)"
 					:tag="item.topic || item.position"

@@ -8,30 +8,39 @@ export function useAuth() {
 	}
 
 	const requireLogin = (callback) => {
-		if (userStore.isLoggedIn) {
-			callback && callback()
-			return true
-		}
-		uni.showModal({
-			title: '提示',
-			content: '请先登录',
-			confirmText: '去登录',
-			success: (res) => {
-				if (res.confirm) {
-					selectLoginMethod(() => doLogin(callback))
-				}
+		return new Promise((resolve) => {
+			if (userStore.isLoggedIn) {
+				callback && callback()
+				resolve(true)
+				return
 			}
+			uni.showModal({
+				title: '提示',
+				content: '请先登录',
+				confirmText: '去登录',
+				success: (res) => {
+					if (!res.confirm) {
+						resolve(false)
+						return
+					}
+					selectLoginMethod((method) => {
+						doLogin(callback, method).then(resolve)
+					}, () => resolve(false))
+				},
+				fail: () => resolve(false)
+			})
 		})
-		return false
 	}
 
-	const selectLoginMethod = (after) => {
+	const selectLoginMethod = (after, cancel) => {
 		wx.showActionSheet({
 			itemList: ['以学校报名', '以个人报名'],
 			success: (res) => {
 				after && after(res.tapIndex === 0 ? 1 : 0)
 			},
-			fail: () => {}
+			fail: () => {
+				cancel && cancel()
+			}
 		})
 	}
 
@@ -54,11 +63,14 @@ export function useAuth() {
 					setTimeout(() => callback(), 500)
 				}
 				promptBindPhone()
+				return true
 			} else {
 				uni.showToast({ title: '登录失败，请重试', icon: 'none' })
+				return false
 			}
 		} catch (e) {
 			uni.showToast({ title: '登录失败', icon: 'none' })
+			return false
 		}
 	}
 

@@ -3,7 +3,7 @@
 		<view class="header" :style="{ paddingTop: (statusBarHeight + 10) + 'px' }">
 			<view v-if="userStore.isLoggedIn" class="user-info">
 				<view class="avatar-wrap" @click="changeAvatar">
-					<image class="avatar" :src="userStore.avatar || '/static/default-avatar.png'" mode="aspectFill" />
+					<image class="avatar" :src="avatarUrl || '/static/default-avatar.png'" mode="aspectFill" />
 					<view class="avatar-edit">
 						<text class="edit-icon">📷</text>
 					</view>
@@ -113,11 +113,13 @@ import { ref, computed, onMounted } from 'vue'
 import { useUserStore } from '@/store/user'
 import { useAuth } from '@/composables/useAuth'
 import { getPhoneNumber, uploadImage, updateUserMobile, updateUserInfo } from '@/api/user'
+import { getImageUrl } from '@/utils/helpers'
 
 const statusBarHeight = ref(20)
 const userStore = useUserStore()
 const { doLogin: loginApi, selectLoginMethod, persistApplicationMethod } = useAuth()
 
+const avatarUrl = computed(() => getImageUrl(userStore.avatar))
 const applicationMethodText = computed(() =>
 	userStore.applicationMethod === 1 ? '学校报名' : '个人报名'
 )
@@ -174,11 +176,14 @@ const onGetPhoneNumber = async (e) => {
 	if (e.detail.errMsg !== 'getPhoneNumber:ok') return
 	try {
 		const res = await getPhoneNumber(e.detail.code)
-		if (res) {
-			await updateUserMobile({ mobile: res })
-			userStore.updateInfo({ mobile: res })
-			uni.showToast({ title: '手机号绑定成功', icon: 'success' })
+		const phone = res?.phone_info?.phoneNumber || res?.phone_info?.purePhoneNumber
+		if (!phone) {
+			uni.showToast({ title: '获取手机号失败', icon: 'none' })
+			return
 		}
+		await updateUserMobile({ mobile: phone })
+		userStore.updateInfo({ mobile: phone })
+		uni.showToast({ title: '手机号绑定成功', icon: 'success' })
 	} catch (err) {
 		uni.showToast({ title: '绑定失败，请重试', icon: 'none' })
 	}

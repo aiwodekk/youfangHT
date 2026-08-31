@@ -137,17 +137,54 @@ const loadData = async () => {
 	}
 }
 
-const switchTab = (index) => { currentTab.value = index }
-const onRefresh = () => { refreshing.value = true; loadData() }
+const switchTab = (index) => {
+	currentTab.value = index
+	refreshList()
+}
+
+const refreshList = () => {
+	orderList.value = []
+	loadData()
+}
+
+const onRefresh = () => {
+	refreshing.value = true
+	loadData()
+}
+
 const goDetail = (item) => {
 	uni.setStorageSync('orderDetail', item)
 	uni.navigateTo({ url: '/subpkg/order-detail/index' })
 }
-const goHome = () => { uni.switchTab({ url: '/pages/home/index' }) }
 
-onPullDown(() => { loadData().then(() => uni.stopPullDownRefresh()) })
+const goHome = () => {
+	uni.switchTab({ url: '/pages/home/index' })
+}
 
-onMounted(() => loadData())
+const preselectTab = (tab) => {
+	if (!tab) return
+	const map = {
+		'未付款': 1,
+		'待支付': 1,
+		'已付款': 2,
+		'已支付': 2,
+		'已取消': 3,
+		'退款': 4,
+		'已退款': 4
+	}
+	if (map[tab] != null) currentTab.value = map[tab]
+}
+
+onPullDown(() => {
+	loadData().then(() => uni.stopPullDownRefresh())
+})
+
+onMounted(() => {
+	const pages = getCurrentPages()
+	const currentPage = pages[pages.length - 1]
+	preselectTab(currentPage?.options?.tab)
+	loadData()
+})
 </script>
 
 <style lang="scss" scoped>

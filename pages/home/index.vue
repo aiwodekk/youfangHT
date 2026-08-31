@@ -42,7 +42,7 @@
 						</view>
 						<text class="category-name">国际研学</text>
 					</view>
-					<view class="category-item" @click="goMore('冬令营')">
+					<!-- <view class="category-item" @click="goMore('冬令营')">
 						<view class="category-icon" style="background: linear-gradient(135deg, #0984E3, #74B9FF)">
 							<text class="icon-emoji">❄️</text>
 						</view>
@@ -53,7 +53,7 @@
 							<text class="icon-emoji">☀️</text>
 						</view>
 						<text class="category-name">夏令营</text>
-					</view>
+					</view> -->
 				</view>
 			</view>
 
@@ -76,7 +76,7 @@
 				<view v-else class="course-list">
 					<CourseCard v-for="(item, index) in courseList" :key="item.id || index"
 						:title="item.name" :desc="item.topic || item.position"
-						:price="''" :count="item.student" :image="courseImages[item.id]"
+						:price="''" :count="''" :image="courseImages[item.id]"
 						:color="getColor(index)" :tag="item.topic || item.position" :show-tag="true" :show-price="false"
 						@click="goDetail(item)" />
 				</view>
@@ -122,16 +122,20 @@ const loadData = async (isRefresh = false) => {
 			page.value === 1 ? getCarousel().catch(() => null) : Promise.resolve(null),
 			getCommentedCourses({ page: page.value, size: 10 })
 		])
-
+		console.log(courseRes);
+		
 		const carouselItems = safeArray(carouselRes)
 		if (carouselItems.length > 0) {
 			carouselList.value = carouselItems.map(item => {
 				if (typeof item === 'string') return getImageUrl(item)
-				return getImageUrl(item.picture || item.url || item.path || item)
+				const img = item?.picture || item?.url || item?.path
+				return typeof img === 'string' ? getImageUrl(img) : ''
 			}).filter(Boolean)
 		}
 
 		const records = safeArray(courseRes)
+		console.log(records);
+		
 		for (const course of records) {
 			if (course.id && !courseImages.value[course.id]) {
 				getCoursePictures(course.id).then(res => {
@@ -145,6 +149,8 @@ const loadData = async (isRefresh = false) => {
 		}
 
 		courseList.value = isRefresh ? records : [...courseList.value, ...records]
+		console.log(courseList.value);
+		
 		if (records.length < 10) finished.value = true
 		else page.value++
 	} catch (e) {

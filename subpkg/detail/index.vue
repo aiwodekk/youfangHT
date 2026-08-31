@@ -40,7 +40,7 @@
 					<view class="info-meta">
 						<view class="meta-item">
 							<text class="meta-label">👤</text>
-							<text class="meta-value">{{ course.studentNumber || 0 }}人已报名</text>
+							<text class="meta-value">{{ course.student || '--' }}</text>
 						</view>
 						<view class="meta-item">
 							<text class="meta-label">📍</text>
@@ -87,10 +87,10 @@
 								:class="{ active: selectedIndex === index }"
 								@click="selectRule(index)"
 							>
-								<view class="rule-main">
-									<text class="rule-time">{{ rule.departureTime }}</text>
-									<text class="rule-dep">{{ rule.departureLocation }}</text>
-								</view>
+<view class="rule-main">
+								<text class="rule-time">{{ rule.departure_time }}</text>
+								<text class="rule-dep">{{ rule.departure_location }}</text>
+							</view>
 								<view class="rule-side">
 									<text class="rule-price">¥{{ displayPrice(rule) }}/人</text>
 								</view>

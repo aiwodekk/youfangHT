@@ -18,7 +18,7 @@
 			<view v-else class="course-list">
 				<CourseCard v-for="(item, index) in list" :key="item.id || index"
 					:title="item.name" :desc="item.topic || item.position"
-					:price="''" :count="item.student" :image="courseImages[item.id]"
+					:price="''" :count="''" :image="courseImages[item.id]"
 					:color="getColor(index)" :tag="item.topic || item.position" :show-tag="true" :show-price="false"
 					@click="goDetail(item)" />
 			</view>
@@ -55,9 +55,13 @@ const loadData = async () => {
 	if (loading.value) return
 	loading.value = true
 	try {
-		const res = await getCourses({ name: keyword.value, page: page.value, size: 10 })
+		const res = await getCourses({ page: page.value, size: 10 })
 		const records = safeArray(res)
-		for (const course of records) {
+		const kw = keyword.value.trim().toLowerCase()
+		const matched = kw
+			? records.filter(c => String(c.name || '').toLowerCase().includes(kw))
+			: records
+		for (const course of matched) {
 			if (course.id && !courseImages.value[course.id]) {
 				getCoursePictures(course.id).then(picRes => {
 					const pics = safeArray(picRes)
@@ -68,7 +72,7 @@ const loadData = async () => {
 				}).catch(() => {})
 			}
 		}
-		list.value = [...list.value, ...records]
+		list.value = [...list.value, ...matched]
 		if (records.length < 10) finished.value = true
 		else page.value++
 	} catch (e) {

@@ -1,8 +1,10 @@
+import { BASE_URL } from '@/utils/request'
+
 export const getImageUrl = (path) => {
-	if (!path) return ''
+	if (!path || typeof path !== 'string') return ''
 	if (path.startsWith('http')) return path
-	const baseUrl = 'https://www.bsgjyxlx.com'
-	return `${baseUrl}/api/stream/getImage?url=${encodeURIComponent(path)}`
+	const clean = path.replace(/^files\//, '')
+	return `${BASE_URL}/api/stream/getImage?url=${encodeURIComponent(clean)}`
 }
 
 export const formatDate = (date) => {
