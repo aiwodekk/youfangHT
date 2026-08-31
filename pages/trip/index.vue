@@ -1,12 +1,5 @@
 <template>
 	<view class="page">
-		<view class="nav-bar" :style="{ paddingTop: statusBarHeight + 'px' }">
-			<view class="nav-content">
-				<text class="nav-title">我的行程</text>
-			</view>
-		</view>
-		<view class="nav-placeholder" :style="{ height: (statusBarHeight + 44) + 'px' }"></view>
-
 		<scroll-view class="scroll-content" scroll-y
 			:refresher-enabled="true" :refresher-triggered="refreshing"
 			@refresherrefresh="onRefresh">
@@ -52,7 +45,6 @@ import { getTrips } from '@/api/actions'
 import { getCourseDetail, getCoursePictures } from '@/api/course'
 import { getImageUrl, formatDate } from '@/utils/helpers'
 
-const statusBarHeight = ref(20)
 const refreshing = ref(false)
 const list = ref([])
 const courseImages = ref({})
@@ -125,18 +117,12 @@ const goDetail = (item) => {
 onPullDown(() => onRefresh())
 
 onMounted(() => {
-	const sysInfo = uni.getSystemInfoSync()
-	statusBarHeight.value = sysInfo.statusBarHeight || 20
 	loadData(true)
 })
 </script>
 
 <style lang="scss" scoped>
 .page { min-height: 100vh; background: $bg-page; }
-.nav-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: $primary-gradient; }
-.nav-content { display: flex; align-items: center; justify-content: center; height: 88rpx; }
-.nav-title { font-size: $font-xl; font-weight: 700; color: #FFFFFF; }
-.nav-placeholder { width: 100%; }
 .scroll-content { height: calc(100vh - env(safe-area-inset-bottom)); }
 .loading-box, .empty-box { padding: 120rpx 0; }
 .loading-tip { font-size: $font-sm; color: $text-placeholder; }

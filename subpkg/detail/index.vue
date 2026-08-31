@@ -1,17 +1,5 @@
 <template>
 	<view class="page">
-		<!-- 自定义导航栏 -->
-		<view class="nav-bar" :style="{ paddingTop: statusBarHeight + 'px' }">
-			<view class="nav-content">
-				<view class="nav-back" @click="goBack">
-					<text class="back-icon">‹</text>
-				</view>
-				<text class="nav-title">研学详情</text>
-				<view class="nav-placeholder"></view>
-			</view>
-		</view>
-		<view class="nav-placeholder" :style="{ height: (statusBarHeight + 44) + 'px' }"></view>
-
 		<scroll-view class="scroll-content" scroll-y>
 			<!-- 课程轮播 -->
 			<view class="banner-section">
@@ -198,7 +186,6 @@ import { useUserStore } from '@/store/user'
 const { requireLogin } = useAuth()
 const userStore = useUserStore()
 
-const statusBarHeight = ref(20)
 const course = ref({})
 const bannerImages = ref([])
 const currentTab = ref(0)
@@ -367,14 +354,7 @@ const goService = () => {
 	uni.navigateTo({ url: '/subpkg/service/index' })
 }
 
-const goBack = () => {
-	uni.navigateBack()
-}
-
 onMounted(() => {
-	const sysInfo = uni.getSystemInfoSync()
-	statusBarHeight.value = sysInfo.statusBarHeight || 20
-
 	const stored = uni.getStorageSync('currentCourse')
 	if (stored) {
 		course.value = stored
@@ -390,46 +370,10 @@ onMounted(() => {
 	padding-bottom: 140rpx;
 }
 
-.nav-bar {
-	position: fixed;
-	top: 0;
-	left: 0;
-	right: 0;
-	z-index: 100;
-	background: $primary-gradient;
-}
-
-.nav-content {
-	display: flex;
-	align-items: center;
-	height: 88rpx;
-	padding: 0 24rpx;
-}
-
-.nav-back {
-	padding: 16rpx;
-}
-
-.back-icon {
-	font-size: 44rpx;
-	color: #FFFFFF;
-	font-weight: 300;
-}
-
-.nav-title {
-	flex: 1;
-	text-align: center;
-	font-size: $font-lg;
-	font-weight: 600;
-	color: #FFFFFF;
-}
-
-.nav-placeholder {
-	width: 100%;
-}
-
 .scroll-content {
-	height: calc(100vh - 140rpx);
+	height: calc(100vh - env(safe-area-inset-bottom));
+	padding-bottom: 140rpx;
+	box-sizing: border-box;
 }
 
 .banner-section {

@@ -3,7 +3,7 @@
 		{
 			"path": "pages/home/index",
 			"style": {
-				"navigationStyle": "custom"
+				"navigationBarTitleText": "有方研学"
 			}
 		},
 		{
@@ -23,7 +23,7 @@
 		{
 			"path": "pages/my/index",
 			"style": {
-				"navigationStyle": "custom"
+				"navigationBarTitleText": "我的"
 			}
 		}
 	],
@@ -47,8 +47,7 @@
 				{
 					"path": "detail/index",
 					"style": {
-						"navigationBarTitleText": "研学详情",
-						"navigationStyle": "custom"
+						"navigationBarTitleText": "研学详情"
 					}
 				},
 				{

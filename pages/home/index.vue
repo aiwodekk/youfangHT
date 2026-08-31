@@ -1,19 +1,14 @@
 <template>
 	<view class="page">
-		<view class="nav-bar" :style="{ paddingTop: statusBarHeight + 'px' }">
-			<view class="nav-content">
-				<text class="logo-text">有方研学</text>
-				<view class="nav-search" @click="goSearch">
-					<text class="search-icon">🔍</text>
-					<text class="search-placeholder">搜索研学课程</text>
-				</view>
-			</view>
-		</view>
-		<view class="nav-placeholder" :style="{ height: (statusBarHeight + 44) + 'px' }"></view>
-
 		<scroll-view class="scroll-content" scroll-y
 			:refresher-enabled="true" :refresher-triggered="refreshing"
 			@refresherrefresh="onRefresh" @scrolltolower="onLoadMore">
+			<!-- 搜索栏 -->
+			<view class="page-search" @click="goSearch">
+				<text class="search-icon">🔍</text>
+				<text class="search-placeholder">搜索研学课程</text>
+			</view>
+
 			<!-- 轮播 -->
 			<view class="carousel-section">
 				<swiper class="carousel" :indicator-dots="true"
@@ -107,7 +102,6 @@ import { onPullDownRefresh as onPullDown } from '@dcloudio/uni-app'
 import { getCarousel, getCommentedCourses, getCoursePictures } from '@/api/course'
 import { getImageUrl } from '@/utils/helpers'
 
-const statusBarHeight = ref(20)
 const refreshing = ref(false)
 const carouselList = ref([])
 const courseList = ref([])
@@ -189,21 +183,15 @@ const goDetail = (item) => {
 onPullDown(() => onRefresh())
 
 onMounted(() => {
-	const sysInfo = uni.getSystemInfoSync()
-	statusBarHeight.value = sysInfo.statusBarHeight || 20
 	loadData(true)
 })
 </script>
 
 <style lang="scss" scoped>
 .page { min-height: 100vh; background: $bg-page; }
-.nav-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: $primary-gradient; }
-.nav-content { display: flex; align-items: center; height: 88rpx; padding: 0 32rpx; }
-.logo-text { font-size: $font-xl; font-weight: 700; color: #FFFFFF; letter-spacing: 2rpx; }
-.nav-search { flex: 1; display: flex; align-items: center; height: 64rpx; background: rgba(255,255,255,0.2); border-radius: 32rpx; margin-left: 32rpx; padding: 0 24rpx; }
-.search-icon { font-size: 28rpx; margin-right: 12rpx; }
-.search-placeholder { font-size: 26rpx; color: rgba(255,255,255,0.8); }
-.nav-placeholder { width: 100%; }
+.page-search { display: flex; align-items: center; height: 72rpx; background: #FFFFFF; border-radius: 36rpx; margin: 20rpx 32rpx 0; padding: 0 24rpx; box-shadow: $shadow-sm; }
+.search-icon { font-size: 28rpx; margin-right: 12rpx; color: #999999; }
+.search-placeholder { font-size: 26rpx; color: #999999; }
 .scroll-content { height: calc(100vh - env(safe-area-inset-bottom)); }
 .carousel-section { padding: 20rpx 32rpx 0; }
 .carousel { height: 320rpx; border-radius: $radius-lg; overflow: hidden; }

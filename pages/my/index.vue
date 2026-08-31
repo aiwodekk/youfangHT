@@ -1,6 +1,6 @@
 <template>
 	<view class="page">
-		<view class="header" :style="{ paddingTop: (statusBarHeight + 10) + 'px' }">
+		<view class="header">
 			<view v-if="userStore.isLoggedIn" class="user-info">
 				<view class="avatar-wrap" @click="changeAvatar">
 					<image class="avatar" :src="avatarUrl || '/static/default-avatar.png'" mode="aspectFill" />
@@ -115,7 +115,6 @@ import { useAuth } from '@/composables/useAuth'
 import { getPhoneNumber, uploadImage, updateUserMobile, updateUserInfo } from '@/api/user'
 import { getImageUrl } from '@/utils/helpers'
 
-const statusBarHeight = ref(20)
 const userStore = useUserStore()
 const { doLogin: loginApi, selectLoginMethod, persistApplicationMethod } = useAuth()
 
@@ -214,8 +213,6 @@ const changeAvatar = () => {
 }
 
 onMounted(() => {
-	const sysInfo = uni.getSystemInfoSync()
-	statusBarHeight.value = sysInfo.statusBarHeight || 20
 	if (userStore.isLoggedIn) {
 		userStore.fetchUser()
 	}
