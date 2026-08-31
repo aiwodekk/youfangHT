@@ -12,6 +12,16 @@ export const useUserStore = defineStore('user', () => {
 	const nickname = computed(() => userInfo.value?.nick_name || userInfo.value?.nickname || '有方研学用户')
 	const avatar = computed(() => userInfo.value?.avatar_url || userInfo.value?.avatar || '')
 	const phone = computed(() => userInfo.value?.mobile || '')
+	const applicationMethod = ref(uni.getStorageSync('personalSchool') ?? 0)
+
+	const setApplicationMethod = (method) => {
+		applicationMethod.value = Number(method)
+		uni.setStorageSync('personalSchool', String(method))
+		if (userInfo.value) {
+			userInfo.value = { ...userInfo.value, personalSchool: Number(method) }
+			uni.setStorageSync('userInfo', userInfo.value)
+		}
+	}
 
 	const login = async (wxCode) => {
 		try {
@@ -36,6 +46,10 @@ export const useUserStore = defineStore('user', () => {
 			if (res) {
 				userInfo.value = res
 				uni.setStorageSync('userInfo', res)
+				if (res.personalSchool != null) {
+					applicationMethod.value = Number(res.personalSchool)
+					uni.setStorageSync('personalSchool', String(res.personalSchool))
+				}
 			}
 		} catch (e) {
 			console.error('获取用户信息失败', e)
@@ -46,9 +60,11 @@ export const useUserStore = defineStore('user', () => {
 		token.value = ''
 		userId.value = ''
 		userInfo.value = null
+		applicationMethod.value = 0
 		uni.removeStorageSync('access_token')
 		uni.removeStorageSync('user_id')
 		uni.removeStorageSync('userInfo')
+		uni.removeStorageSync('personalSchool')
 	}
 
 	const updateInfo = (info) => {
@@ -64,6 +80,8 @@ export const useUserStore = defineStore('user', () => {
 		nickname,
 		avatar,
 		phone,
+		applicationMethod,
+		setApplicationMethod,
 		login,
 		fetchUser,
 		logout,

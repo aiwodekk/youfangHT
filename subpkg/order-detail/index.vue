@@ -87,6 +87,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { closeOrder } from '@/api/payment'
+import { getOrderDetail } from '@/api/order'
 import { useAuth } from '@/composables/useAuth'
 
 const { requireLogin } = useAuth()
@@ -95,10 +96,11 @@ const students = ref([])
 
 const orderStatus = computed(() => {
 	const s = Number(order.value.status)
-	if (s === 0) return 'pending'
-	if (s === 4) return 'cancelled'
-	if (s === 5) return 'refund'
-	return 'paid'
+	if (s === 1 || s === 2) return 'pending'
+	if (s === 3) return 'paid'
+	if (s === 0 || s === 8) return 'cancelled'
+	if (s === 4 || s === 5 || s === 6 || s === 7) return 'refund'
+	return 'pending'
 })
 
 const statusIcon = computed(() => {
@@ -137,13 +139,35 @@ const handlePay = () => {
 	})
 }
 
-onMounted(() => {
+onMounted(async () => {
+	const pages = getCurrentPages()
+	const currentPage = pages[pages.length - 1]
+	const options = currentPage?.options || {}
 	const stored = uni.getStorageSync('orderDetail')
-	if (stored) {
+
+	if (stored && stored.orderCode && (!options.orderCode || stored.orderCode === options.orderCode)) {
 		order.value = stored
 		if (stored.studentInfos) {
 			students.value = stored.studentInfos
 		}
+		return
+	}
+
+	const code = options.orderCode || stored?.orderCode
+	if (code) {
+		order.value = { ...order.value, orderCode: code }
+		try {
+			const detail = await getOrderDetail(code)
+			if (detail) {
+				order.value = detail
+				if (detail.studentInfos || detail.students) {
+					students.value = detail.studentInfos || detail.students
+				}
+			}
+		} catch (e) {}
+	} else if (stored) {
+		order.value = stored
+		if (stored.studentInfos) students.value = stored.studentInfos
 	}
 })
 </script>

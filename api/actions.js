@@ -11,3 +11,4 @@ export const changeCourseStatus = (data) => post('/api/actions/course/changeStat
 export const updatePwd = (data) => post('/api/actions/updatePwd', data)
 export const addPwd = (data) => post('/api/actions/addPwd', data)
 export const deleteMe = () => get('/api/actions/deleteMe')
+export const updateUserApplicationMethod = (data) => post('/api/basic/users/actions/update', data)

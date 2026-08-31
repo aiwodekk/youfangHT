@@ -4,11 +4,14 @@
 		<view class="course-summary">
 			<view class="summary-info">
 				<text class="summary-name text-ellipsis">{{ course.name }}</text>
-				<view class="summary-meta">
-					<text class="summary-price">¥{{ course.price }}/人</text>
-					<text class="summary-sep">|</text>
-					<text class="summary-dep">{{ course.departureLocation || '待定' }}</text>
-				</view>
+			<view class="summary-meta">
+				<text class="summary-price">¥{{ unitPrice }}/人</text>
+				<text class="summary-sep">|</text>
+				<text class="summary-dep">{{ rule.departureLocation || course.departureLocation || '待定' }}</text>
+			</view>
+			<view class="summary-meta" v-if="rule.departureTime">
+				<text class="summary-dep">出发时间：{{ rule.departureTime }}</text>
+			</view>
 			</view>
 		</view>
 
@@ -147,7 +150,11 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 
+import { useUserStore } from '@/store/user'
+
 const course = ref({})
+const rule = ref({})
+const userStore = useUserStore()
 const gradeOptions = ['一年级', '二年级', '三年级', '四年级', '五年级', '六年级', '初一', '初二', '初三', '高一', '高二', '高三']
 
 const createStudent = () => ({
@@ -157,9 +164,20 @@ const createStudent = () => ({
 const students = ref([createStudent()])
 const contact = ref({ name: '', phone: '', relationship: '父亲' })
 
+const unitPrice = computed(() => {
+	if (rule.value && rule.value.id != null) {
+		const p = userStore.applicationMethod === 1
+			? (rule.value.price1 != null ? rule.value.price1 : rule.value.price)
+			: rule.value.price
+		return Number(p) || 0
+	}
+	let base = Number(course.value.price) || 0
+	if (course.value.price && base >= 100) base = base / 100
+	return base
+})
+
 const totalPrice = computed(() => {
-	const price = Number(course.value.price) || 0
-	return (price * students.value.length).toFixed(2)
+	return (unitPrice.value * students.value.length).toFixed(2)
 })
 
 const addStudent = () => {
@@ -207,23 +225,51 @@ const validate = () => {
 const handleSubmit = () => {
 	if (!validate()) return
 
+	const studentsPayload = students.value.map(s => ({
+		name: s.name,
+		gender: s.gender,
+		height: Number(s.height) || 0,
+		education: s.school,
+		grade: s.grade,
+		classes: '',
+		mobile: s.phone,
+		idCard: s.idCard,
+		allergy: s.allergy,
+		healthStatus: s.health === '无' ? '1' : '2'
+	}))
+
+	const guardiansPayload = [{
+		mobile: contact.value.phone,
+		role: contact.value.relationship === '父亲' ? '1' : contact.value.relationship === '母亲' ? '2' : '3'
+	}]
+
+	const courseId = course.value.id || course.value.courseId
+
 	const orderData = {
-		courseId: course.value.courseId,
-		students: students.value,
+		courseId,
+		students: studentsPayload,
+		guardians: guardiansPayload,
 		contact: contact.value,
+		departureLocation: rule.value.departureLocation || course.value.departureLocation,
+		departureTime: rule.value.departureTime || course.value.departureTime,
+		courseRuleId: rule.value.id,
+		unitPrice: unitPrice.value,
 		totalPrice: totalPrice.value,
-		quantity: students.value.length
+		quantity: students.value.length,
+		courseName: course.value.name
 	}
 
 	uni.setStorageSync('orderData', orderData)
 	uni.navigateTo({
-		url: `/subpkg/payment/index?courseId=${course.value.courseId}&price=${totalPrice.value}&quantity=${students.value.length}`
+		url: `/subpkg/payment/index?courseId=${courseId}&price=${totalPrice.value}&quantity=${students.value.length}`
 	})
 }
 
 onMounted(() => {
 	const stored = uni.getStorageSync('applyCourse')
 	if (stored) course.value = stored
+	const storedRule = uni.getStorageSync('applyRule')
+	if (storedRule) rule.value = storedRule
 })
 </script>
 

@@ -76,16 +76,16 @@ const filteredList = computed(() => {
 
 const getOrderStatus = (status) => {
 	const s = Number(status)
-	if (s === 0) return 'pending'
-	if (s === 1 || s === 2 || s === 3) return 'paid'
-	if (s === 4) return 'cancelled'
-	if (s === 5) return 'refund'
+	if (s === 1 || s === 2) return 'pending'
+	if (s === 3) return 'paid'
+	if (s === 0 || s === 8) return 'cancelled'
+	if (s === 4 || s === 5 || s === 6 || s === 7) return 'refund'
 	return 'pending'
 }
 
 const getOrderStatusText = (status) => {
 	const s = Number(status)
-	const map = { 0: '待支付', 1: '已支付', 2: '已支付', 3: '已支付', 4: '已取消', 5: '已退款' }
+	const map = { 0: '已取消', 8: '已取消', 1: '待支付', 2: '待支付', 3: '已支付', 4: '已退款', 5: '待退款', 6: '已退款', 7: '已拒绝' }
 	return map[s] || '待支付'
 }
 

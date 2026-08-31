@@ -82,6 +82,14 @@
 				<text class="menu-name">联系客服</text>
 				<text class="menu-arrow">›</text>
 			</view>
+			<view class="menu-item" v-if="userStore.isLoggedIn" @click="changeApplicationMethod">
+				<view class="menu-icon-wrap" style="background: rgba(#9B59B6, 0.1)">
+					<text class="menu-icon">🎓</text>
+				</view>
+				<text class="menu-name">报名方式</text>
+				<text class="menu-value">{{ applicationMethodText }}</text>
+				<text class="menu-arrow">›</text>
+			</view>
 			<view class="menu-item" @click="goSettings">
 				<view class="menu-icon-wrap" style="background: rgba(#FDCB6E, 0.1)">
 					<text class="menu-icon">⚙️</text>
@@ -89,20 +97,38 @@
 				<text class="menu-name">设置</text>
 				<text class="menu-arrow">›</text>
 			</view>
+			<view class="menu-item" v-if="userStore.isLoggedIn" @click="doLogout">
+				<view class="menu-icon-wrap" style="background: rgba(#E74C3C, 0.1)">
+					<text class="menu-icon">🚪</text>
+				</view>
+				<text class="menu-name">退出登录</text>
+				<text class="menu-arrow">›</text>
+			</view>
 		</view>
 	</view>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useUserStore } from '@/store/user'
 import { useAuth } from '@/composables/useAuth'
-import { getPhoneNumber, uploadImage } from '@/api/user'
-import { updateUserMobile } from '@/api/user'
+import { getPhoneNumber, uploadImage, updateUserMobile, updateUserInfo } from '@/api/user'
 
 const statusBarHeight = ref(20)
 const userStore = useUserStore()
-const { doLogin } = useAuth()
+const { doLogin: loginApi, selectLoginMethod, persistApplicationMethod } = useAuth()
+
+const applicationMethodText = computed(() =>
+	userStore.applicationMethod === 1 ? '学校报名' : '个人报名'
+)
+
+const doLogin = () => {
+	selectLoginMethod((method) => {
+		userStore.setApplicationMethod(method)
+		persistApplicationMethod(method)
+		loginApi()
+	})
+}
 
 const goOrders = (tab) => {
 	if (!userStore.isLoggedIn) { doLogin(); return }
@@ -121,6 +147,27 @@ const goService = () => {
 
 const goSettings = () => {
 	if (!userStore.isLoggedIn) { doLogin(); return }
+}
+
+const changeApplicationMethod = () => {
+	if (!userStore.isLoggedIn) { doLogin(); return }
+	selectLoginMethod((method) => {
+		persistApplicationMethod(method)
+		uni.showToast({ title: method === 1 ? '已切换为学校报名' : '已切换为个人报名', icon: 'none' })
+	})
+}
+
+const doLogout = () => {
+	uni.showModal({
+		title: '提示',
+		content: '确定退出登录吗？',
+		success: (res) => {
+			if (res.confirm) {
+				userStore.logout()
+				uni.showToast({ title: '已退出登录', icon: 'none' })
+			}
+		}
+	})
 }
 
 const onGetPhoneNumber = async (e) => {
@@ -203,5 +250,6 @@ onMounted(() => {
 .menu-icon-wrap { width: 64rpx; height: 64rpx; border-radius: $radius-md; display: flex; align-items: center; justify-content: center; margin-right: 24rpx; }
 .menu-icon { font-size: 28rpx; }
 .menu-name { flex: 1; font-size: $font-md; color: $text-primary; font-weight: 500; }
+.menu-value { font-size: $font-sm; color: $text-secondary; margin-right: 8rpx; }
 .menu-arrow { font-size: $font-lg; color: $text-placeholder; }
 </style>

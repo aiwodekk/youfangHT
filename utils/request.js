@@ -20,8 +20,10 @@ const request = (options) => {
 				console.log('[API]', options.url, res.statusCode, res.data)
 				if (res.statusCode === 200) {
 					const body = res.data
-					if (body.code === 200) {
-						resolve(body.data)
+					const hasCode = body != null && typeof body === 'object' && 'code' in body
+					const isSuccess = hasCode ? (body.code === 0 || body.code === 200) : true
+					if (isSuccess) {
+						resolve(body && body.data !== undefined ? body.data : body)
 					} else {
 						uni.showToast({ title: body.message || '请求失败', icon: 'none' })
 						reject(new Error(body.message || '请求失败'))
@@ -61,7 +63,7 @@ const uploadFile = (url, filePath, name = 'file') => {
 			success: (res) => {
 				if (res.statusCode === 200) {
 					const data = JSON.parse(res.data)
-					resolve(data.code === 200 ? data.data : data)
+					resolve(data && 'code' in data && (data.code === 0 || data.code === 200) ? data.data : data)
 				} else {
 					reject(new Error('上传失败'))
 				}

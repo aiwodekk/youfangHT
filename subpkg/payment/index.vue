@@ -68,7 +68,11 @@ const handlePay = async () => {
 			const prepayRes = await prepay({
 				courseId: order.value.courseId || orderData?.courseId,
 				quantity: order.value.quantity || orderData?.quantity,
-				orderCode: order.value.orderCode
+				orderCode: order.value.orderCode,
+				students: orderData?.students || [],
+				guardians: orderData?.guardians || [],
+				departureLocation: orderData?.departureLocation,
+				departureTime: orderData?.departureTime
 			})
 
 			if (prepayRes) {
