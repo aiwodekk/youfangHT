@@ -15,35 +15,35 @@
 			<view class="info-rows">
 				<view class="info-row">
 					<text class="row-label">订单编号</text>
-					<text class="row-value" selectable>{{ order.orderCode }}</text>
+					<text class="row-value" selectable>{{ order.code }}</text>
 				</view>
 				<view class="info-row">
 					<text class="row-label">课程名称</text>
-					<text class="row-value">{{ order.courseName }}</text>
+					<text class="row-value">{{ courseMeta.title }}</text>
 				</view>
 				<view class="info-row">
 					<text class="row-label">出发地</text>
-					<text class="row-value">{{ order.departureLocation }}</text>
+					<text class="row-value">{{ courseMeta.departure }}</text>
 				</view>
 				<view class="info-row">
 					<text class="row-label">目的地</text>
-					<text class="row-value">{{ order.position }}</text>
+					<text class="row-value">{{ courseMeta.destination }}</text>
 				</view>
 				<view class="info-row">
 					<text class="row-label">出发时间</text>
-					<text class="row-value">{{ order.departureTime }}</text>
+					<text class="row-value">{{ order.departure_time }}</text>
 				</view>
 				<view class="info-row">
 					<text class="row-label">购买数量</text>
-					<text class="row-value">{{ order.quantity }}人</text>
+					<text class="row-value">{{ order.num }}人</text>
 				</view>
 				<view class="info-row">
 					<text class="row-label">订单金额</text>
-					<text class="row-value price">¥{{ order.totalPrice || order.amount }}</text>
+					<text class="row-value price">¥{{ amount }}</text>
 				</view>
 				<view class="info-row">
 					<text class="row-label">创建时间</text>
-					<text class="row-value">{{ order.createTime }}</text>
+					<text class="row-value">{{ createTime }}</text>
 				</view>
 			</view>
 		</view>
@@ -62,11 +62,15 @@
 					</view>
 					<view class="info-row">
 						<text class="row-label">性别</text>
-						<text class="row-value">{{ s.gender }}</text>
+						<text class="row-value">{{ s.gender === 2 ? '女' : '男' }}</text>
 					</view>
 					<view class="info-row">
 						<text class="row-label">学校</text>
-						<text class="row-value">{{ s.school }}</text>
+						<text class="row-value">{{ s.education }}</text>
+					</view>
+					<view class="info-row">
+						<text class="row-label">年级</text>
+						<text class="row-value">{{ s.grade }}</text>
 					</view>
 				</view>
 			</view>
@@ -86,20 +90,30 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { closeOrder } from '@/api/payment'
+import { closeOrder, wechatPrepay } from '@/api/payment'
 import { getOrderDetail } from '@/api/order'
+import { getCourseDetail } from '@/api/course'
+import { formatDate } from '@/utils/helpers'
 import { useAuth } from '@/composables/useAuth'
 
 const { requireLogin } = useAuth()
 const order = ref({})
 const students = ref([])
+const courseMeta = ref({})
+
+const amount = computed(() => {
+	const cents = Number(order.value.discount_price) || 0
+	return (cents / 100).toFixed(2)
+})
+
+const createTime = computed(() => formatDate(order.value.create_time))
 
 const orderStatus = computed(() => {
 	const s = Number(order.value.status)
 	if (s === 1 || s === 2) return 'pending'
 	if (s === 3) return 'paid'
-	if (s === 0 || s === 8) return 'cancelled'
-	if (s === 4 || s === 5 || s === 6 || s === 7) return 'refund'
+	if (s === 0) return 'cancelled'
+	if (s === 4) return 'refund'
 	return 'pending'
 })
 
@@ -113,6 +127,33 @@ const statusText = computed(() => {
 	return map[orderStatus.value] || '等待付款'
 })
 
+const buildPayParams = (res) => {
+	if (!res || typeof res !== 'object') return null
+	const sign = res.paySign || res.sign
+	const pkg = res.package
+	if (!pkg || !sign) return null
+	return {
+		timeStamp: String(res.timeStamp != null ? res.timeStamp : res.time_stamp),
+		nonceStr: res.nonceStr || res.nonce_str || '',
+		package: pkg,
+		signType: res.signType || 'RSA',
+		paySign: sign
+	}
+}
+
+const enrichCourse = async () => {
+	const cid = order.value.course_id
+	if (!cid) return
+	try {
+		const detail = await getCourseDetail(cid)
+		courseMeta.value = {
+			title: detail?.course?.name || '研学课程',
+			departure: detail?.rules?.[0]?.departure_location || '',
+			destination: detail?.course?.position || ''
+		}
+	} catch (e) {}
+}
+
 const handleCancel = () => {
 	uni.showModal({
 		title: '提示',
@@ -120,8 +161,8 @@ const handleCancel = () => {
 		success: async (res) => {
 			if (res.confirm) {
 				try {
-					await closeOrder({ orderCode: order.value.orderCode })
-					order.value.status = 4
+					await closeOrder(order.value.code)
+					order.value.status = 0
 					uni.showToast({ title: '订单已取消', icon: 'none' })
 				} catch (e) {
 					uni.showToast({ title: '取消失败', icon: 'none' })
@@ -132,10 +173,27 @@ const handleCancel = () => {
 }
 
 const handlePay = () => {
-	requireLogin(() => {
-		uni.navigateTo({
-			url: `/subpkg/payment/index?orderCode=${order.value.orderCode}&price=${order.value.totalPrice || order.value.amount}`
-		})
+	requireLogin(async () => {
+		try {
+			const res = await wechatPrepay(order.value.code)
+			const params = buildPayParams(res)
+			if (params) {
+				uni.requestPayment({
+					provider: 'wxpay',
+					...params,
+					success: () => uni.redirectTo({ url: `/subpkg/payment-result/index?orderCode=${order.value.code}&price=${amount.value}` }),
+					fail: (err) => {
+						if (err.errMsg !== 'requestPayment:fail cancel') {
+							uni.showToast({ title: '支付失败', icon: 'none' })
+						}
+					}
+				})
+			} else {
+				uni.redirectTo({ url: `/subpkg/payment-result/index?orderCode=${order.value.code}&price=${amount.value}` })
+			}
+		} catch (e) {
+			uni.showToast({ title: '支付失败', icon: 'none' })
+		}
 	})
 }
 
@@ -145,30 +203,32 @@ onMounted(async () => {
 	const options = currentPage?.options || {}
 	const stored = uni.getStorageSync('orderDetail')
 
-	if (stored && stored.orderCode && (!options.orderCode || stored.orderCode === options.orderCode)) {
-		order.value = stored
-		if (stored.studentInfos) {
-			students.value = stored.studentInfos
+	const code = options.orderCode || stored?.code || stored?.orderCode
+	if (!code) {
+		if (stored) {
+			order.value = stored
+			if (stored.students) students.value = stored.students
+			enrichCourse()
 		}
 		return
 	}
 
-	const code = options.orderCode || stored?.orderCode
-	if (code) {
-		order.value = { ...order.value, orderCode: code }
-		try {
-			const detail = await getOrderDetail(code)
-			if (detail) {
-				order.value = detail
-				if (detail.studentInfos || detail.students) {
-					students.value = detail.studentInfos || detail.students
-				}
-			}
-		} catch (e) {}
-	} else if (stored) {
+	order.value = { ...order.value, code }
+	if (stored && (stored.code === code || stored.orderCode === code)) {
 		order.value = stored
-		if (stored.studentInfos) students.value = stored.studentInfos
+		if (stored.students) students.value = stored.students
 	}
+	try {
+		const detail = await getOrderDetail(code)
+		if (detail?.order) {
+			order.value = { ...order.value, ...detail.order }
+			students.value = detail.students || []
+		} else if (detail) {
+			order.value = { ...order.value, ...detail }
+			students.value = detail.students || []
+		}
+	} catch (e) {}
+	enrichCourse()
 })
 </script>
 

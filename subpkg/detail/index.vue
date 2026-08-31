@@ -54,13 +54,13 @@
 						<text class="price-label">研学费用</text>
 						<view class="price-amount">
 							<text class="price-symbol">¥</text>
-							<text class="price-num">{{ course.price }}</text>
+							<text class="price-num">{{ selectedRule ? displayPrice(selectedRule) : '--' }}</text>
 							<text class="price-unit">/人</text>
 						</view>
 					</view>
 					<view class="schedule-info">
 						<text class="schedule-label">行程天数</text>
-						<text class="schedule-value">{{ course.schedule }}</text>
+						<text class="schedule-value">{{ durationText }}</text>
 					</view>
 				</view>
 
@@ -73,10 +73,6 @@
 						</text>
 						<text class="picker-arrow">›</text>
 					</view>
-					<view class="departure-row" v-if="selectedRule && selectedRule.registrationDeadline">
-						<text class="dep-label">截止报名</text>
-						<text class="dep-value deadline">{{ selectedRule.registrationDeadline }}</text>
-					</view>
 				</view>
 
 				<!-- 班期选择弹窗 -->
@@ -88,7 +84,7 @@
 								v-for="(rule, index) in rules"
 								:key="rule.id || index"
 								class="rule-item"
-								:class="{ active: selectedIndex === index, closed: Number(rule.status) === 2 }"
+								:class="{ active: selectedIndex === index }"
 								@click="selectRule(index)"
 							>
 								<view class="rule-main">
@@ -96,9 +92,7 @@
 									<text class="rule-dep">{{ rule.departureLocation }}</text>
 								</view>
 								<view class="rule-side">
-									<text v-if="Number(rule.status) === 2" class="rule-closed">已截止报名</text>
-									<text v-else class="rule-price">¥{{ displayPrice(rule) }}/人</text>
-									<text class="rule-deadline">截止：{{ rule.registrationDeadline || '-' }}</text>
+									<text class="rule-price">¥{{ displayPrice(rule) }}/人</text>
 								</view>
 							</view>
 						</scroll-view>
@@ -195,7 +189,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { getCoursePictures, getCourseRules } from '@/api/course'
+import { getCourseDetail } from '@/api/course'
 import { likeCourse, dislikeCourse, isLikeCourse } from '@/api/actions'
 import { getImageUrl } from '@/utils/helpers'
 import { useAuth } from '@/composables/useAuth'
@@ -221,7 +215,14 @@ const agreed = ref(false)
 
 const selectedRuleText = computed(() => {
 	if (!selectedRule.value) return '请选择出发地和出发时间'
-	return '出发时间：' + (selectedRule.value.departureTime || '') + ' —— 出发地：' + (selectedRule.value.departureLocation || '')
+	return '出发时间：' + (selectedRule.value.departure_time || '') + ' —— 出发地：' + (selectedRule.value.departure_location || '')
+})
+
+const durationText = computed(() => {
+	const d = course.value.duration_day
+	const n = course.value.duration_night
+	if (d != null) return `${d}天${n != null ? n + '晚' : ''}`
+	return course.value.schedule || ''
 })
 
 const agreementText = `预订限制
@@ -259,14 +260,22 @@ const loadCourseDetail = async () => {
 	if (!id) return
 
 	try {
-		const pics = await getCoursePictures(id)
-		const imgList = Array.isArray(pics) ? pics
-			: Array.isArray(pics?.data) ? pics.data : []
+		const detail = await getCourseDetail(id)
+		if (detail?.course) {
+			course.value = { ...course.value, ...detail.course }
+		}
+		const imgList = detail?.pictures || []
 		if (imgList.length > 0) {
-			bannerImages.value = imgList.map(p => getImageUrl(typeof p === 'string' ? p : p.path)).filter(Boolean)
+			bannerImages.value = imgList.map(p => getImageUrl(typeof p === 'string' ? p : p.path || p.url)).filter(Boolean)
+		}
+		const rulesArr = Array.isArray(detail?.rules) ? detail.rules : []
+		rules.value = rulesArr
+		if (rulesArr.length > 0 && !selectedRule.value) {
+			selectedIndex.value = 0
+			selectedRule.value = rulesArr[0]
 		}
 	} catch (e) {
-		console.error(e)
+		console.error('加载课程详情失败', e)
 	}
 
 	// 检查是否喜欢/收藏
@@ -297,29 +306,18 @@ const toggleFavorite = () => {
 	toggleLike()
 }
 
-const loadRules = async () => {
-	const id = course.value.id
-	if (!id) return
-	try {
-		const res = await getCourseRules(id)
-		rules.value = Array.isArray(res) ? res
-			: Array.isArray(res?.data) ? res.data : []
-	} catch (e) {
-		console.error('加载班期失败', e)
-	}
-}
-
 const displayPrice = (rule) => {
-	const p = userStore.applicationMethod === 1
-		? (rule.price1 != null ? rule.price1 : purchasePrice())
-		: (rule.price != null ? rule.price : purchasePrice())
-	return Number(p).toFixed(0)
+	const base = Number(rule?.price) || 0
+	return formatYuan(base)
 }
 
 const purchasePrice = () => {
-	const base = Number(course.value.price) || 0
-	if (course.value.price && base >= 100) return (base / 100).toFixed(0)
-	return String(base)
+	const base = Number(selectedRule.value?.price) || 0
+	return formatYuan(base)
+}
+
+const formatYuan = (cents) => {
+	return (Number(cents) / 100).toFixed(0)
 }
 
 const openRulePicker = () => {
@@ -331,10 +329,6 @@ const openRulePicker = () => {
 }
 
 const selectRule = (index) => {
-	if (Number(rules.value[index].status) === 2) {
-		uni.showToast({ title: '当前班期已截止报名', icon: 'none' })
-		return
-	}
 	selectedIndex.value = index
 	selectedRule.value = rules.value[index]
 }
@@ -350,10 +344,6 @@ const confirmRule = () => {
 const handleApply = () => {
 	if (!selectedRule.value) {
 		uni.showToast({ title: '请选择出发地和出发时间', icon: 'none' })
-		return
-	}
-	if (Number(selectedRule.value.status) === 2) {
-		uni.showToast({ title: '当前课程已截止报名！', icon: 'none' })
 		return
 	}
 	agreed.value = false
@@ -389,7 +379,6 @@ onMounted(() => {
 	if (stored) {
 		course.value = stored
 		loadCourseDetail()
-		loadRules()
 	}
 })
 </script>

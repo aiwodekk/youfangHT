@@ -76,9 +76,8 @@
 				<view v-else class="course-list">
 					<CourseCard v-for="(item, index) in courseList" :key="item.id || index"
 						:title="item.name" :desc="item.topic || item.position"
-						:price="(item.price / 100).toFixed(0)" unit="/人"
-						:count="item.student" :image="courseImages[item.id]"
-						:color="getColor(index)" :tag="item.topic || item.position" :show-tag="true"
+						:price="''" :count="item.student" :image="courseImages[item.id]"
+						:color="getColor(index)" :tag="item.topic || item.position" :show-tag="true" :show-price="false"
 						@click="goDetail(item)" />
 				</view>
 				<view v-if="courseList.length > 0 && finished" class="list-end">
@@ -128,7 +127,7 @@ const loadData = async (isRefresh = false) => {
 		if (carouselItems.length > 0) {
 			carouselList.value = carouselItems.map(item => {
 				if (typeof item === 'string') return getImageUrl(item)
-				return getImageUrl(item.url || item.path || item)
+				return getImageUrl(item.picture || item.url || item.path || item)
 			}).filter(Boolean)
 		}
 

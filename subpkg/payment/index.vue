@@ -57,49 +57,70 @@ const payAmount = ref('0')
 const payMethod = ref('wechat')
 const paying = ref(false)
 
+const buildPayParams = (res) => {
+	if (!res || typeof res !== 'object') return null
+	const sign = res.paySign || res.sign
+	const pkg = res.package
+	if (!pkg || !sign) return null
+	return {
+		timeStamp: String(res.timeStamp != null ? res.timeStamp : res.time_stamp),
+		nonceStr: res.nonceStr || res.nonce_str || '',
+		package: pkg,
+		signType: res.signType || 'RSA',
+		paySign: sign
+	}
+}
+
+const redirectToResult = (orderCode = order.value.orderCode) => {
+	uni.redirectTo({
+		url: `/subpkg/payment-result/index?orderCode=${orderCode}&price=${payAmount.value}`
+	})
+}
+
 const handlePay = async () => {
 	if (paying.value) return
 	paying.value = true
 
 	requireLogin(async () => {
 		try {
-			const orderData = uni.getStorageSync('orderData')
+			const orderData = uni.getStorageSync('orderData') || {}
 
 			const prepayRes = await prepay({
-				courseId: order.value.courseId || orderData?.courseId,
-				quantity: order.value.quantity || orderData?.quantity,
-				orderCode: order.value.orderCode,
-				students: orderData?.students || [],
-				guardians: orderData?.guardians || [],
-				departureLocation: orderData?.departureLocation,
-				departureTime: orderData?.departureTime
+				course_id: orderData.course_id,
+				course_rule_id: orderData.course_rule_id,
+				departure_time: orderData.departure_time,
+				original_price: Number(orderData.original_price) || 0,
+				discount_price: Number(orderData.discount_price) || 0,
+				num: orderData.num || 1,
+				on_off: orderData.on_off || 0,
+				personal_school: orderData.personal_school || 0,
+				students: orderData.students || [],
+				guardians: orderData.guardians || []
 			})
 
-			if (prepayRes) {
-				const wechatRes = await wechatPrepay({
-					orderCode: prepayRes.orderCode || order.value.orderCode
-				})
+			const orderCode = prepayRes?.order_code
+			if (!orderCode) {
+				uni.showToast({ title: '创建订单失败', icon: 'none' })
+				return
+			}
 
-				if (wechatRes) {
-					uni.requestPayment({
-						provider: 'wxpay',
-						timeStamp: wechatRes.timeStamp,
-						nonceStr: wechatRes.nonceStr,
-						package: wechatRes.package,
-						signType: wechatRes.signType || 'MD5',
-						paySign: wechatRes.paySign,
-						success: () => {
-							uni.redirectTo({
-								url: `/subpkg/payment-result/index?orderCode=${prepayRes.orderCode || order.value.orderCode}&price=${payAmount.value}`
-							})
-						},
-						fail: (err) => {
-							if (err.errMsg !== 'requestPayment:fail cancel') {
-								uni.showToast({ title: '支付失败', icon: 'none' })
-							}
+			const wechatRes = await wechatPrepay(orderCode)
+			const params = buildPayParams(wechatRes)
+
+			if (params) {
+				uni.requestPayment({
+					provider: 'wxpay',
+					...params,
+					success: () => redirectToResult(orderCode),
+					fail: (err) => {
+						if (err.errMsg !== 'requestPayment:fail cancel') {
+							uni.showToast({ title: '支付失败', icon: 'none' })
 						}
-					})
-				}
+					}
+				})
+			} else {
+				// TEST_PAYMENT 或仅创建订单模式：直接进入支付结果页
+				redirectToResult(orderCode)
 			}
 		} catch (e) {
 			uni.showToast({ title: '创建订单失败', icon: 'none' })

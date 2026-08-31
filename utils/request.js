@@ -1,4 +1,4 @@
-const BASE_URL = 'https://www.bsgjyxlx.com'
+const BASE_URL = 'http://localhost:8000'
 
 const request = (options) => {
 	return new Promise((resolve, reject) => {

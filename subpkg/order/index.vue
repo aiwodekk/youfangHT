@@ -33,15 +33,16 @@
 			<view v-else class="order-list">
 				<OrderCard
 					v-for="(item, index) in filteredList"
-					:key="item.orderCode || index"
-					:title="item.courseName || '研学课程'"
-					:date="item.createTime"
+					:key="item.code || index"
+					:title="meta[item.code]?.title || (item.courseName || '研学课程')"
+					:date="formatDate(item.create_time)"
 					:status="getOrderStatus(item.status)"
 					:status-text="getOrderStatusText(item.status)"
-					:departure="item.departureLocation"
-					:destination="item.position"
-					:people="item.quantity"
-					:price="item.totalPrice || item.amount"
+					:departure="meta[item.code]?.departure || ''"
+					:destination="meta[item.code]?.destination || ''"
+					:people="item.num"
+					:price="formatPrice((item.discount_price || 0) / 100)"
+					:image="getImageUrl(item.course_picture)"
 					:show-price="true"
 					@click="goDetail(item)"
 				/>
@@ -54,18 +55,21 @@
 import { ref, computed, onMounted } from 'vue'
 import { onPullDownRefresh as onPullDown } from '@dcloudio/uni-app'
 import { getOrders } from '@/api/order'
+import { getCourseDetail } from '@/api/course'
+import { getImageUrl, formatDate, formatPrice } from '@/utils/helpers'
 
 const loading = ref(false)
 const refreshing = ref(false)
 const currentTab = ref(0)
 const orderList = ref([])
+const meta = ref({})
 
 const tabs = [
 	{ label: '全部', value: '' },
 	{ label: '待支付', value: 'pending' },
-	{ label: '已支付', value: 'paid' },
+	{ label: '已支付', value: 'completed' },
 	{ label: '已取消', value: 'cancelled' },
-	{ label: '已退款', value: 'refund' }
+	{ label: '已退款', value: 'refunding' }
 ]
 
 const filteredList = computed(() => {
@@ -77,33 +81,59 @@ const filteredList = computed(() => {
 const getOrderStatus = (status) => {
 	const s = Number(status)
 	if (s === 1 || s === 2) return 'pending'
-	if (s === 3) return 'paid'
-	if (s === 0 || s === 8) return 'cancelled'
-	if (s === 4 || s === 5 || s === 6 || s === 7) return 'refund'
+	if (s === 3) return 'completed'
+	if (s === 0) return 'cancelled'
+	if (s === 4) return 'refunding'
 	return 'pending'
 }
 
 const getOrderStatusText = (status) => {
 	const s = Number(status)
-	const map = { 0: '已取消', 8: '已取消', 1: '待支付', 2: '待支付', 3: '已支付', 4: '已退款', 5: '待退款', 6: '已退款', 7: '已拒绝' }
+	const map = { 0: '已取消', 1: '待支付', 2: '待支付', 3: '已支付', 4: '已退款', 5: '其他' }
 	return map[s] || '待支付'
+}
+
+const courseCache = {}
+const enrichOrder = async (item) => {
+	const cid = item.course_id
+	if (courseCache[cid]) {
+		meta.value[item.code] = courseCache[cid]
+		return
+	}
+	try {
+		const detail = await getCourseDetail(cid)
+		const info = {
+			title: detail?.course?.name || item?.course_name || '研学课程',
+			departure: detail?.rules?.[0]?.departure_location || '',
+			destination: detail?.course?.position || ''
+		}
+		courseCache[cid] = info
+		meta.value[item.code] = info
+	} catch (e) {}
+}
+
+const toOrderList = (res) => {
+	if (Array.isArray(res)) return res
+	if (Array.isArray(res?.records)) return res.records
+	if (Array.isArray(res?.list)) return res.list
+	if (Array.isArray(res?.data)) return res.data
+	return []
 }
 
 const loadData = async () => {
 	if (loading.value) return
 	loading.value = true
+	refreshing.value = false
 	try {
-		const mobile = uni.getStorageSync('userInfo')?.mobile
-		const res = await getOrders({ mobile, page: 1, size: 50 })
-		orderList.value = Array.isArray(res) ? res
-			: Array.isArray(res?.data) ? res.data
-			: Array.isArray(res?.records) ? res.records
-			: Array.isArray(res?.list) ? res.list : []
+		const res = await getOrders({ page: 1, size: 50 })
+		orderList.value = toOrderList(res)
+		for (const item of orderList.value) {
+			enrichOrder(item)
+		}
 	} catch (e) {
 		console.error('加载订单失败', e)
 	} finally {
 		loading.value = false
-		refreshing.value = false
 	}
 }
 

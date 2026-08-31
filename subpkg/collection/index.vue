@@ -21,13 +21,13 @@
 					:key="item.id || index"
 					:title="item.name"
 					:desc="item.topic || item.position"
-					:price="item.price"
-					unit="/人"
+					:price="''"
 					:count="item.studentNumber"
 					:image="courseImages[item.id]"
 					:color="getColor(index)"
 					:tag="item.topic || item.position"
 					:show-tag="true"
+					:show-price="false"
 					@click="goDetail(item)"
 				/>
 			</view>

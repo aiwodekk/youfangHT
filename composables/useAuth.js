@@ -1,16 +1,10 @@
 import { useUserStore } from '@/store/user'
-import { updateUserApplicationMethod } from '@/api/actions'
 
 export function useAuth() {
 	const userStore = useUserStore()
 
 	const persistApplicationMethod = async (method) => {
 		userStore.setApplicationMethod(method)
-		try {
-			await updateUserApplicationMethod({ personalSchool: Number(method) })
-		} catch (e) {
-			console.error('保存报名方式失败', e)
-		}
 	}
 
 	const requireLogin = (callback) => {

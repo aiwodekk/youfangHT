@@ -18,9 +18,8 @@
 			<view v-else class="course-list">
 				<CourseCard v-for="(item, index) in list" :key="item.id || index"
 					:title="item.name" :desc="item.topic || item.position"
-					:price="(item.price / 100).toFixed(0)" unit="/人"
-					:count="item.student" :image="courseImages[item.id]"
-					:color="getColor(index)" :tag="item.topic || item.position" :show-tag="true"
+					:price="''" :count="item.student" :image="courseImages[item.id]"
+					:color="getColor(index)" :tag="item.topic || item.position" :show-tag="true" :show-price="false"
 					@click="goDetail(item)" />
 			</view>
 			<view v-if="list.length > 0 && finished" class="list-end">

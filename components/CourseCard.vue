@@ -18,7 +18,7 @@
 			<text class="card-title text-ellipsis">{{ title }}</text>
 			<text class="card-desc text-ellipsis">{{ desc }}</text>
 			<view class="card-footer">
-				<view class="price-group">
+				<view v-if="showPrice" class="price-group">
 					<text class="price-symbol">¥</text>
 					<text class="price-value">{{ price }}</text>
 					<text v-if="unit" class="price-unit">{{ unit }}</text>
@@ -39,7 +39,8 @@ defineProps({
 	image: { type: String, default: '' },
 	color: { type: String, default: '#02898a' },
 	tag: { type: String, default: '' },
-	showTag: { type: Boolean, default: false }
+	showTag: { type: Boolean, default: false },
+	showPrice: { type: Boolean, default: true }
 })
 defineEmits(['click'])
 </script>

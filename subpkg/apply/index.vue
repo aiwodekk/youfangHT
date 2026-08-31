@@ -7,10 +7,10 @@
 			<view class="summary-meta">
 				<text class="summary-price">¥{{ unitPrice }}/人</text>
 				<text class="summary-sep">|</text>
-				<text class="summary-dep">{{ rule.departureLocation || course.departureLocation || '待定' }}</text>
+				<text class="summary-dep">{{ rule.departure_location || course.position || '待定' }}</text>
 			</view>
-			<view class="summary-meta" v-if="rule.departureTime">
-				<text class="summary-dep">出发时间：{{ rule.departureTime }}</text>
+			<view class="summary-meta" v-if="rule.departure_time">
+				<text class="summary-dep">出发时间：{{ rule.departure_time }}</text>
 			</view>
 			</view>
 		</view>
@@ -164,20 +164,17 @@ const createStudent = () => ({
 const students = ref([createStudent()])
 const contact = ref({ name: '', phone: '', relationship: '父亲' })
 
+const formatYuan = (cents) => {
+	const v = (Number(cents) || 0) / 100
+	return Number.isInteger(v) ? String(v) : v.toFixed(2)
+}
+
 const unitPrice = computed(() => {
-	if (rule.value && rule.value.id != null) {
-		const p = userStore.applicationMethod === 1
-			? (rule.value.price1 != null ? rule.value.price1 : rule.value.price)
-			: rule.value.price
-		return Number(p) || 0
-	}
-	let base = Number(course.value.price) || 0
-	if (course.value.price && base >= 100) base = base / 100
-	return base
+	return formatYuan(Number(rule.value?.price) || 0)
 })
 
 const totalPrice = computed(() => {
-	return (unitPrice.value * students.value.length).toFixed(2)
+	return (Number(unitPrice.value) * students.value.length).toFixed(2)
 })
 
 const addStudent = () => {
@@ -225,43 +222,52 @@ const validate = () => {
 const handleSubmit = () => {
 	if (!validate()) return
 
+	const num = students.value.length
+
 	const studentsPayload = students.value.map(s => ({
 		name: s.name,
-		gender: s.gender,
+		gender: s.gender === '女' ? 2 : 1,
 		height: Number(s.height) || 0,
 		education: s.school,
 		grade: s.grade,
 		classes: '',
 		mobile: s.phone,
-		idCard: s.idCard,
-		allergy: s.allergy,
-		healthStatus: s.health === '无' ? '1' : '2'
+		id_card: s.idCard,
+		allergy: s.allergy || '无',
+		health_status: s.health === '无' ? 1 : 2
 	}))
 
 	const guardiansPayload = [{
+		name: contact.value.name,
 		mobile: contact.value.phone,
-		role: contact.value.relationship === '父亲' ? '1' : contact.value.relationship === '母亲' ? '2' : '3'
+		role: contact.value.relationship === '父亲' ? 1 : contact.value.relationship === '母亲' ? 2 : 3
 	}]
 
 	const courseId = course.value.id || course.value.courseId
+	const rulePrice = Number(rule.value?.price) || 0
+	const ruleOriginal = Number(rule.value?.original_price) || rulePrice
 
 	const orderData = {
-		courseId,
+		course_id: courseId,
+		course_rule_id: rule.value.id,
+		departure_time: rule.value.departure_time || course.value.departure_time,
+		original_price: ruleOriginal * num,
+		discount_price: rulePrice * num,
+		num,
+		on_off: 0,
+		personal_school: Number(userStore.applicationMethod) === 1 ? 1 : 0,
 		students: studentsPayload,
 		guardians: guardiansPayload,
-		contact: contact.value,
-		departureLocation: rule.value.departureLocation || course.value.departureLocation,
-		departureTime: rule.value.departureTime || course.value.departureTime,
-		courseRuleId: rule.value.id,
+		courseName: course.value.name,
+		departureLocation: rule.value.departure_location || course.value.position,
 		unitPrice: unitPrice.value,
 		totalPrice: totalPrice.value,
-		quantity: students.value.length,
-		courseName: course.value.name
+		quantity: num
 	}
 
 	uni.setStorageSync('orderData', orderData)
 	uni.navigateTo({
-		url: `/subpkg/payment/index?courseId=${courseId}&price=${totalPrice.value}&quantity=${students.value.length}`
+		url: `/subpkg/payment/index?courseId=${courseId}&price=${totalPrice.value}&quantity=${num}`
 	})
 }
 
