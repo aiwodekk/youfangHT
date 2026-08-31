@@ -70,7 +70,7 @@
 		<view class="menu-section">
 			<view class="menu-item" @click="goFavorite">
 				<view class="menu-icon-wrap" style="background: rgba(#02898a, 0.1)">
-					<text class="menu-icon">❤️</text>
+					<text class="menu-icon">⭐</text>
 				</view>
 				<text class="menu-name">我的收藏</text>
 				<text class="menu-arrow">›</text>
@@ -90,13 +90,13 @@
 				<text class="menu-value">{{ applicationMethodText }}</text>
 				<text class="menu-arrow">›</text>
 			</view>
-			<view class="menu-item" @click="goSettings">
+			<!-- <view class="menu-item" @click="goSettings">
 				<view class="menu-icon-wrap" style="background: rgba(#FDCB6E, 0.1)">
 					<text class="menu-icon">⚙️</text>
 				</view>
 				<text class="menu-name">设置</text>
 				<text class="menu-arrow">›</text>
-			</view>
+			</view> -->
 			<view class="menu-item" v-if="userStore.isLoggedIn" @click="doLogout">
 				<view class="menu-icon-wrap" style="background: rgba(#E74C3C, 0.1)">
 					<text class="menu-icon">🚪</text>

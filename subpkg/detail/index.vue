@@ -131,11 +131,7 @@
 		<view class="bottom-bar safe-bottom">
 			<view class="bar-actions">
 				<view class="action-item" @click="toggleLike">
-					<text class="action-icon">{{ isLiked ? '❤️' : '🤍' }}</text>
-					<text class="action-text">喜欢</text>
-				</view>
-				<view class="action-item" @click="toggleFavorite">
-					<text class="action-icon">{{ isFavorited ? '⭐' : '☆' }}</text>
+					<text class="action-icon">{{ isLiked ? '⭐' : '☆' }}</text>
 					<text class="action-text">收藏</text>
 				</view>
 			</view>
@@ -279,19 +275,17 @@ const toggleLike = () => {
 			if (isLiked.value) {
 				await dislikeCourse(id)
 				isLiked.value = false
-				uni.showToast({ title: '已取消喜欢', icon: 'none' })
+				uni.showToast({ title: '已取消', icon: 'none' })
 			} else {
 				await likeCourse(id)
 				isLiked.value = true
-				uni.showToast({ title: '已喜欢', icon: 'success' })
+				uni.showToast({ title: '已收藏', icon: 'success' })
 			}
 		} catch (e) {}
 	})
 }
 
-const toggleFavorite = () => {
-	toggleLike()
-}
+
 
 const displayPrice = (rule) => {
 	const base = Number(rule?.price) || 0
