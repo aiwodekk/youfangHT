@@ -42,6 +42,7 @@ import { getCourses, getCoursePictures } from '@/api/course'
 import { getImageUrl } from '@/utils/helpers'
 
 const topicTitle = ref('')
+const homeForeign = ref(null)
 const list = ref([])
 const courseImages = ref({})
 const page = ref(1)
@@ -62,7 +63,8 @@ const loadData = async () => {
 	loading.value = true
 	try {
 		const params = { page: page.value, size: 10 }
-		if (topicTitle.value) params.topic = topicTitle.value
+		if (homeForeign.value !== null && homeForeign.value !== '') params.home_foreign = homeForeign.value
+		// if (topicTitle.value) params.topic = topicTitle.value
 		const res = await getCourses(params)
 		const records = safeArray(res)
 		for (const course of records) {
@@ -95,7 +97,9 @@ const goDetail = (item) => {
 onMounted(() => {
 	const pages = getCurrentPages()
 	const currentPage = pages[pages.length - 1]
-	topicTitle.value = decodeURIComponent(currentPage.options?.topic || '')
+	const opts = currentPage.options || {}
+	topicTitle.value = decodeURIComponent(opts.title || opts.topic || '')
+	homeForeign.value = opts.home_foreign !== undefined && opts.home_foreign !== '' ? Number(opts.home_foreign) : null
 	uni.setNavigationBarTitle({ title: topicTitle.value || '更多研学' })
 	loadData()
 })

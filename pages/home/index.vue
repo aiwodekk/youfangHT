@@ -25,13 +25,13 @@
 			<!-- 分类 -->
 			<view class="category-section">
 				<view class="category-grid">
-					<view class="category-item" @click="goMore('国内')">
+					<view class="category-item" @click="goMore('国内', 0)">
 						<view class="category-icon" style="background: linear-gradient(135deg, #02898a, #04b0b2)">
 							<text class="icon-emoji">🇨🇳</text>
 						</view>
 						<text class="category-name">国内研学</text>
 					</view>
-					<view class="category-item" @click="goMore('国际')">
+					<view class="category-item" @click="goMore('国际', 1)">
 						<view class="category-icon" style="background: linear-gradient(135deg, #6C5CE7, #A29BFE)">
 							<text class="icon-emoji">🌍</text>
 						</view>
@@ -171,8 +171,11 @@ const loadData = async (isRefresh = false) => {
 const onRefresh = () => { refreshing.value = true; loadData(true) }
 const onLoadMore = () => { if (!finished.value && !loading.value) loadData() }
 const goSearch = () => uni.navigateTo({ url: '/subpkg/search/index' })
-const goMore = (topic) => {
-	const query = topic ? `?topic=${encodeURIComponent(topic)}` : ''
+const goMore = (title, homeForeign) => {
+	const params = []
+	if (title) params.push(`title=${encodeURIComponent(title)}`)
+	if (homeForeign !== undefined) params.push(`home_foreign=${homeForeign}`)
+	const query = params.length ? `?${params.join('&')}` : ''
 	uni.navigateTo({ url: '/subpkg/more/index' + query })
 }
 const goDetail = (item) => {
