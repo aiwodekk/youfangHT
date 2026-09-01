@@ -23,7 +23,7 @@
       <el-table :data="tableData" v-loading="loading" border stripe style="width: 100%">
         <el-table-column prop="id" label="ID" width="80" />
         <el-table-column prop="title" label="资讯标题" min-width="200" />
-        <el-table-column prop="content" label="内容" min-width="250" show-overflow-tooltip />
+        <el-table-column prop="content" label="资讯链接" min-width="250" show-overflow-tooltip />
         <el-table-column label="图片" width="100">
           <template #default="{ row }">
             <el-image
@@ -66,8 +66,8 @@
         <el-form-item label="资讯标题" prop="title">
           <el-input v-model="formData.title" placeholder="请输入资讯标题" />
         </el-form-item>
-        <el-form-item label="资讯内容" prop="content">
-          <el-input v-model="formData.content" type="textarea" :rows="4" placeholder="请输入资讯内容" />
+        <el-form-item label="资讯链接" prop="content">
+          <el-input v-model="formData.content" type="textarea" :rows="4" placeholder="请输入资讯链接" />
         </el-form-item>
         <el-form-item label="封面图片">
           <el-upload
