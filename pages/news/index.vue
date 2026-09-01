@@ -19,10 +19,10 @@
 					class="news-item" @click="goDetail(item)">
 					<view class="news-info">
 						<text class="news-title">{{ item.title }}</text>
-						<text class="news-desc">{{ item.content }}</text>
+						<!-- <text class="news-desc">{{ item.content }}</text>
 						<view class="news-meta">
 							<text class="news-date">{{ item.publish_time }}</text>
-						</view>
+						</view> -->
 					</view>
 					<view class="news-cover">
 						<image v-if="item.cover_url" class="cover-image"
@@ -78,8 +78,8 @@ const loadData = async (isRefresh = false) => {
 const onRefresh = () => { refreshing.value = true; loadData(true) }
 const onLoadMore = () => { if (!finished.value && !loading.value) loadData() }
 const goDetail = (item) => {
-	uni.setStorageSync('currentNews', item)
-	uni.navigateTo({ url: '/subpkg/news-detail/index' })
+	// uni.setStorageSync('currentNews', item)
+	uni.navigateTo({ url: '/subpkg/news-detail/index?src='+ item.content })
 }
 
 onPullDown(() => onRefresh())
