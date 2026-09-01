@@ -1,12 +1,24 @@
 <template>
 	<view class="page">
+		<view class="filter-tabs">
+			<view
+				v-for="(tab, index) in tabs"
+				:key="index"
+				class="filter-tab"
+				:class="{ active: activeTab === index }"
+				@click="activeTab = index"
+			>
+				<text class="tab-text">{{ tab.label }}</text>
+				<view v-if="activeTab === index" class="tab-bar"></view>
+			</view>
+		</view>
 		<scroll-view class="scroll-content" scroll-y
 			:refresher-enabled="true" :refresher-triggered="refreshing"
 			@refresherrefresh="onRefresh">
 			<view v-show="loading && list.length === 0" class="loading-box">
 				<text class="loading-tip">加载中...</text>
 			</view>
-			<view v-show="!loading && list.length === 0" class="empty-box">
+			<view v-show="!loading && filteredList.length === 0" class="empty-box">
 				<view class="empty-state">
 					<view class="empty-icon">
 						<text class="icon-text">🗺️</text>
@@ -14,8 +26,8 @@
 					<text class="empty-text">暂无行程</text>
 				</view>
 			</view>
-			<view v-show="!loading && list.length > 0" class="trip-list">
-				<view v-for="(item, index) in list" :key="item.courseId || index"
+			<view v-show="!loading && filteredList.length > 0" class="trip-list">
+				<view v-for="(item, index) in filteredList" :key="item.courseId || index"
 					class="trip-card" @click="goDetail(item)">
 					<view class="trip-image-wrap">
 						<image v-if="courseImages[item.courseId]" class="trip-image" :src="courseImages[item.courseId]" mode="aspectFill" />
@@ -27,8 +39,8 @@
 							<text v-if="meta[item.courseId]?.departure" class="trip-location">{{ meta[item.courseId].departure }}</text>
 						</view>
 						<view class="trip-status">
-							<view class="status-tag">
-								<text class="status-text">{{ getStatusText(item.status) }}</text>
+							<view class="status-tag" :class="getStatusClass(item)">
+								<text class="status-text">{{ getStatusText(item) }}</text>
 							</view>
 						</view>
 					</view>
@@ -39,7 +51,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { onPullDownRefresh as onPullDown } from '@dcloudio/uni-app'
 import { getTrips } from '@/api/actions'
 import { getCourseDetail, getCoursePictures } from '@/api/course'
@@ -50,6 +62,12 @@ const list = ref([])
 const courseImages = ref({})
 const meta = ref({})
 const loading = ref(false)
+const activeTab = ref(0)
+const tabs = [
+	{ label: '未开始', key: 'upcoming' },
+	{ label: '进行中', key: 'ongoing' },
+	{ label: '已结束', key: 'finished' }
+]
 
 const safeArray = (data) => {
 	if (Array.isArray(data)) return data
@@ -58,12 +76,34 @@ const safeArray = (data) => {
 	return []
 }
 
-const getStatusText = (status) => {
-	const s = Number(status)
-	if (s === 1) return '即将出发'
-	if (s === 3) return '已出发'
+const getTripStatus = (item) => {
+	const status = Number(item.status)
+	if (status === 1) return 'upcoming'
+	if (status === 3) return 'ongoing'
+	if (status === 2) return 'finished'
+	return 'upcoming'
+}
+
+const getStatusText = (item) => {
+	const s = getTripStatus(item)
+	if (s === 'upcoming') return '未开始'
+	if (s === 'ongoing') return '进行中'
+	if (s === 'finished') return '已结束'
 	return '暂无班期'
 }
+
+const getStatusClass = (item) => {
+	const status = getTripStatus(item)
+	if (status === 'finished') return 'status-finished'
+	if (status === 'ongoing') return 'status-ongoing'
+	return 'status-upcoming'
+}
+
+const filteredList = computed(() => {
+	const key = tabs[activeTab.value]?.key
+	if (!key) return list.value
+	return list.value.filter(item => getTripStatus(item) === key)
+})
 
 const enrichTrip = async (item) => {
 	const cid = item.courseId
@@ -123,7 +163,12 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .page { min-height: 100vh; background: $bg-page; }
-.scroll-content { height: calc(100vh - env(safe-area-inset-bottom)); }
+.filter-tabs { display: flex; background: #FFFFFF; padding: 0 32rpx; height: 88rpx; border-bottom: 1rpx solid $border-light; }
+.filter-tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+.tab-text { font-size: $font-base; color: $text-secondary; }
+.filter-tab.active .tab-text { color: $primary; font-weight: 600; }
+.tab-bar { width: 40rpx; height: 6rpx; border-radius: 3rpx; background: $primary; margin-top: 8rpx; }
+.scroll-content { height: calc(100vh - 88rpx - env(safe-area-inset-bottom)); }
 .loading-box, .empty-box { padding: 120rpx 0; }
 .loading-tip { font-size: $font-sm; color: $text-placeholder; }
 .trip-list { padding: 20rpx 32rpx; }
@@ -136,7 +181,13 @@ onMounted(() => {
 .trip-date, .trip-location { font-size: $font-sm; color: $text-secondary; }
 .trip-status { margin-top: 16rpx; }
 .status-tag { display: inline-flex; padding: 6rpx 20rpx; border-radius: 20rpx; background: rgba($success, 0.1); }
-.status-text { font-size: $font-xs; color: $success; }
+.status-text { font-size: $font-xs; }
+.status-upcoming { background: rgba($primary, 0.1); }
+.status-upcoming .status-text { color: $primary; }
+.status-ongoing { background: rgba($warning, 0.1); }
+.status-ongoing .status-text { color: $warning; }
+.status-finished { background: rgba($text-placeholder, 0.1); }
+.status-finished .status-text { color: $text-placeholder; }
 .empty-state { display: flex; flex-direction: column; align-items: center; }
 .empty-icon { width: 160rpx; height: 160rpx; border-radius: 50%; background: #F0F8F8; display: flex; align-items: center; justify-content: center; margin-bottom: 32rpx; }
 .icon-text { font-size: 72rpx; }
