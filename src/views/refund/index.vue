@@ -222,7 +222,7 @@ function handleReset() {
 
 function handleAgree(row) {
   currentRow.value = row
-  refundForm.amount = Number(formatPrice(row.discount_price || 0))
+  refundForm.amount = row.discount_price || 0
   agreeDialogVisible.value = true
 }
 
@@ -238,7 +238,7 @@ async function handleAgreeSubmit() {
     await refundAction({
       code: currentRow.value.code,
       action: 'y',
-      amount: Math.round(refundForm.amount * 100),
+      amount: refundForm.amount,
       reason: refundForm.reason || '商家同意退款',
     })
     ElMessage.success('已同意退款')

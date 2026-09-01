@@ -19,13 +19,9 @@ export function formatDateTime(dateStr) {
   return `${y}-${m}-${day} ${h}:${min}:${s}`
 }
 
-export function formatPrice(fen) {
-  if (fen === null || fen === undefined) return '0.00'
-  return (fen / 100).toFixed(2)
-}
-
-export function priceToFen(yuan) {
-  return Math.round(yuan * 100)
+export function formatPrice(price) {
+  if (price === null || price === undefined) return '0.00'
+  return Number(price).toFixed(2)
 }
 
 export const orderStatusMap = {
