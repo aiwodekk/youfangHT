@@ -302,8 +302,8 @@ const purchasePrice = () => {
 	return formatYuan(base)
 }
 
-const formatYuan = (cents) => {
-	return (Number(cents) / 100).toFixed(0)
+const formatYuan = (price) => {
+	return (Number(price) || 0).toFixed(2)
 }
 
 const openRulePicker = () => {

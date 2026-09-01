@@ -2,14 +2,23 @@
 	<view class="page">
 		<view class="header">
 			<view v-if="userStore.isLoggedIn" class="user-info">
-				<view class="avatar-wrap" @click="changeAvatar">
+				<button class="avatar-btn" open-type="chooseAvatar" @chooseavatar="onChooseAvatar">
 					<image class="avatar" :src="avatarUrl || '/static/default-avatar.png'" mode="aspectFill" />
 					<view class="avatar-edit">
 						<text class="edit-icon">📷</text>
 					</view>
-				</view>
+				</button>
 				<view class="user-text">
-					<text class="nickname">{{ userStore.nickname }}</text>
+					<view class="nickname-row">
+						<input
+							class="nickname-input"
+							type="nickname"
+							:value="userStore.nickname"
+							placeholder="点击设置昵称"
+							placeholder-class="nickname-placeholder"
+							@blur="onNicknameBlur"
+						/>
+					</view>
 					<view class="phone-row" v-if="userStore.phone">
 						<text class="phone">{{ userStore.phone }}</text>
 					</view>
@@ -148,7 +157,7 @@ const goService = () => {
 
 const goSettings = () => {
 	if (!userStore.isLoggedIn) { doLogin(); return }
-}
+} 
 
 const changeApplicationMethod = () => {
 	if (!userStore.isLoggedIn) { doLogin(); return }
@@ -188,28 +197,34 @@ const onGetPhoneNumber = async (e) => {
 	}
 }
 
-const changeAvatar = () => {
-	uni.chooseImage({
-		count: 1,
-		sizeType: ['compressed'],
-		sourceType: ['album', 'camera'],
-		success: async (chooseRes) => {
-			const filePath = chooseRes.tempFilePaths[0]
-			uni.showLoading({ title: '上传中...' })
-			try {
-				const url = await uploadImage(filePath)
-				if (url) {
-					await updateUserInfo({ avatarUrl: url })
-					userStore.updateInfo({ avatar_url: url })
-					uni.showToast({ title: '头像更新成功', icon: 'success' })
-				}
-			} catch (err) {
-				uni.showToast({ title: '上传失败', icon: 'none' })
-			} finally {
-				uni.hideLoading()
-			}
+const onChooseAvatar = async (e) => {
+	const filePath = e.detail?.avatarUrl
+	if (!filePath) return
+	uni.showLoading({ title: '上传中...' })
+	try {
+		const url = await uploadImage(filePath)
+		if (url) {
+			await updateUserInfo({ avatarUrl: url })
+			userStore.updateInfo({ avatar_url: url })
+			uni.showToast({ title: '头像更新成功', icon: 'success' })
 		}
-	})
+	} catch (err) {
+		uni.showToast({ title: '上传失败', icon: 'none' })
+	} finally {
+		uni.hideLoading()
+	}
+}
+
+const onNicknameBlur = async (e) => {
+	const value = (e.detail?.value || '').trim()
+	if (!value || value === userStore.nickname) return
+	try {
+		await updateUserInfo({ nickName: value })
+		userStore.updateInfo({ nick_name: value })
+		uni.showToast({ title: '昵称更新成功', icon: 'success' })
+	} catch (err) {
+		uni.showToast({ title: '昵称更新失败', icon: 'none' })
+	}
 }
 
 onMounted(() => {
@@ -223,13 +238,17 @@ onMounted(() => {
 .page { min-height: 100vh; background: $bg-page; }
 .header { background: $primary-gradient; padding-bottom: 40rpx; }
 .user-info, .login-hint { display: flex; align-items: center; padding: 40rpx 32rpx; }
-.avatar-wrap { position: relative; flex-shrink: 0; }
+.avatar-btn { position: relative; flex-shrink: 0; width: 120rpx; height: 120rpx; padding: 0; margin: 0; background: transparent; border: none; line-height: 1; }
+.avatar-btn::after { border: none; }
 .avatar { width: 120rpx; height: 120rpx; border-radius: 50%; border: 4rpx solid rgba(255,255,255,0.5); flex-shrink: 0; }
 .avatar-edit { position: absolute; bottom: 0; right: 0; width: 36rpx; height: 36rpx; background: rgba(255,255,255,0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 .edit-icon { font-size: 20rpx; }
 .avatar-placeholder { background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; }
 .avatar-icon { font-size: 48rpx; }
 .user-text { margin-left: 24rpx; flex: 1; }
+.nickname-row { display: flex; align-items: center; }
+.nickname-input { font-size: $font-xl; font-weight: 700; color: #FFFFFF; min-height: 48rpx; padding: 0; }
+.nickname-placeholder { color: rgba(255,255,255,0.7); font-weight: 400; }
 .nickname { font-size: $font-xl; font-weight: 700; color: #FFFFFF; display: block; }
 .phone-row { margin-top: 8rpx; }
 .phone { font-size: $font-sm; color: rgba(255,255,255,0.8); display: block; }

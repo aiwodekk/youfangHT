@@ -43,6 +43,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { formatPrice } from '@/utils/helpers'
 
 const orderCode = ref('')
 const price = ref('0')
@@ -62,7 +63,7 @@ onMounted(() => {
 	const currentPage = pages[pages.length - 1]
 	const options = currentPage.options
 	orderCode.value = options.orderCode || ''
-	price.value = options.price || '0'
+	price.value = formatPrice(options.price) || '0'
 })
 </script>
 

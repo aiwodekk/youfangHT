@@ -70,7 +70,7 @@
 						<text class="footer-label">订单金额</text>
 						<view class="footer-price">
 							<text class="price-symbol">¥</text>
-							<text class="price-value">{{ formatPrice((item.discount_price || 0) / 100) }}</text>
+							<text class="price-value">{{ formatPrice((item.discount_price || 0)) }}</text>
 						</view>
 					</view>
 				</view>

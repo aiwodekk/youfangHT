@@ -102,8 +102,8 @@ const students = ref([])
 const courseMeta = ref({})
 
 const amount = computed(() => {
-	const cents = Number(order.value.discount_price) || 0
-	return (cents / 100).toFixed(2)
+	const price = Number(order.value.discount_price) || 0
+	return price.toFixed(2)
 })
 
 const createTime = computed(() => formatDate(order.value.create_time))

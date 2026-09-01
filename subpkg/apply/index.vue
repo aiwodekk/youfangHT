@@ -164,9 +164,8 @@ const createStudent = () => ({
 const students = ref([createStudent()])
 const contact = ref({ name: '', phone: '', relationship: '父亲' })
 
-const formatYuan = (cents) => {
-	const v = (Number(cents) || 0) / 100
-	return Number.isInteger(v) ? String(v) : v.toFixed(2)
+const formatYuan = (price) => {
+	return (Number(price) || 0).toFixed(2)
 }
 
 const unitPrice = computed(() => {
