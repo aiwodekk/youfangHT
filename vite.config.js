@@ -13,11 +13,11 @@ export default defineConfig({
     port: 8083,
     proxy: {
       '/api': {
-        target: 'http://localhost:8000',
+        target: 'http://59.110.157.73:8000',
         changeOrigin: true,
       },
       '/files': {
-        target: 'http://localhost:8000',
+        target: 'http://59.110.157.73:8000',
         changeOrigin: true,
       },
     },

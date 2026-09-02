@@ -167,7 +167,7 @@
         <el-form-item label="课程结束时间" prop="end_time">
           <el-date-picker v-model="ruleForm.end_time" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" placeholder="选择课程结束时间" style="width: 100%" />
         </el-form-item>
-        <el-form-item label="领队微信图片">
+        <!-- <el-form-item label="领队微信图片">
           <div>
             <input type="file" accept=".jpg,.png,.jpeg" multiple @change="handleRuleFileChange" class="file-input" />
             <div class="image-preview-list">
@@ -178,7 +178,7 @@
             </div>
             <el-button v-if="rulePictureFiles.length > 0" type="primary" size="small" style="margin-top: 8px" :loading="rulePictureUploading" @click="uploadRulePictures">上传图片</el-button>
           </div>
-        </el-form-item>
+        </el-form-item> -->
       </el-form>
       <template #footer>
         <el-button @click="ruleDialogVisible = false">取 消</el-button>
