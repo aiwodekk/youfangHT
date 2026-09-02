@@ -91,14 +91,14 @@
 				<text class="menu-name">联系客服</text>
 				<text class="menu-arrow">›</text>
 			</view>
-			<view class="menu-item" v-if="userStore.isLoggedIn" @click="changeApplicationMethod">
+			<!-- <view class="menu-item" v-if="userStore.isLoggedIn" @click="changeApplicationMethod">
 				<view class="menu-icon-wrap" style="background: rgba(#9B59B6, 0.1)">
 					<text class="menu-icon">🎓</text>
 				</view>
 				<text class="menu-name">报名方式</text>
 				<text class="menu-value">{{ applicationMethodText }}</text>
 				<text class="menu-arrow">›</text>
-			</view>
+			</view> -->
 			<!-- <view class="menu-item" @click="goSettings">
 				<view class="menu-icon-wrap" style="background: rgba(#FDCB6E, 0.1)">
 					<text class="menu-icon">⚙️</text>
