@@ -58,6 +58,17 @@
 							</view>
 						</view>
 						<view class="form-item">
+							<text class="item-label">衣服尺码</text>
+							<picker :range="sizeOptions" @change="onSizeChange($event, index)">
+								<view class="picker-content">
+									<text :class="['picker-text', student.size ? '' : 'placeholder']">
+										{{ student.size || '请选择衣服尺码' }}
+									</text>
+									<text class="picker-arrow">›</text>
+								</view>
+							</picker>
+						</view>
+						<view class="form-item">
 							<text class="item-label">学校</text>
 							<input class="item-input" v-model="student.school" placeholder="请输入就读学校" />
 						</view>
@@ -114,6 +125,10 @@
 						<input class="item-input" v-model="contact.phone" type="number" placeholder="请输入联系电话" />
 					</view>
 					<view class="form-item">
+						<text class="item-label">身份证号</text>
+						<input class="item-input" v-model="contact.idCard" placeholder="请输入联系人身份证号" />
+					</view>
+					<view class="form-item">
 						<text class="item-label">与学员关系</text>
 						<view class="radio-group">
 							<view
@@ -156,13 +171,14 @@ const course = ref({})
 const rule = ref({})
 const userStore = useUserStore()
 const gradeOptions = ['一年级', '二年级', '三年级', '四年级', '五年级', '六年级', '初一', '初二', '初三', '高一', '高二', '高三']
+const sizeOptions = ['110', '120', '130', '140', '150', '160', '170']
 
 const createStudent = () => ({
-	name: '', gender: '男', height: '', school: '', grade: '', phone: '', idCard: '', allergy: '无', health: '无'
+	name: '', gender: '男', height: '', size: '', school: '', grade: '', phone: '', idCard: '', allergy: '无', health: '无'
 })
 
 const students = ref([createStudent()])
-const contact = ref({ name: '', phone: '', relationship: '父亲' })
+const contact = ref({ name: '', phone: '', idCard: '', relationship: '父亲' })
 
 const formatYuan = (price) => {
 	return (Number(price) || 0).toFixed(2)
@@ -188,6 +204,14 @@ const onGradeChange = (e, index) => {
 	students.value[index].grade = gradeOptions[e.detail.value]
 }
 
+const onSizeChange = (e, index) => {
+	students.value[index].size = sizeOptions[e.detail.value]
+}
+
+const isPhoneValid = (phone) => /^1[3-9]\d{9}$/.test(phone)
+
+const isIdCardValid = (idCard) => /(^\d{15}$)|(^\d{17}[\dXx]$)/.test(idCard)
+
 const validate = () => {
 	for (let i = 0; i < students.value.length; i++) {
 		const s = students.value[i]
@@ -205,6 +229,14 @@ const validate = () => {
 				return false
 			}
 		}
+		if (!isPhoneValid(s.phone)) {
+			uni.showToast({ title: `学员${i + 1}的手机号格式不正确`, icon: 'none' })
+			return false
+		}
+		if (!isIdCardValid(s.idCard)) {
+			uni.showToast({ title: `学员${i + 1}的身份证号格式不正确`, icon: 'none' })
+			return false
+		}
 	}
 
 	if (!contact.value.name) {
@@ -213,6 +245,18 @@ const validate = () => {
 	}
 	if (!contact.value.phone) {
 		uni.showToast({ title: '请输入联系人电话', icon: 'none' })
+		return false
+	}
+	if (!isPhoneValid(contact.value.phone)) {
+		uni.showToast({ title: '联系人手机号格式不正确', icon: 'none' })
+		return false
+	}
+	if (!contact.value.idCard) {
+		uni.showToast({ title: '请输入联系人身份证号', icon: 'none' })
+		return false
+	}
+	if (!isIdCardValid(contact.value.idCard)) {
+		uni.showToast({ title: '联系人身份证号格式不正确', icon: 'none' })
 		return false
 	}
 	return true
@@ -240,6 +284,7 @@ const handleSubmit = () => {
 		name: s.name,
 		gender: s.gender === '女' ? 2 : 1,
 		height: Number(s.height) || 0,
+		cloth: s.size,
 		education: s.school,
 		grade: s.grade,
 		classes: '',
@@ -252,6 +297,7 @@ const handleSubmit = () => {
 	const guardiansPayload = [{
 		name: contact.value.name,
 		mobile: contact.value.phone,
+		id_card: contact.value.idCard,
 		role: contact.value.relationship === '父亲' ? 1 : contact.value.relationship === '母亲' ? 2 : 3
 	}]
 
