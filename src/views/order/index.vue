@@ -83,7 +83,7 @@
                 <el-table-column prop="id" label="id" width="60" />
                 <el-table-column prop="role" label="关系" width="60" />
                 <el-table-column prop="mobile" label="手机号码" width="120" />
-                <el-table-column prop="id_type" label="身份类型" width="60" />
+                <!-- <el-table-column prop="id_type" label="身份类型" width="60" /> -->
                 <el-table-column prop="id_card" label="身份证号" width="175" />
                 <el-table-column label="操作" width="100">
                   <template #default="{ row: guardian }">
