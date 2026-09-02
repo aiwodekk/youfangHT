@@ -6,7 +6,7 @@
           <span>订单信息管理</span>
           <div class="header-actions">
             <el-button type="primary" @click="getOrders">显示所有</el-button>
-            <el-button @click="exportDialogVisible = true">导出数据库表</el-button>
+            <!-- <el-button @click="exportDialogVisible = true">导出数据库表</el-button> -->
             <el-button @click="multiExportDialogVisible = true">多条件导出数据表</el-button>
             <el-button @click="offlineDialogVisible = true">上传线下订单</el-button>
           </div>
@@ -61,7 +61,7 @@
                 <el-table-column prop="height" label="身高" width="60" />
                 <el-table-column prop="gender" label="性别" width="40" />
                 <el-table-column prop="cloth" label="衣服尺码" width="80" />
-                <el-table-column prop="birthday" label="生日" width="100" />
+                <!-- <el-table-column prop="birthday" label="生日" width="100" /> -->
                 <el-table-column prop="grade" label="年级" width="60" />
                 <el-table-column prop="classes" label="班级" width="60" />
                 <el-table-column prop="minzu" label="民族" width="60" />

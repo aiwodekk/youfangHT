@@ -250,6 +250,7 @@ const courseRules = {
 const pictureFiles = ref([])
 const pictureUrls = ref([])
 const pictureUploading = ref(false)
+const pendingPictureUrls = ref([])
 
 const ruleDialogVisible = ref(false)
 const isRuleEdit = ref(false)
@@ -264,6 +265,8 @@ const ruleForm = reactive({
 const rulePictureFiles = ref([])
 const rulePictureUrls = ref([])
 const rulePictureUploading = ref(false)
+const currentRuleId = ref(null)
+const pendingRulePictureUrls = ref([])
 
 const pictureDialogVisible = ref(false)
 const currentPictures = ref([])
@@ -311,10 +314,11 @@ function handleAdd() {
   })
   pictureFiles.value = []
   pictureUrls.value = []
+  pendingPictureUrls.value = []
   dialogVisible.value = true
 }
 
-function handleEdit(row) {
+async function handleEdit(row) {
   isAdd.value = false
   Object.assign(courseForm, {
     id: row.id, name: row.name || '', topic: row.topic || '', student: row.student || '',
@@ -323,14 +327,25 @@ function handleEdit(row) {
     introduction: row.introduction || '', feature: row.feature || '',
     schedule: row.schedule || '', home_foreign: row.home_foreign || 0,
   })
+  dialogVisible.value = true
   pictureFiles.value = []
   pictureUrls.value = []
-  dialogVisible.value = true
+  pendingPictureUrls.value = []
+  pictureUploading.value = true
+  try {
+    const res = await getCoursePictures(row.id)
+    pictureUrls.value = (res.data || []).map(u => getImageUrl(u))
+  } catch {
+    pictureUrls.value = []
+  } finally {
+    pictureUploading.value = false
+  }
 }
 
 function handleDialogClose() {
   pictureFiles.value = []
   pictureUrls.value = []
+  pendingPictureUrls.value = []
 }
 
 function handleFileChange(e) {
@@ -343,26 +358,56 @@ function handleFileChange(e) {
 }
 
 function removePicture(index) {
-  pictureFiles.value.splice(index, 1)
+  const removed = pictureUrls.value[index]
+  if (removed && removed.startsWith('blob:')) {
+    pictureFiles.value.splice(index, 1)
+    pictureUrls.value.splice(index, 1)
+    return
+  }
+  const raw = getRawUrl(removed)
+  if (raw) {
+    pendingPictureUrls.value = pendingPictureUrls.value.filter(u => u !== raw)
+    if (courseForm.id) {
+      try {
+        deleteCoursePictures(courseForm.id, [raw])
+      } catch { /* 忽略删除失败 */ }
+    }
+  }
   pictureUrls.value.splice(index, 1)
+}
+
+function getRawUrl(url) {
+  if (!url) return ''
+  if (url.startsWith('http')) return url
+  const m = url.match(/url=([^&]*)/)
+  if (m) {
+    try { return decodeURIComponent(m[1]) } catch { return m[1] }
+  }
+  return url
 }
 
 async function uploadPictures() {
   pictureUploading.value = true
   try {
-    const uploadedUrls = []
+    const rawUrls = []
     for (const file of pictureFiles.value) {
       const res = await uploadImage(file)
       if (res.code === 200 && res.data) {
-        uploadedUrls.push(res.data)
+        rawUrls.push(res.data)
       }
     }
-    if (courseForm.id && uploadedUrls.length > 0) {
-      await addCoursePictures(courseForm.id, uploadedUrls)
+    if (rawUrls.length > 0) {
+      pendingPictureUrls.value.push(...rawUrls)
+      if (courseForm.id) {
+        await addCoursePictures(courseForm.id, rawUrls)
+      }
     }
     ElMessage.success('图片上传成功')
     pictureFiles.value = []
-    pictureUrls.value = uploadedUrls.map(u => getImageUrl(u))
+    pictureUrls.value = [
+      ...pictureUrls.value.filter(u => !u.startsWith('blob:') && !pendingPictureUrls.value.includes(getRawUrl(u))),
+      ...pendingPictureUrls.value.map(u => getImageUrl(u)),
+    ]
   } catch {
     ElMessage.error('图片上传失败')
   } finally {
@@ -378,13 +423,19 @@ async function handleSubmit() {
     submitLoading.value = true
     try {
       const data = { ...courseForm }
+      let courseId = courseForm.id
       if (isAdd.value) {
         const { id, ...createData } = data
-        await createCourse(createData)
+        const res = await createCourse(createData)
+        courseId = res.data?.id || courseForm.id
         ElMessage.success('创建成功')
       } else {
         await updateCourse(courseForm.id, data)
         ElMessage.success('更新成功')
+      }
+      if (courseId && pendingPictureUrls.value.length > 0) {
+        await addCoursePictures(courseId, pendingPictureUrls.value)
+        pendingPictureUrls.value = []
       }
       dialogVisible.value = false
       fetchData()
@@ -409,18 +460,22 @@ async function handleDelete(row) {
 function handleAddRule(course) {
   isRuleEdit.value = false
   currentCourseId.value = course.id
+  currentRuleId.value = null
   Object.assign(ruleForm, {
     id: null, departure_location: '', departure_time: '',
-    price: '', original_price: '',
+    price: '', original_price: '', registration_deadline: '',
+    start_time: '', end_time: '',
   })
   rulePictureFiles.value = []
   rulePictureUrls.value = []
+  pendingRulePictureUrls.value = []
   ruleDialogVisible.value = true
 }
 
-function handleEditRule(rule, course) {
+async function handleEditRule(rule, course) {
   isRuleEdit.value = true
   currentCourseId.value = course.id
+  currentRuleId.value = rule.id
   Object.assign(ruleForm, {
     id: rule.id,
     departure_location: rule.departure_location || '',
@@ -433,12 +488,23 @@ function handleEditRule(rule, course) {
   })
   rulePictureFiles.value = []
   rulePictureUrls.value = []
+  pendingRulePictureUrls.value = []
   ruleDialogVisible.value = true
+  rulePictureUploading.value = true
+  try {
+    const res = await getCourseRulePictures(rule.id)
+    rulePictureUrls.value = (res.data || []).map(u => getImageUrl(u))
+  } catch {
+    rulePictureUrls.value = []
+  } finally {
+    rulePictureUploading.value = false
+  }
 }
 
 function handleRuleDialogClose() {
   rulePictureFiles.value = []
   rulePictureUrls.value = []
+  pendingRulePictureUrls.value = []
 }
 
 function handleRuleFileChange(e) {
@@ -451,23 +517,46 @@ function handleRuleFileChange(e) {
 }
 
 function removeRulePicture(index) {
-  rulePictureFiles.value.splice(index, 1)
+  const removed = rulePictureUrls.value[index]
+  if (removed && removed.startsWith('blob:')) {
+    rulePictureFiles.value.splice(index, 1)
+    rulePictureUrls.value.splice(index, 1)
+    return
+  }
+  const raw = getRawUrl(removed)
+  if (raw) {
+    pendingRulePictureUrls.value = pendingRulePictureUrls.value.filter(u => u !== raw)
+    if (currentRuleId.value) {
+      try {
+        deleteCourseRulePictures(currentRuleId.value, [raw])
+      } catch { /* 忽略删除失败 */ }
+    }
+  }
   rulePictureUrls.value.splice(index, 1)
 }
 
 async function uploadRulePictures() {
   rulePictureUploading.value = true
   try {
-    const uploadedUrls = []
+    const rawUrls = []
     for (const file of rulePictureFiles.value) {
       const res = await uploadImage(file)
       if (res.code === 200 && res.data) {
-        uploadedUrls.push(res.data)
+        rawUrls.push(res.data)
+      }
+    }
+    if (rawUrls.length > 0) {
+      pendingRulePictureUrls.value.push(...rawUrls)
+      if (currentRuleId.value) {
+        await addCourseRulePictures(currentRuleId.value, rawUrls)
       }
     }
     ElMessage.success('领队微信图片上传成功')
     rulePictureFiles.value = []
-    rulePictureUrls.value = uploadedUrls.map(u => getImageUrl(u))
+    rulePictureUrls.value = [
+      ...rulePictureUrls.value.filter(u => !u.startsWith('blob:') && !pendingRulePictureUrls.value.includes(getRawUrl(u))),
+      ...pendingRulePictureUrls.value.map(u => getImageUrl(u)),
+    ]
   } catch {
     ElMessage.error('图片上传失败')
   } finally {
@@ -482,12 +571,18 @@ async function handleRuleSubmit() {
     if (!data.registration_deadline) delete data.registration_deadline
     if (!data.start_time) delete data.start_time
     if (!data.end_time) delete data.end_time
+    let ruleId = ruleForm.id
     if (isRuleEdit.value) {
       await updateCourseRule(ruleForm.id, data)
       ElMessage.success('更新成功')
     } else {
-      await addCourseRules([data])
+      const res = await addCourseRules([data])
+      ruleId = res.data?.[0] || ruleForm.id
       ElMessage.success('创建成功')
+    }
+    if (ruleId && pendingRulePictureUrls.value.length > 0) {
+      await addCourseRulePictures(ruleId, pendingRulePictureUrls.value)
+      pendingRulePictureUrls.value = []
     }
     ruleDialogVisible.value = false
     fetchData()
