@@ -44,12 +44,12 @@
                     {{ rule.registration_deadline ? formatDateTime(rule.registration_deadline) : '-' }}
                   </template>
                 </el-table-column>
-                <el-table-column label="课程开始时间" width="150">
+                <el-table-column label="课程开始时间" width="120">
                   <template #default="{ row: rule }">
                     {{ rule.start_time ? formatDate(rule.start_time) : '-' }}
                   </template>
                 </el-table-column>
-                <el-table-column label="课程结束时间" width="150">
+                <el-table-column label="课程结束时间" width="120">
                   <template #default="{ row: rule }">
                     {{ rule.end_time ? formatDate(rule.end_time) : '-' }}
                   </template>

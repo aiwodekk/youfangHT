@@ -45,6 +45,17 @@ export function offlineEntry(data) {
   return request({ url: '/basic/orders/offlineEntry', method: 'post', data })
 }
 
+export function uploadOfflineOrders(file) {
+  const formData = new FormData()
+  formData.append('file', file)
+  return request({
+    url: '/basic/orders/offlineEntry',
+    method: 'post',
+    data: formData,
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+}
+
 export function updateAll() {
   return request({ url: '/payment/updateAll', method: 'get' })
 }

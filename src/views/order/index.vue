@@ -66,7 +66,7 @@
                 <el-table-column prop="classes" label="班级" width="60" />
                 <el-table-column prop="minzu" label="民族" width="60" />
                 <el-table-column prop="mobile" label="手机号码" width="120" />
-                <el-table-column prop="id_type" label="身份类型" width="40" />
+                <!-- <el-table-column prop="id_type" label="身份类型" width="40" /> -->
                 <el-table-column prop="id_card" label="身份证号" width="175" />
                 <el-table-column prop="health_status" label="健康情况" width="40" />
                 <el-table-column prop="discount" label="优惠" width="40" />
@@ -100,8 +100,12 @@
         <el-table-column prop="user_id" label="用户ID" width="90" sortable />
         <el-table-column prop="original_price" label="订单价格" sortable />
         <el-table-column prop="num" label="购买数量" width="90" sortable />
-        <el-table-column prop="create_time" label="订单创建时间" width="180" />
-        <el-table-column prop="pay_time" label="支付时间" width="160" />
+        <el-table-column label="订单创建时间" width="180">
+          <template #default="{ row }">{{ row.create_time ? formatDateTime(row.create_time) : '-' }}</template>
+        </el-table-column>
+        <el-table-column label="支付时间" width="160">
+          <template #default="{ row }">{{ row.pay_time ? formatDateTime(row.pay_time) : '-' }}</template>
+        </el-table-column>
         <el-table-column prop="status" label="订单状态" width="100" sortable>
           <template #default="{ row }">{{ getStatusText(row.status) }}</template>
         </el-table-column>
@@ -236,7 +240,7 @@
           <el-icon><Download /></el-icon> 下载模板
         </el-link>
       </div>
-      <input type="file" accept=".xls,.xlsx" class="file-input" @change="handleOfflineUpload" />
+      <input type="file" accept=".xlsx" class="file-input" @change="handleOfflineUpload" />
     </el-dialog>
   </div>
 </template>
@@ -244,15 +248,14 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import * as XLSX from 'xlsx'
 import {
   getOrdersMultiple, getOrdersNum, getOrderStudents, getOrderGuardians,
   updateOrderStudent, updateOrderGuardian, changeOrderStatus,
-  offlineEntry, updateAll,
+  uploadOfflineOrders, updateAll,
 } from '@/api/order'
 import { refundAction } from '@/api/refund'
 import { downloadBlob } from '@/api/request'
-import { formatPrice } from '@/utils/format'
+import { formatPrice, formatDateTime } from '@/utils/format'
 
 const loading = ref(false)
 const tableData = ref([])
@@ -454,29 +457,24 @@ function doMultiExport() {
 async function handleOfflineUpload(e) {
   const file = e.target.files[0]
   if (!file) return
+  const isXlsx = file.name.toLowerCase().endsWith('.xlsx')
+  if (!isXlsx) {
+    ElMessage.error('请上传 .xlsx 模板文件')
+    return
+  }
   try {
-    const data = await file.arrayBuffer()
-    const workbook = XLSX.read(data)
-    const sheet = workbook.Sheets[workbook.SheetNames[0]]
-    const jsonData = XLSX.utils.sheet_to_json(sheet)
-    for (const row of jsonData) {
-      const params = {
-        course_id: row.courseId || row.course_id,
-        course_rule_id: row.courseRuleId || row.course_rule_id,
-        user_id: row.userId || row.user_id,
-        departure_time: row.departureTime || row.departure_time,
-        original_price: row.originalPrice || row.original_price,
-        discount_price: row.discountPrice || row.discount_price,
-        num: row.num || 1,
-        personal_school: row.personalSchool || row.personal_school || 0,
-      }
-      await offlineEntry(params)
+    const res = await uploadOfflineOrders(file)
+    if (res.code === 200) {
+      ElMessage.success(res.message || '导入成功')
+      offlineDialogVisible.value = false
+      fetchData()
+    } else {
+      ElMessage.error(res.message || '导入失败')
     }
-    ElMessage.success(`成功导入 ${jsonData.length} 条订单`)
-    offlineDialogVisible.value = false
-    fetchData()
   } catch (err) {
     ElMessage.error('导入失败: ' + (err.message || '未知错误'))
+  } finally {
+    e.target.value = ''
   }
 }
 
@@ -496,7 +494,7 @@ function handleExportGuardian() {
   downloadBlob('/basic/orders/exportTable?table=guardian', 'guardian.xlsx')
 }
 function handleDownloadTemplate() {
-  downloadBlob('/basic/orders/excel/1', 'template.xlsx')
+  downloadBlob('/basic/orders/offlineTemplate', 'offline_order_template.xlsx')
 }
 
 onMounted(() => {
