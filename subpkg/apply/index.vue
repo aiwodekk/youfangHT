@@ -97,7 +97,21 @@
 						</view>
 						<view class="form-item">
 							<text class="item-label">健康状况</text>
-							<input class="item-input" v-model="student.health" placeholder="如无特殊请填写无" />
+							<view class="radio-group">
+								<view
+									v-for="h in healthOptions"
+									:key="h"
+									class="radio-item"
+									:class="{ active: student.health === h }"
+									@click="student.health = h"
+								>
+									<text class="radio-text">{{ h }}</text>
+								</view>
+							</view>
+						</view>
+						<view v-if="student.health === '有特殊情况'" class="form-item">
+							<text class="item-label">健康说明</text>
+							<input class="item-input" v-model="student.healthDesc" placeholder="请填写健康状况说明" />
 						</view>
 					</view>
 				</view>
@@ -172,9 +186,10 @@ const rule = ref({})
 const userStore = useUserStore()
 const gradeOptions = ['一年级', '二年级', '三年级', '四年级', '五年级', '六年级', '初一', '初二', '初三', '高一', '高二', '高三']
 const sizeOptions = ['110', '120', '130', '140', '150', '160', '170']
+const healthOptions = ['健康', '有特殊情况']
 
 const createStudent = () => ({
-	name: '', gender: '男', height: '', size: '', school: '', grade: '', phone: '', idCard: '', allergy: '无', health: '无'
+	name: '', gender: '男', height: '', size: '', school: '', grade: '', phone: '', idCard: '', allergy: '无', health: '健康', healthDesc: ''
 })
 
 const students = ref([createStudent()])
@@ -237,6 +252,10 @@ const validate = () => {
 			uni.showToast({ title: `学员${i + 1}的身份证号格式不正确`, icon: 'none' })
 			return false
 		}
+		if (s.health === '有特殊情况' && !s.healthDesc) {
+			uni.showToast({ title: `请填写学员${i + 1}的健康状况说明`, icon: 'none' })
+			return false
+		}
 	}
 
 	if (!contact.value.name) {
@@ -291,7 +310,8 @@ const handleSubmit = () => {
 		mobile: s.phone,
 		id_card: s.idCard,
 		allergy: s.allergy || '无',
-		health_status: s.health === '无' ? 1 : 2
+		health_status: s.health === '健康' ? 1 : 2,
+		health_desc: s.health === '有特殊情况' ? s.healthDesc : ''
 	}))
 
 	const guardiansPayload = [{
