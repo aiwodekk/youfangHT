@@ -15,8 +15,12 @@
 					indicator-color="rgba(255,255,255,0.4)" indicator-active-color="#FFFFFF"
 					:autoplay="true" :interval="4000" :duration="500" :circular="true">
 					<swiper-item v-for="(item, index) in carouselList" :key="index">
-						<view class="carousel-item">
-							<image class="carousel-image" :src="item" mode="aspectFill" />
+						<view class="carousel-item" @click="goCarouselDetail(item)">
+							<image class="carousel-image" :src="item.image" mode="aspectFill" />
+							<view v-if="item.name" class="carousel-mask">
+								<text class="carousel-name">{{ item.name }}</text>
+								<text class="carousel-tip">点击查看详情 ›</text>
+							</view>
 						</view>
 					</swiper-item>
 				</swiper>
@@ -134,10 +138,14 @@ const loadData = async (isRefresh = false) => {
 		const carouselItems = safeArray(carouselRes)
 		if (carouselItems.length > 0) {
 			carouselList.value = carouselItems.map(item => {
-				if (typeof item === 'string') return getImageUrl(item)
+				if (typeof item === 'string') return { image: getImageUrl(item) }
 				const img = item?.picture || item?.url || item?.path
-				return typeof img === 'string' ? getImageUrl(img) : ''
-			}).filter(Boolean)
+				return {
+					id: item?.course_id || item?.courseId || item?.id,
+					name: item?.name || '',
+					image: typeof img === 'string' ? getImageUrl(img) : ''
+				}
+			}).filter(i => i.image)
 		}
 
 		const records = safeArray(courseRes)
@@ -182,6 +190,11 @@ const goDetail = (item) => {
 	uni.setStorageSync('currentCourse', item)
 	uni.navigateTo({ url: '/subpkg/detail/index' })
 }
+const goCarouselDetail = (item) => {
+	if (!item?.id) return
+	uni.setStorageSync('currentCourse', { id: item.id, name: item.name })
+	uni.navigateTo({ url: '/subpkg/detail/index' })
+}
 
 onPullDown(() => onRefresh())
 
@@ -198,8 +211,11 @@ onMounted(() => {
 .scroll-content { height: calc(100vh - env(safe-area-inset-bottom)); }
 .carousel-section { padding: 20rpx 32rpx 0; }
 .carousel { height: 320rpx; border-radius: $radius-lg; overflow: hidden; }
-.carousel-item { width: 100%; height: 100%; }
+.carousel-item { width: 100%; height: 100%; position: relative; }
 .carousel-image { width: 100%; height: 100%; }
+.carousel-mask { position: absolute; left: 0; right: 0; bottom: 0; padding: 40rpx 24rpx 20rpx; background: linear-gradient(transparent, rgba(0,0,0,0.65)); }
+.carousel-name { display: block; font-size: $font-md; font-weight: 600; color: #FFFFFF; margin-bottom: 6rpx; }
+.carousel-tip { font-size: 22rpx; color: rgba(255,255,255,0.85); }
 .category-section { padding: 32rpx; }
 .category-grid { display: flex; justify-content: space-between; gap: 24rpx; }
 .category-item { flex: 1; display: flex; align-items: center; background: #FFFFFF; border-radius: $radius-lg; padding: 24rpx; box-shadow: $shadow-sm; }

@@ -61,13 +61,12 @@ const loadData = async () => {
 	if (loading.value) return
 	loading.value = true
 	try {
-		const res = await getCourses({ page: page.value, size: 10 })
+		const params = { page: page.value, size: 10 }
+		if (keyword.value.trim()) params.keyword = keyword.value.trim()
+		const res = await getCourses(params)
 		const records = safeArray(res)
-		const kw = keyword.value.trim().toLowerCase()
-		const matched = kw
-			? records.filter(c => String(c.name || '').toLowerCase().includes(kw))
-			: records
-		for (const course of matched) {
+		if (records.length === 0) finished.value = true
+		for (const course of records) {
 			if (course.id && !courseImages.value[course.id]) {
 				getCoursePictures(course.id).then(picRes => {
 					const pics = safeArray(picRes)
@@ -78,7 +77,7 @@ const loadData = async () => {
 				}).catch(() => {})
 			}
 		}
-		list.value = [...list.value, ...matched]
+		list.value = [...list.value, ...records]
 		if (records.length < 10) finished.value = true
 		else page.value++
 	} catch (e) {
@@ -97,7 +96,7 @@ const goDetail = (item) => {
 onMounted(() => {
 	const pages = getCurrentPages()
 	const currentPage = pages[pages.length - 1]
-	keyword.value = currentPage.options?.keyword || ''
+	keyword.value = decodeURIComponent(currentPage.options?.keyword || '')
 	if (keyword.value) loadData()
 })
 </script>

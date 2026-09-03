@@ -3,13 +3,8 @@
 		<scroll-view class="scroll-content" scroll-y>
 			<!-- 课程轮播 -->
 			<view class="banner-section">
-				<swiper
-					class="banner-swiper"
-					:indicator-dots="true"
-					indicator-color="rgba(255,255,255,0.4)"
-					indicator-active-color="#FFFFFF"
-					:circular="true"
-				>
+				<swiper class="banner-swiper" :indicator-dots="true" indicator-color="rgba(255,255,255,0.4)"
+					indicator-active-color="#FFFFFF" :circular="true">
 					<swiper-item v-for="(img, index) in bannerImages" :key="index">
 						<image class="banner-image" :src="img" mode="aspectFill" />
 					</swiper-item>
@@ -72,20 +67,16 @@
 					<view class="rule-sheet" @click.stop>
 						<view class="sheet-title">选择出发班期</view>
 						<scroll-view scroll-y class="rule-list">
-							<view
-								v-for="(rule, index) in rules"
-								:key="rule.id || index"
-								class="rule-item"
-								:class="{ active: selectedIndex === index }"
-								@click="selectRule(index)"
-							>
-<view class="rule-main">
-								<text class="rule-time">{{ formatDate(rule.departure_time) }}</text>
-								<text class="rule-dep">{{ rule.departure_location }}</text>
-							</view>
+							<view v-for="(rule, index) in rules" :key="rule.id || index" class="rule-item"
+								:class="{ active: selectedIndex === index }" @click="selectRule(index)">
+								<view class="rule-main">
+									<text class="rule-time">{{ formatDate(rule.departure_time) }}</text>
+									<text class="rule-dep">{{ rule.departure_location }}</text>
+								</view>
 								<view class="rule-side">
 									<text class="rule-price">¥{{ displayPrice(rule) }}/人</text>
-									<text v-if="rule.registration_deadline" class="rule-deadline">截止：{{ formatDateTime(rule.registration_deadline) }}</text>
+									<text v-if="rule.registration_deadline" class="rule-deadline">截止：{{
+										formatDateTime(rule.registration_deadline) }}</text>
 								</view>
 							</view>
 						</scroll-view>
@@ -96,13 +87,8 @@
 
 			<!-- Tab切换内容 -->
 			<view class="detail-tabs">
-				<view
-					v-for="(tab, index) in tabs"
-					:key="index"
-					class="detail-tab"
-					:class="{ active: currentTab === index }"
-					@click="currentTab = index"
-				>
+				<view v-for="(tab, index) in tabs" :key="index" class="detail-tab"
+					:class="{ active: currentTab === index }" @click="currentTab = index">
 					<text class="tab-text">{{ tab }}</text>
 					<view v-if="currentTab === index" class="tab-bar"></view>
 				</view>
@@ -120,11 +106,14 @@
 
 			<!-- 课程特色 -->
 			<view v-show="currentTab === 1" class="tab-content">
-				<view v-if="course.courseFeatures && course.courseFeatures.length > 0" class="feature-list">
+				<!-- <view v-if="course.courseFeatures && course.courseFeatures.length > 0" class="feature-list">
 					<view v-for="(feature, index) in course.courseFeatures" :key="index" class="feature-item">
 						<view class="feature-dot"></view>
 						<text class="feature-text">{{ feature }}</text>
 					</view>
+				</view> -->
+				<view v-if="course.feature" class="rich-text">
+					<text class="content-text">{{ course.feature }}</text>
 				</view>
 				<view v-else class="empty-content">
 					<text class="empty-text">暂无特色信息</text>
@@ -270,7 +259,7 @@ const loadCourseDetail = async () => {
 	try {
 		const liked = await isLikeCourse(id)
 		isLiked.value = !!liked
-	} catch (e) {}
+	} catch (e) { }
 }
 
 const toggleLike = () => {
@@ -286,7 +275,7 @@ const toggleLike = () => {
 				isLiked.value = true
 				uni.showToast({ title: '已收藏', icon: 'success' })
 			}
-		} catch (e) {}
+		} catch (e) { }
 	})
 }
 
@@ -468,7 +457,8 @@ onMounted(() => {
 	border-bottom: 1rpx solid $border-light;
 }
 
-.price-label, .schedule-label {
+.price-label,
+.schedule-label {
 	font-size: $font-xs;
 	color: $text-placeholder;
 	display: block;
@@ -668,7 +658,8 @@ onMounted(() => {
 	gap: 16rpx;
 }
 
-.btn-service, .btn-apply {
+.btn-service,
+.btn-apply {
 	flex: 1;
 	height: 80rpx;
 	border-radius: $radius-full;
@@ -708,7 +699,8 @@ onMounted(() => {
 	margin-left: 8rpx;
 }
 
-.rule-mask, .agreement-mask {
+.rule-mask,
+.agreement-mask {
 	position: fixed;
 	top: 0;
 	left: 0;
@@ -720,7 +712,8 @@ onMounted(() => {
 	align-items: flex-end;
 }
 
-.rule-sheet, .agreement-sheet {
+.rule-sheet,
+.agreement-sheet {
 	width: 100%;
 	background: #FFFFFF;
 	border-radius: $radius-lg $radius-lg 0 0;
