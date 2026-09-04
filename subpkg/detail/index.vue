@@ -161,6 +161,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { getCourseDetail } from '@/api/course'
 import { likeCourse, dislikeCourse, isLikeCourse } from '@/api/actions'
 import { getImageUrl, formatDate, formatDateTime } from '@/utils/helpers'
@@ -352,10 +353,35 @@ const goService = () => {
 }
 
 onMounted(() => {
+	const pages = getCurrentPages()
+	const currentPage = pages[pages.length - 1]
+	const options = currentPage.options || {}
+	if (options.id) {
+		uni.removeStorageSync('currentCourse')
+		course.value = { id: Number(options.id) }
+		loadCourseDetail()
+		return
+	}
 	const stored = uni.getStorageSync('currentCourse')
 	if (stored) {
 		course.value = stored
 		loadCourseDetail()
+	}
+})
+
+onShareAppMessage(() => {
+	const id = course.value.id
+	return {
+		title: course.value.name || '研学课程',
+		imageUrl: bannerImages.value[0] || '',
+		path: id ? `/subpkg/detail/index?id=${id}` : '/pages/home/index'
+	}
+})
+
+onShareTimeline(() => {
+	return {
+		title: course.value.name || '研学课程',
+		query: course.value.id ? `id=${course.value.id}` : ''
 	}
 })
 </script>
@@ -476,7 +502,7 @@ onMounted(() => {
 }
 
 .price-num {
-	font-size: 48rpx;
+	font-size: 40rpx;
 	color: $price-color;
 	font-weight: 700;
 }
