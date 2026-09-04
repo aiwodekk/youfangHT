@@ -116,8 +116,10 @@
           <template #default="{ row }">{{ row.on_off === 1 ? '线下' : '线上' }}</template>
         </el-table-column>
         <el-table-column label="操作" width="180">
+          
           <template #default="{ row }">
             <el-popconfirm
+              v-if="row.status === 3"
               title="确定强制终止订单并退款吗？"
               @confirm="endOrder(row)"
             >

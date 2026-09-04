@@ -90,7 +90,7 @@
       </el-table>
     </el-card>
 
-    <el-dialog v-model="dialogVisible" :title="isAdd ? '创建课程' : '修改课程'" width="700px" destroy-on-close @close="handleDialogClose">
+    <el-dialog v-model="dialogVisible" :title="isAdd ? '创建课程' : '修改课程'" width="900px" destroy-on-close @close="handleDialogClose">
       <el-form ref="courseFormRef" :model="courseForm" :rules="courseRules" label-width="140px">
         <el-form-item label="课程图片">
           <div>
@@ -126,10 +126,10 @@
           <el-input v-model="courseForm.weight" />
         </el-form-item>
         <el-form-item label="课程介绍" prop="introduction">
-          <el-input v-model="courseForm.introduction" type="textarea" :rows="3" />
+          <RichEditor v-model="courseForm.introduction" style="width: 100%" />
         </el-form-item>
         <el-form-item label="课程特色" prop="feature">
-          <el-input v-model="courseForm.feature" type="textarea" :rows="3" />
+          <RichEditor v-model="courseForm.feature" style="width: 100%" />
         </el-form-item>
         <el-form-item label="地点搜索词" prop="schedule">
           <el-input v-model="courseForm.schedule" />
@@ -214,6 +214,7 @@ import {
 } from '@/api/course'
 import { uploadImage, getImageUrl } from '@/api/file'
 import { formatPrice, formatDateTime, formatDate } from '@/utils/format'
+import RichEditor from '@/components/RichEditor.vue'
 
 const loading = ref(false)
 const submitLoading = ref(false)

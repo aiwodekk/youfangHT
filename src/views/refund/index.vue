@@ -44,7 +44,7 @@
                 <el-table-column prop="height" label="身高" width="60" />
                 <el-table-column prop="gender" label="性别" width="40" />
                 <el-table-column prop="cloth" label="衣服尺码" width="80" />
-                <el-table-column prop="birthday" label="生日" width="100" />
+                <!-- <el-table-column prop="birthday" label="生日" width="100" /> -->
                 <el-table-column prop="grade" label="年级" width="60" />
                 <el-table-column prop="classes" label="班级" width="60" />
                 <el-table-column prop="education" label="学校" min-width="100" />
