@@ -113,17 +113,17 @@
         <el-form-item label="适合学龄段" prop="student">
           <el-input v-model="courseForm.student" />
         </el-form-item>
-        <el-form-item label="经历白天数（几天）" prop="duration_day">
-          <el-input v-model="courseForm.duration_day" />
+        <el-form-item label="经历白天数" prop="duration_day">
+          <el-input placeholder="请输入经历白天数" v-model="courseForm.duration_day" />
         </el-form-item>
-        <el-form-item label="经历夜晚数（几夜）" prop="duration_night">
-          <el-input v-model="courseForm.duration_night" />
+        <el-form-item label="经历夜晚数" prop="duration_night">
+          <el-input placeholder="请输入经历夜晚数" v-model="courseForm.duration_night" />
         </el-form-item>
         <el-form-item label="研学路线" prop="position">
           <el-input v-model="courseForm.position" />
         </el-form-item>
-        <el-form-item label="推荐权重(100以内正整数)" prop="weight">
-          <el-input v-model="courseForm.weight" />
+        <el-form-item label="推荐权重" prop="weight">
+          <el-input placeholder="1000以内正整数" v-model="courseForm.weight" />
         </el-form-item>
         <el-form-item label="课程介绍" prop="introduction">
           <RichEditor v-model="courseForm.introduction" style="width: 100%" />
