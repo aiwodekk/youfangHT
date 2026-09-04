@@ -97,7 +97,7 @@
 			<!-- 课程介绍 -->
 			<view v-show="currentTab === 0" class="tab-content">
 				<view v-if="course.introduction" class="rich-text">
-					<text class="content-text">{{ course.introduction }}</text>
+					<rich-text :nodes="course.introduction"></rich-text>
 				</view>
 				<view v-else class="empty-content">
 					<text class="empty-text">暂无介绍</text>
@@ -106,14 +106,8 @@
 
 			<!-- 课程特色 -->
 			<view v-show="currentTab === 1" class="tab-content">
-				<!-- <view v-if="course.courseFeatures && course.courseFeatures.length > 0" class="feature-list">
-					<view v-for="(feature, index) in course.courseFeatures" :key="index" class="feature-item">
-						<view class="feature-dot"></view>
-						<text class="feature-text">{{ feature }}</text>
-					</view>
-				</view> -->
 				<view v-if="course.feature" class="rich-text">
-					<text class="content-text">{{ course.feature }}</text>
+					<rich-text :nodes="course.feature"></rich-text>
 				</view>
 				<view v-else class="empty-content">
 					<text class="empty-text">暂无特色信息</text>
@@ -572,6 +566,17 @@ onMounted(() => {
 	border-radius: $radius-lg;
 	padding: 32rpx;
 	box-shadow: $shadow-sm;
+}
+
+.rich-text {
+	font-size: $font-base;
+	color: $text-secondary;
+	line-height: 1.8;
+	word-break: break-word;
+
+	::v-deep p {
+		margin: 0 0 16rpx;
+	}
 }
 
 .content-text {

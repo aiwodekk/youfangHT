@@ -5,12 +5,12 @@
 			<view class="summary-info">
 				<text class="summary-name text-ellipsis">{{ course.name }}</text>
 			<view class="summary-meta">
-				<text class="summary-price">¥{{ unitPrice }}/人</text>
-				<text class="summary-sep">|</text>
-				<text class="summary-dep">{{ rule.departure_location || course.position || '待定' }}</text>
+				<!-- <text class="summary-price">¥{{ unitPrice }}/人</text> -->
+				<!-- <text class="summary-sep">|</text> -->
+				<!-- <text class="summary-dep">{{ rule.departure_location || course.position || '待定' }}</text> -->
 			</view>
 			<view class="summary-meta" v-if="rule.departure_time">
-				<text class="summary-dep">出发时间：{{ rule.departure_time }}</text>
+				<text class="summary-dep">出发时间：{{ formatDate(rule.departure_time) }}</text>
 			</view>
 			</view>
 		</view>
@@ -84,7 +84,7 @@
 							</picker>
 						</view>
 						<view class="form-item">
-							<text class="item-label">联系电话</text>
+							<text class="item-label">学生电话</text>
 							<input class="item-input" v-model="student.phone" type="number" placeholder="请输入联系电话" />
 						</view>
 						<view class="form-item">
@@ -93,7 +93,7 @@
 						</view>
 						<view class="form-item">
 							<text class="item-label">过敏信息</text>
-							<input class="item-input" v-model="student.allergy" placeholder="如无请填写无" />
+							<input class="item-input" v-model="student.allergy" placeholder="如：‘花粉过敏’，‘鸡蛋过敏’" />
 						</view>
 						<view class="form-item">
 							<text class="item-label">健康状况</text>
@@ -135,7 +135,7 @@
 						<input class="item-input" v-model="contact.name" placeholder="请输入联系人姓名" />
 					</view>
 					<view class="form-item">
-						<text class="item-label">联系电话</text>
+						<text class="item-label">联系人电话</text>
 						<input class="item-input" v-model="contact.phone" type="number" placeholder="请输入联系电话" />
 					</view>
 					<view class="form-item">
@@ -163,11 +163,11 @@
 		<!-- 底部提交 -->
 		<view class="bottom-bar safe-bottom">
 			<view class="total-info">
-				<text class="total-label">合计</text>
+				<!-- <text class="total-label">合计</text>
 				<view class="total-price">
 					<text class="price-symbol">¥</text>
 					<text class="price-num">{{ totalPrice }}</text>
-				</view>
+				</view> -->
 			</view>
 			<view class="submit-btn" @click="handleSubmit">
 				<text class="submit-text">提交报名</text>
@@ -178,18 +178,18 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-
+import { formatDate } from '@/utils/helpers'
 import { useUserStore } from '@/store/user'
 
 const course = ref({})
 const rule = ref({})
 const userStore = useUserStore()
 const gradeOptions = ['一年级', '二年级', '三年级', '四年级', '五年级', '六年级', '初一', '初二', '初三', '高一', '高二', '高三']
-const sizeOptions = ['110', '120', '130', '140', '150', '160', '170']
+const sizeOptions = ['S', 'M', 'L', 'Xl', '2Xl', '3Xl', '4Xl', '5Xl']
 const healthOptions = ['健康', '有特殊情况']
 
 const createStudent = () => ({
-	name: '', gender: '男', height: '', size: '', school: '', grade: '', phone: '', idCard: '', allergy: '无', health: '健康', healthDesc: ''
+	name: '', gender: '男', height: '', size: '', school: '', grade: '', phone: '', idCard: '', allergy: '', health: '健康', healthDesc: ''
 })
 
 const students = ref([createStudent()])
