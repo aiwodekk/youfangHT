@@ -59,6 +59,7 @@
                 <el-table-column prop="id" label="id" width="60" />
                 <el-table-column prop="name" label="姓名" width="80" />
                 <el-table-column prop="height" label="身高" width="60" />
+                <el-table-column prop="weight" label="体重" width="60" />
                 <el-table-column prop="gender" label="性别" width="40" />
                 <el-table-column prop="cloth" label="衣服尺码" width="80" />
                 <!-- <el-table-column prop="birthday" label="生日" width="100" /> -->
@@ -148,6 +149,7 @@
       <el-form :model="studentForm" label-width="100px">
         <el-form-item label="姓名"><el-input v-model="studentForm.name" /></el-form-item>
         <el-form-item label="身高"><el-input v-model="studentForm.height" /></el-form-item>
+        <el-form-item label="体重"><el-input v-model="studentForm.weight" /></el-form-item>
         <el-form-item label="衣服尺码"><el-input v-model="studentForm.cloth" /></el-form-item>
         <el-form-item label="生日">
           <el-date-picker v-model="studentForm.birthday" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" style="width: 100%" />
@@ -275,7 +277,7 @@ const filters = reactive({
 const studentDialogVisible = ref(false)
 const studentSubmitLoading = ref(false)
 const studentForm = reactive({
-  id: null, name: '', height: '', gender: '', cloth: '', birthday: '',
+  id: null, name: '', height: '', weight: '', gender: '', cloth: '', birthday: '',
   grade: '', classes: '', minzu: '', mobile: '', id_type: '', id_card: '',
   health_status: '', discount: '', education: '', allergy: '',
 })
@@ -395,7 +397,7 @@ function handleEditStudent(student, order) {
   currentOrderCode.value = order.code
   Object.assign(studentForm, {
     id: student.id, name: student.name || '', height: student.height || '',
-    gender: student.gender || '', cloth: student.cloth || '', birthday: student.birthday || '',
+    weight: student.weight || '', gender: student.gender || '', cloth: student.cloth || '', birthday: student.birthday || '',
     grade: student.grade || '', classes: student.classes || '', minzu: student.minzu || '',
     mobile: student.mobile || '', id_type: student.id_type || '', id_card: student.id_card || '',
     health_status: student.health_status || '', discount: student.discount || '',
