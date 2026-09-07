@@ -66,14 +66,12 @@
 					</view>
 					<view class="form-item">
 						<text class="item-label">衣服尺码</text>
-						<picker :range="sizeOptions" @change="onSizeChange($event, index)">
-							<view class="picker-content">
-								<text :class="['picker-text', student.size ? '' : 'placeholder']">
-									{{ student.size || '请选择衣服尺码' }}
-								</text>
-								<text class="picker-arrow">›</text>
-							</view>
-						</picker>
+						<view class="picker-content" @click="openSizePicker(index)">
+							<text :class="['picker-text', student.size ? '' : 'placeholder']">
+								{{ student.size || '请选择衣服尺码' }}
+							</text>
+							<text class="picker-arrow">›</text>
+						</view>
 					</view>
 						<view class="form-item">
 							<text class="item-label">学校</text>
@@ -180,20 +178,97 @@
 				<text class="submit-text">提交报名</text>
 			</view>
 		</view>
+
+		<!-- 尺码选择弹窗 -->
+		<view v-if="showSizePicker" class="size-picker-mask" @click="closeSizePicker">
+			<view class="size-picker-panel" @click.stop>
+				<view class="size-picker-header">
+					<text class="size-picker-title">选择衣服尺码</text>
+					<text class="size-picker-close" @click="closeSizePicker">✕</text>
+				</view>
+				<scroll-view class="size-tabs" scroll-x>
+					<view class="size-tabs-inner">
+						<view
+							v-for="(item, i) in clothSizes"
+							:key="item.id"
+							class="size-tab"
+							:class="{ active: i === sizePickerSelect }"
+							@click="selectSizeTab(i)"
+						>
+							<text class="size-tab-text">{{ item.name }}</text>
+						</view>
+					</view>
+				</scroll-view>
+				<view class="size-pic-area">
+					<swiper
+						v-if="sizePickerSelect >= 0 && clothSizes[sizePickerSelect] && clothSizes[sizePickerSelect].pictures.length"
+						class="size-swiper"
+						:indicator-dots="true"
+						circular
+					>
+						<swiper-item v-for="(url, pi) in clothSizes[sizePickerSelect].pictures" :key="pi">
+							<image class="size-pic-img" :src="formatPicUrl(url)" mode="aspectFit" />
+						</swiper-item>
+					</swiper>
+					<view v-else class="size-pic-empty">
+						<text class="size-pic-empty-text">暂无图片</text>
+					</view>
+				</view>
+				<view class="size-picker-footer">
+					<view class="size-picker-btn" @click="confirmSize">
+						<text class="size-picker-btn-text">确认选择</text>
+					</view>
+				</view>
+			</view>
+		</view>
 	</view>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { formatDate } from '@/utils/helpers'
+import { formatDate, getImageUrl } from '@/utils/helpers'
 import { useUserStore } from '@/store/user'
+import { getClothSizes } from '@/api/course'
 
 const course = ref({})
 const rule = ref({})
 const userStore = useUserStore()
 const gradeOptions = ['一年级', '二年级', '三年级', '四年级', '五年级', '六年级', '初一', '初二', '初三', '高一', '高二', '高三']
-const sizeOptions = ['S', 'M', 'L', 'Xl', '2Xl', '3Xl', '4Xl', '5Xl']
 const healthOptions = ['健康', '有特殊情况']
+
+const clothSizes = ref([])
+const sizeOptions = computed(() => clothSizes.value.map((s) => s.name))
+const showSizePicker = ref(false)
+const sizePickerIndex = ref(0)
+const sizePickerSelect = ref(-1)
+
+const formatPicUrl = (url) => getImageUrl(url)
+
+const openSizePicker = (index) => {
+	sizePickerIndex.value = index
+	const currentSize = students.value[index].size
+	let select = clothSizes.value.findIndex((s) => s.name === currentSize)
+	if (select === -1 && clothSizes.value.length) select = 0
+	sizePickerSelect.value = select
+	showSizePicker.value = true
+}
+
+const closeSizePicker = () => {
+	showSizePicker.value = false
+}
+
+const selectSizeTab = (i) => {
+	sizePickerSelect.value = i
+}
+
+const confirmSize = () => {
+	if (sizePickerSelect.value < 0 || !clothSizes.value[sizePickerSelect.value]) {
+		uni.showToast({ title: '请选择尺码', icon: 'none' })
+		return
+	}
+	students.value[sizePickerIndex.value].size = clothSizes.value[sizePickerSelect.value].name
+	showSizePicker.value = false
+}
 
 const createStudent = () => ({
 	name: '', gender: '男', height: '', weight: '', size: '', school: '', grade: '', phone: '', idCard: '', allergy: '', health: '健康', healthDesc: ''
@@ -226,27 +301,23 @@ const onGradeChange = (e, index) => {
 	students.value[index].grade = gradeOptions[e.detail.value]
 }
 
-const onSizeChange = (e, index) => {
-	students.value[index].size = sizeOptions[e.detail.value]
-}
-
 const autoMatchSize = (height, weight) => {
+	const list = clothSizes.value
+	if (!list.length) return ''
 	const h = Number(height) || 0
 	const w = Number(weight) || 0
 	if (!h) return ''
+	// 假设尺码按从小到大排序，身高区间按份数均分
+	const span = 120 / list.length
 	let idx = 0
-	if (h <= 110) idx = 0
-	else if (h <= 120) idx = 1
-	else if (h <= 130) idx = 2
-	else if (h <= 140) idx = 3
-	else if (h <= 150) idx = 4
-	else if (h <= 160) idx = 5
-	else if (h <= 170) idx = 6
-	else idx = 7
-	if (w) {
-		idx = Math.max(0, Math.min(sizeOptions.length - 1, idx + (w >= h - 60 ? 1 : w <= h - 95 ? -1 : 0)))
+	for (let i = 0; i < list.length; i++) {
+		if (h <= 110 + i * span) { idx = i; break }
+		idx = i
 	}
-	return sizeOptions[idx]
+	if (w) {
+		idx = Math.max(0, Math.min(list.length - 1, idx + (w >= h - 60 ? 1 : w <= h - 95 ? -1 : 0)))
+	}
+	return list[idx].name
 }
 
 const onAutoMatchSize = () => {
@@ -382,11 +453,17 @@ const handleSubmit = () => {
 	})
 }
 
-onMounted(() => {
+onMounted(async () => {
 	const stored = uni.getStorageSync('applyCourse')
 	if (stored) course.value = stored
 	const storedRule = uni.getStorageSync('applyRule')
 	if (storedRule) rule.value = storedRule
+	try {
+		const list = await getClothSizes()
+		if (Array.isArray(list)) clothSizes.value = list
+	} catch (e) {
+		console.error('获取尺码列表失败', e)
+	}
 })
 </script>
 
@@ -661,6 +738,130 @@ onMounted(() => {
 }
 
 .submit-text {
+	font-size: $font-md;
+	color: #FFFFFF;
+	font-weight: 600;
+}
+
+/* 尺码选择弹窗 */
+.size-picker-mask {
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.5);
+	z-index: 999;
+	display: flex;
+	align-items: flex-end;
+}
+
+.size-picker-panel {
+	width: 100%;
+	background: #FFFFFF;
+	border-radius: 32rpx 32rpx 0 0;
+	padding: 32rpx 32rpx 40rpx;
+	box-sizing: border-box;
+}
+
+.size-picker-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 24rpx;
+}
+
+.size-picker-title {
+	font-size: $font-md;
+	font-weight: 700;
+	color: $text-primary;
+}
+
+.size-picker-close {
+	font-size: 32rpx;
+	color: $text-placeholder;
+	padding: 4rpx 8rpx;
+}
+
+.size-tabs {
+	white-space: nowrap;
+	width: 100%;
+	margin-bottom: 24rpx;
+}
+
+.size-tabs-inner {
+	display: inline-flex;
+	gap: 16rpx;
+}
+
+.size-tab {
+	padding: 14rpx 32rpx;
+	border-radius: $radius-full;
+	background: $bg-page;
+	transition: all 0.3s;
+}
+
+.size-tab.active {
+	background: $primary;
+}
+
+.size-tab-text {
+	font-size: $font-base;
+	color: $text-secondary;
+}
+
+.size-tab.active .size-tab-text {
+	color: #FFFFFF;
+	font-weight: 600;
+}
+
+.size-pic-area {
+	height: 400rpx;
+	background: $bg-page;
+	border-radius: $radius-md;
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-bottom: 32rpx;
+}
+
+.size-swiper {
+	width: 100%;
+	height: 400rpx;
+}
+
+.size-pic-img {
+	width: 100%;
+	height: 400rpx;
+}
+
+.size-pic-empty {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+}
+
+.size-pic-empty-text {
+	font-size: $font-base;
+	color: $text-placeholder;
+}
+
+.size-picker-footer {
+	display: flex;
+	justify-content: center;
+}
+
+.size-picker-btn {
+	padding: 0 120rpx;
+	height: 88rpx;
+	background: $primary-gradient;
+	border-radius: $radius-full;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.size-picker-btn-text {
 	font-size: $font-md;
 	color: #FFFFFF;
 	font-weight: 600;
