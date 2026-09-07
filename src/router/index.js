@@ -48,6 +48,12 @@ const routes = [
         meta: { title: '资讯管理', icon: 'Document' },
       },
       {
+        path: 'cloth-size',
+        name: 'ClothSize',
+        component: () => import('@/views/cloth-size/index.vue'),
+        meta: { title: '衣服尺码管理', icon: 'Document' },
+      },
+      {
         path: 'profile',
         name: 'Profile',
         component: () => import('@/views/profile/index.vue'),
