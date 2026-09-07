@@ -50,24 +50,31 @@
 								</view>
 							</view>
 						</view>
-						<view class="form-item">
-							<text class="item-label">身高</text>
-							<view class="input-with-unit">
-								<input class="item-input" v-model="student.height" type="number" placeholder="请输入身高" />
-								<text class="unit">cm</text>
+					<view class="form-item">
+						<text class="item-label">身高</text>
+						<view class="input-with-unit">
+							<input class="item-input" v-model="student.height" type="number" placeholder="请输入身高" @input="onAutoMatchSize" />
+							<text class="unit">cm</text>
+						</view>
+					</view>
+					<view class="form-item">
+						<text class="item-label">体重</text>
+						<view class="input-with-unit">
+							<input class="item-input" v-model="student.weight" type="digit" placeholder="请输入体重" @input="onAutoMatchSize" />
+							<text class="unit">kg</text>
+						</view>
+					</view>
+					<view class="form-item">
+						<text class="item-label">衣服尺码</text>
+						<picker :range="sizeOptions" @change="onSizeChange($event, index)">
+							<view class="picker-content">
+								<text :class="['picker-text', student.size ? '' : 'placeholder']">
+									{{ student.size || '请选择衣服尺码' }}
+								</text>
+								<text class="picker-arrow">›</text>
 							</view>
-						</view>
-						<view class="form-item">
-							<text class="item-label">衣服尺码</text>
-							<picker :range="sizeOptions" @change="onSizeChange($event, index)">
-								<view class="picker-content">
-									<text :class="['picker-text', student.size ? '' : 'placeholder']">
-										{{ student.size || '请选择衣服尺码' }}
-									</text>
-									<text class="picker-arrow">›</text>
-								</view>
-							</picker>
-						</view>
+						</picker>
+					</view>
 						<view class="form-item">
 							<text class="item-label">学校</text>
 							<input class="item-input" v-model="student.school" placeholder="请输入就读学校" />
@@ -189,7 +196,7 @@ const sizeOptions = ['S', 'M', 'L', 'Xl', '2Xl', '3Xl', '4Xl', '5Xl']
 const healthOptions = ['健康', '有特殊情况']
 
 const createStudent = () => ({
-	name: '', gender: '男', height: '', size: '', school: '', grade: '', phone: '', idCard: '', allergy: '', health: '健康', healthDesc: ''
+	name: '', gender: '男', height: '', weight: '', size: '', school: '', grade: '', phone: '', idCard: '', allergy: '', health: '健康', healthDesc: ''
 })
 
 const students = ref([createStudent()])
@@ -221,6 +228,31 @@ const onGradeChange = (e, index) => {
 
 const onSizeChange = (e, index) => {
 	students.value[index].size = sizeOptions[e.detail.value]
+}
+
+const autoMatchSize = (height, weight) => {
+	const h = Number(height) || 0
+	const w = Number(weight) || 0
+	if (!h) return ''
+	let idx = 0
+	if (h <= 110) idx = 0
+	else if (h <= 120) idx = 1
+	else if (h <= 130) idx = 2
+	else if (h <= 140) idx = 3
+	else if (h <= 150) idx = 4
+	else if (h <= 160) idx = 5
+	else if (h <= 170) idx = 6
+	else idx = 7
+	if (w) {
+		idx = Math.max(0, Math.min(sizeOptions.length - 1, idx + (w >= h - 60 ? 1 : w <= h - 95 ? -1 : 0)))
+	}
+	return sizeOptions[idx]
+}
+
+const onAutoMatchSize = () => {
+	students.value.forEach((s) => {
+		s.size = autoMatchSize(s.height, s.weight)
+	})
 }
 
 const isPhoneValid = (phone) => /^1[3-9]\d{9}$/.test(phone)
@@ -303,7 +335,8 @@ const handleSubmit = () => {
 		name: s.name,
 		gender: s.gender === '女' ? 2 : 1,
 		height: Number(s.height) || 0,
-		cloth: s.size,
+		weight: Number(s.weight) || 0,
+		cloth: s.size || autoMatchSize(s.height, s.weight),
 		education: s.school,
 		grade: s.grade,
 		classes: '',
