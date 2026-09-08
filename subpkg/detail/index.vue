@@ -163,6 +163,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { getCourseDetail } from '@/api/course'
+import { getServiceAgreement } from '@/api/notice'
 import { likeCourse, dislikeCourse, isLikeCourse } from '@/api/actions'
 import { getImageUrl, formatDate, formatDateTime } from '@/utils/helpers'
 import { useAuth } from '@/composables/useAuth'
@@ -197,7 +198,7 @@ const durationText = computed(() => {
 	return course.value.schedule || ''
 })
 
-const agreementText = `预订限制
+const agreementText = ref(`预订限制
 此线路因服务能力有限，无法接待婴儿（14天-2周岁（不含））及70周岁以上老人。如产品确认单或补充条款中的约定与旅游合同主协议不一致的，以产品确认单或补充条款为准。
 
 单人/多人入住政策
@@ -225,7 +226,18 @@ const agreementText = `预订限制
 游泳、漂流、潜水、滑雪、溜冰、探险、热气球、高山索道等活动项目，均存在危险。参与前请根据自身条件量力而行。
 
 保障提示
-为了维护切实履行好普通消费者权益保护等方面的义务，甲方会基于交易安全和公平原则对包括但不限于扰乱系统、网络攻击、刷单、倒卖转售的订单及注册账号、用户信息、交易数量存在异常的订单进行交易风险判定，此部分不符合交易安全和公平原则的订单甲方有权采取警示、暂停或者终止服务等措施且不承担因此原因取消订单的任何责任。`
+为了维护切实履行好普通消费者权益保护等方面的义务，甲方会基于交易安全和公平原则对包括但不限于扰乱系统、网络攻击、刷单、倒卖转售的订单及注册账号、用户信息、交易数量存在异常的订单进行交易风险判定，此部分不符合交易安全和公平原则的订单甲方有权采取警示、暂停或者终止服务等措施且不承担因此原因取消订单的任何责任。`)
+
+const loadServiceAgreement = async () => {
+	try {
+		const res = await getServiceAgreement()
+		if (res?.content) {
+			agreementText.value = res.content
+		}
+	} catch (e) {
+		console.error('加载服务协议失败', e)
+	}
+}
 
 const loadCourseDetail = async () => {
 	const id = course.value.id
@@ -353,6 +365,7 @@ const goService = () => {
 }
 
 onMounted(() => {
+	loadServiceAgreement()
 	const pages = getCurrentPages()
 	const currentPage = pages[pages.length - 1]
 	const options = currentPage.options || {}
