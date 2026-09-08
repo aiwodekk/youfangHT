@@ -60,6 +60,12 @@ const routes = [
         meta: { title: '行前告知书管理', icon: 'Document' },
       },
       {
+        path: 'service-agreement',
+        name: 'ServiceAgreement',
+        component: () => import('@/views/service-agreement/index.vue'),
+        meta: { title: '服务协议管理', icon: 'Document' },
+      },
+      {
         path: 'profile',
         name: 'Profile',
         component: () => import('@/views/profile/index.vue'),
