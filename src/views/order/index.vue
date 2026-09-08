@@ -92,6 +92,17 @@
                   </template>
                 </el-table-column>
               </el-table>
+              <div class="expand-title" style="margin-top: 12px">行前告知书签名</div>
+              <div class="signature-box">
+                <el-image
+                  v-if="row.signature_url"
+                  :src="getImageUrl(row.signature_url)"
+                  :preview-src-list="[getImageUrl(row.signature_url)]"
+                  fit="contain"
+                  style="width: 220px; height: 120px; border: 1px solid #ebeef5; border-radius: 4px"
+                />
+                <el-tag v-else type="info">未签名</el-tag>
+              </div>
             </div>
           </template>
         </el-table-column>
@@ -260,6 +271,7 @@ import {
 import { refundAction } from '@/api/refund'
 import { downloadBlob } from '@/api/request'
 import { formatPrice, formatDateTime } from '@/utils/format'
+import { getImageUrl } from '@/api/file'
 
 const loading = ref(false)
 const tableData = ref([])
@@ -532,6 +544,10 @@ onMounted(() => {
   font-size: 13px;
   color: #606266;
   white-space: nowrap;
+}
+
+.signature-box {
+  margin-top: 4px;
 }
 
 .export-link-list {

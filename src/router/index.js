@@ -47,11 +47,17 @@ const routes = [
         component: () => import('@/views/information/index.vue'),
         meta: { title: '资讯管理', icon: 'Document' },
       },
-      {
+{
         path: 'cloth-size',
         name: 'ClothSize',
         component: () => import('@/views/cloth-size/index.vue'),
         meta: { title: '衣服尺码管理', icon: 'Document' },
+      },
+      {
+        path: 'pre-trip-notice',
+        name: 'PreTripNotice',
+        component: () => import('@/views/pre-trip-notice/index.vue'),
+        meta: { title: '行前告知书管理', icon: 'Document' },
       },
       {
         path: 'profile',
