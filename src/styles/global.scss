@@ -184,6 +184,13 @@ html, body, #app {
   }
 }
 
+/* Image viewer - fully opaque backdrop so page content/table lines don't bleed through */
+.el-image-viewer__mask {
+  background: #000;
+  opacity: 1;
+
+}
+
 /* Animations */
 .fade-enter-active,
 .fade-leave-active {

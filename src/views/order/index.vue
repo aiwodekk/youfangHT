@@ -97,9 +97,9 @@
                 <el-image
                   v-if="row.signature_url"
                   :src="getImageUrl(row.signature_url)"
-                  :preview-src-list="[getImageUrl(row.signature_url)]"
                   fit="contain"
-                  style="width: 220px; height: 120px; border: 1px solid #ebeef5; border-radius: 4px"
+                  style="width: 220px; height: 120px; border: 1px solid #ebeef5; border-radius: 4px; cursor: zoom-in"
+                  @click="previewSignature(row.signature_url)"
                 />
                 <el-tag v-else type="info">未签名</el-tag>
               </div>
@@ -180,6 +180,17 @@
         <el-button @click="studentDialogVisible = false">取 消</el-button>
         <el-button type="primary" :loading="studentSubmitLoading" @click="handleStudentSubmit">确 定</el-button>
       </template>
+    </el-dialog>
+
+    <el-dialog v-model="signaturePreviewVisible" title="行前告知书签名" width="60%" align-center>
+      <div style="display: flex; justify-content: center; max-height: 70vh; overflow: auto">
+        <el-image
+          v-if="signaturePreviewUrl"
+          :src="signaturePreviewUrl"
+          fit="contain"
+          style="max-width: 100%; max-height: 68vh; border-radius: 4px"
+        />
+      </div>
     </el-dialog>
 
     <el-dialog v-model="guardianDialogVisible" title="修改信息" width="600px" destroy-on-close>
@@ -278,6 +289,15 @@ const tableData = ref([])
 const total = ref(0)
 const page = ref(1)
 const pageSize = ref(10)
+
+const signaturePreviewVisible = ref(false)
+const signaturePreviewUrl = ref('')
+
+function previewSignature(url) {
+  if (!url) return
+  signaturePreviewUrl.value = getImageUrl(url)
+  signaturePreviewVisible.value = true
+}
 
 const statusText = ['已取消', '待定', '待支付', '已支付', '已退款', '退款账单（待退款）', '退款账单（已退款）', '退款账单（已拒绝）', '退款账单（已取消）', '其他']
 
