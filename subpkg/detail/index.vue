@@ -157,6 +157,7 @@
 			</view>
 		</view>
 	</view>
+	<NoticeSign v-model="showNoticeSign" @confirm="handleNoticeSigned" />
 </template>
 
 <script setup>
@@ -167,6 +168,7 @@ import { likeCourse, dislikeCourse, isLikeCourse } from '@/api/actions'
 import { getImageUrl, formatDate, formatDateTime } from '@/utils/helpers'
 import { useAuth } from '@/composables/useAuth'
 import { useUserStore } from '@/store/user'
+import NoticeSign from '@/components/NoticeSign.vue'
 
 const { requireLogin } = useAuth()
 const userStore = useUserStore()
@@ -344,8 +346,15 @@ const confirmAgreement = () => {
 		showAgreement.value = false
 		uni.setStorageSync('applyCourse', course.value)
 		uni.setStorageSync('applyRule', selectedRule.value)
-		uni.navigateTo({ url: '/subpkg/apply/index' })
+		showNoticeSign.value = true
 	})
+}
+
+const showNoticeSign = ref(false)
+
+const handleNoticeSigned = (signatureUrl) => {
+	uni.setStorageSync('applySignature', signatureUrl)
+	uni.navigateTo({ url: '/subpkg/apply/index' })
 }
 
 const goService = () => {
