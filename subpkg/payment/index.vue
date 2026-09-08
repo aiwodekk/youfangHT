@@ -96,7 +96,6 @@ const handlePay = async () => {
 			num: orderData.num || 1,
 			on_off: orderData.on_off || 0,
 			personal_school: orderData.personal_school || 0,
-			signature_url: orderData.signature_url || '',
 			students: orderData.students || [],
 			guardians: orderData.guardians || []
 		})

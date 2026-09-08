@@ -48,6 +48,19 @@
 			</view>
 		</view>
 
+		<!-- 行前告知书 -->
+		<view class="info-card">
+			<view class="card-title">
+				<view class="title-indicator"></view>
+				<text class="title-text">行前告知书</text>
+			</view>
+			<view class="notice-body" @tap="openNotice">
+				<text v-if="order.signature_url" class="notice-status done">已签署</text>
+				<text v-else class="notice-status todo">查看 / 签署</text>
+				<text class="notice-arrow">›</text>
+			</view>
+		</view>
+
 		<!-- 学员信息 -->
 		<view v-if="students.length > 0" class="info-card">
 			<view class="card-title">
@@ -85,21 +98,25 @@
 				<text class="btn-text">立即支付</text>
 			</view>
 		</view>
+
+		<NoticeSign v-model="showNoticeSign" @confirm="handleSigned" />
 	</view>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { closeOrder, wechatPrepay } from '@/api/payment'
-import { getOrderDetail } from '@/api/order'
+import { getOrderDetail, saveOrderSignature } from '@/api/order'
 import { getCourseDetail } from '@/api/course'
 import { formatDate } from '@/utils/helpers'
 import { useAuth } from '@/composables/useAuth'
+import NoticeSign from '@/components/NoticeSign.vue'
 
 const { requireLogin } = useAuth()
 const order = ref({})
 const students = ref([])
 const courseMeta = ref({})
+const showNoticeSign = ref(false)
 
 const amount = computed(() => {
 	const price = Number(order.value.discount_price) || 0
@@ -195,6 +212,22 @@ const handlePay = () => {
 			uni.showToast({ title: '支付失败', icon: 'none' })
 		}
 	})
+}
+
+const openNotice = () => {
+	showNoticeSign.value = true
+}
+
+const handleSigned = async (signatureUrl) => {
+	if (!order.value.code) return
+	try {
+		await saveOrderSignature(order.value.code, signatureUrl)
+		order.value.signature_url = signatureUrl
+		uni.showToast({ title: '签署成功', icon: 'success' })
+	} catch (e) {
+		console.error('保存签名失败', e)
+		uni.showToast({ title: '签署失败', icon: 'none' })
+	}
 }
 
 onMounted(async () => {
@@ -318,6 +351,30 @@ onMounted(async () => {
 	color: $price-color;
 	font-weight: 700;
 	font-size: $font-md;
+}
+
+.notice-body {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 16rpx 0;
+}
+
+.notice-status {
+	font-size: $font-base;
+}
+
+.notice-status.done {
+	color: #43A047;
+}
+
+.notice-status.todo {
+	color: #02898a;
+}
+
+.notice-arrow {
+	font-size: 36rpx;
+	color: $text-placeholder;
 }
 
 .student-info {

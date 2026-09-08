@@ -73,9 +73,20 @@
 							<text class="price-value">{{ formatPrice((item.discount_price || 0)) }}</text>
 						</view>
 					</view>
+					<view class="card-notice">
+						<text class="notice-label">行前告知书</text>
+						<view v-if="item.signature_url" class="notice-tag done" @tap.stop="openNotice(item)">
+							<text class="notice-tag-text">已签署</text>
+						</view>
+						<view v-else class="notice-tag todo" @tap.stop="openNotice(item)">
+							<text class="notice-tag-text">查看/签署</text>
+						</view>
+					</view>
 				</view>
 			</view>
 		</scroll-view>
+
+		<NoticeSign v-model="showNoticeSign" @confirm="handleSigned" />
 	</view>
 </template>
 
@@ -83,14 +94,18 @@
 import { ref, computed, onMounted } from 'vue'
 import { onPullDownRefresh as onPullDown } from '@dcloudio/uni-app'
 import { getOrders } from '@/api/order'
+import { saveOrderSignature } from '@/api/order'
 import { getCourseDetail } from '@/api/course'
 import { getImageUrl, formatDate, formatPrice } from '@/utils/helpers'
+import NoticeSign from '@/components/NoticeSign.vue'
 
 const loading = ref(false)
 const refreshing = ref(false)
 const currentTab = ref(0)
 const orderList = ref([])
 const meta = ref({})
+const showNoticeSign = ref(false)
+const currentOrder = ref(null)
 
 const tabs = [
 	{ label: '全部', value: '' },
@@ -188,6 +203,24 @@ const goDetail = (item) => {
 	uni.navigateTo({ url: '/subpkg/order-detail/index' })
 }
 
+const openNotice = (item) => {
+	currentOrder.value = item
+	showNoticeSign.value = true
+}
+
+const handleSigned = async (signatureUrl) => {
+	const item = currentOrder.value
+	if (!item) return
+	try {
+		await saveOrderSignature(item.code, signatureUrl)
+		item.signature_url = signatureUrl
+		uni.showToast({ title: '签署成功', icon: 'success' })
+	} catch (e) {
+		console.error('保存签名失败', e)
+		uni.showToast({ title: '签署失败', icon: 'none' })
+	}
+}
+
 const goHome = () => {
 	uni.switchTab({ url: '/pages/home/index' })
 }
@@ -257,6 +290,13 @@ onMounted(() => {
 .footer-price { display: flex; align-items: baseline; }
 .price-symbol { font-size: $font-sm; color: $price-color; font-weight: 600; }
 .price-value { font-size: $font-lg; color: $price-color; font-weight: 700; }
+.card-notice { display: flex; align-items: center; justify-content: space-between; margin-top: 20rpx; padding-top: 20rpx; border-top: 1rpx solid $border-light; }
+.notice-label { font-size: $font-sm; color: $text-placeholder; }
+.notice-tag { padding: 8rpx 24rpx; border-radius: $radius-full; }
+.notice-tag.done { background: #E8F5E9; }
+.notice-tag.done .notice-tag-text { font-size: $font-xs; color: #43A047; }
+.notice-tag.todo { background: #FFF8E1; }
+.notice-tag.todo .notice-tag-text { font-size: $font-xs; color: #F57C00; }
 .empty-state { display: flex; flex-direction: column; align-items: center; }
 .empty-icon { width: 160rpx; height: 160rpx; border-radius: 50%; background: #F0F8F8; display: flex; align-items: center; justify-content: center; margin-bottom: 32rpx; }
 .icon-text { font-size: 72rpx; }

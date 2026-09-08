@@ -438,7 +438,6 @@ const handleSubmit = () => {
 		num,
 		on_off: 0,
 		personal_school: Number(userStore.applicationMethod) === 1 ? 1 : 0,
-		signature_url: uni.getStorageSync('applySignature') || '',
 		students: studentsPayload,
 		guardians: guardiansPayload,
 		courseName: course.value.name,
