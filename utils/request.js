@@ -1,4 +1,5 @@
-const BASE_URL = 'http://59.110.157.73:8000'
+// const BASE_URL = 'http://59.110.157.73:8000'
+const BASE_URL = 'https://www.bsgjyxlx.com'
 // const BASE_URL = 'http://localhost:8000'
 
 const request = (options) => {

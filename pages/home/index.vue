@@ -31,7 +31,7 @@
 				<view class="category-grid">
 					<view class="category-item" @click="goMore('国内', 0)">
 						<view class="category-icon" style="background: linear-gradient(135deg, #02898a, #04b0b2)">
-							<text class="icon-emoji">🇨🇳</text>
+							<text class="icon-emoji">🚩</text>
 						</view>
 						<text class="category-name">国内研学</text>
 					</view>
