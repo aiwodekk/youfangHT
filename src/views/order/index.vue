@@ -30,8 +30,8 @@
           <el-option label="待定" :value="1" />
           <el-option label="待支付" :value="2" />
           <el-option label="已支付" :value="3" />
-          <el-option label="已退款" :value="4" />
-          <el-option label="待退款" :value="5" />
+          <el-option label="已退款" :value="5" />
+          <el-option label="待退款" :value="4" />
           <el-option label="退款记录" :value="6" />
           <el-option label="商家拒绝记录" :value="7" />
           <el-option label="微信拒绝记录" :value="8" />
