@@ -73,6 +73,11 @@
 							<text class="price-value">{{ formatPrice((item.discount_price || 0)) }}</text>
 						</view>
 					</view>
+					<view v-if="getOrderStatus(item.status) === 'completed'" class="card-actions">
+						<view class="btn-refund" @tap.stop="handleRefund(item)">
+							<text class="btn-refund-text">申请退款</text>
+						</view>
+					</view>
 					<view class="card-notice">
 						<text class="notice-label">行前告知书</text>
 						<view v-if="item.signature_url" class="notice-tag done" @tap.stop="openNotice(item)">
@@ -95,6 +100,7 @@ import { ref, computed, onMounted } from 'vue'
 import { onPullDownRefresh as onPullDown } from '@dcloudio/uni-app'
 import { getOrders } from '@/api/order'
 import { saveOrderSignature } from '@/api/order'
+import { requestRefund } from '@/api/payment'
 import { getCourseDetail } from '@/api/course'
 import { getImageUrl, formatDate, formatPrice } from '@/utils/helpers'
 import NoticeSign from '@/components/NoticeSign.vue'
@@ -208,6 +214,25 @@ const openNotice = (item) => {
 	showNoticeSign.value = true
 }
 
+const handleRefund = (item) => {
+	uni.showModal({
+		title: '提示',
+		content: '确定对该订单申请退款吗？审核通过后金额将原路退回。',
+		success: async (res) => {
+			if (!res.confirm) return
+			try {
+				await requestRefund({ code: item.code })
+				uni.showToast({ title: '退款申请已提交', icon: 'none' })
+				item.status = 4
+				loadData()
+			} catch (e) {
+				console.error('申请退款失败', e)
+				uni.showToast({ title: '申请失败', icon: 'none' })
+			}
+		}
+	})
+}
+
 const handleSigned = async (signatureUrl) => {
 	const item = currentOrder.value
 	if (!item) return
@@ -290,6 +315,9 @@ onMounted(() => {
 .footer-price { display: flex; align-items: baseline; }
 .price-symbol { font-size: $font-sm; color: $price-color; font-weight: 600; }
 .price-value { font-size: $font-lg; color: $price-color; font-weight: 700; }
+.card-actions { display: flex; justify-content: flex-end; margin-top: 20rpx; padding-top: 20rpx; border-top: 1rpx solid $border-light; }
+.btn-refund { padding: 12rpx 40rpx; border-radius: $radius-full; background: #FFF5F0; }
+.btn-refund-text { font-size: $font-sm; color: $price-color; }
 .card-notice { display: flex; align-items: center; justify-content: space-between; margin-top: 20rpx; padding-top: 20rpx; border-top: 1rpx solid $border-light; }
 .notice-label { font-size: $font-sm; color: $text-placeholder; }
 .notice-tag { padding: 8rpx 24rpx; border-radius: $radius-full; }
