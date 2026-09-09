@@ -95,7 +95,7 @@ const handlePay = async () => {
 			discount_price: Number(orderData.discount_price) || 0,
 			num: orderData.num || 1,
 			on_off: orderData.on_off || 0,
-			personal_school: orderData.personal_school || 0,
+			personal_school: orderData.personalSchool || 0,
 			students: orderData.students || [],
 			guardians: orderData.guardians || []
 		})

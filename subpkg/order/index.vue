@@ -114,12 +114,14 @@ const showNoticeSign = ref(false)
 const currentOrder = ref(null)
 
 const tabs = [
-	{ label: '全部', value: '' },
-	{ label: '待支付', value: 'pending' },
-	{ label: '已支付', value: 'completed' },
-	{ label: '已取消', value: 'cancelled' },
-	{ label: '已退款', value: 'refunding' }
-]
+ 	{ label: '全部', value: '' },
+ 	{ label: '待支付', value: 'pending' },
+ 	{ label: '已支付', value: 'completed' },
+ 	{ label: '已取消', value: 'cancelled' },
+ 	// { label: '商家拒绝', value: 'rejected' },
+ 	{ label: '待退款', value: 'refunding' },
+ 	{ label: '已退款', value: 'refunded' }
+ ]
 
 const filteredList = computed(() => {
 	if (currentTab.value === 0) return orderList.value
@@ -128,21 +130,23 @@ const filteredList = computed(() => {
 })
 
 const getOrderStatus = (status) => {
-	const s = Number(status)
-	if (s === 1 || s === 2) return 'pending'
-	if (s === 3) return 'completed'
-	if (s === 0) return 'cancelled'
-	if (s === 4) return 'refunding'
-	return 'pending'
-}
+ 	const s = Number(status)
+ 	if (s === 2) return 'pending'
+ 	if (s === 3) return 'completed'
+ 	if (s === 0) return 'cancelled'
+ 	if (s === 1) return 'rejected'
+ 	if (s === 4) return 'refunding'
+ 	if (s === 6) return 'refunded'
+ 	return 'pending'
+ }
 
 const getOrderStatusText = (status) => {
-	const s = Number(status)
-	const map = { 0: '已取消', 1: '待支付', 2: '待支付', 3: '已支付', 4: '已退款', 5: '其他' }
-	return map[s] || '待支付'
-}
+ 	const s = Number(status)
+ 	const map = { 0: '已取消', 1: '商家拒绝', 2: '待支付', 3: '已支付', 4: '待退款', 5: '其他', 6: '已退款' }
+ 	return map[s] || '待支付'
+ }
 
-const statusClassMap = { pending: 'status-pending', ongoing: 'status-ongoing', completed: 'status-completed', cancelled: 'status-cancelled', refunding: 'status-refunding' }
+const statusClassMap = { pending: 'status-pending', ongoing: 'status-ongoing', completed: 'status-completed', cancelled: 'status-cancelled', rejected: 'status-rejected', refunding: 'status-refunding', refunded: 'status-refunded' }
 const orderStatusClass = (status) => statusClassMap[status] || 'status-pending'
 
 const courseCache = {}
@@ -251,18 +255,19 @@ const goHome = () => {
 }
 
 const preselectTab = (tab) => {
-	if (!tab) return
-	const map = {
-		'未付款': 1,
-		'待支付': 1,
-		'已付款': 2,
-		'已支付': 2,
-		'已取消': 3,
-		'退款': 4,
-		'已退款': 4
-	}
-	if (map[tab] != null) currentTab.value = map[tab]
-}
+ 	if (!tab) return
+ 	const map = {
+ 		'未付款': 1,
+ 		'待支付': 1,
+ 		'已付款': 2,
+ 		'已支付': 2,
+ 		'已取消': 3,
+ 		'商家拒绝': 4,
+ 		'待退款': 5,
+ 		'已退款': 6
+ 	}
+ 	if (map[tab] != null) currentTab.value = map[tab]
+ }
 
 onPullDown(() => {
 	loadData().then(() => uni.stopPullDownRefresh())
@@ -300,8 +305,12 @@ onMounted(() => {
 .status-completed .status-text { color: #999999; }
 .status-cancelled { background: #FBE9E7; }
 .status-cancelled .status-text { color: #E53935; }
+.status-rejected { background: #FBE9E7; }
+.status-rejected .status-text { color: #E53935; }
 .status-refunding { background: #FFF3E0; }
 .status-refunding .status-text { color: #FB8C00; }
+.status-refunded { background: #E8F5E9; }
+.status-refunded .status-text { color: #43A047; }
 .card-body { display: flex; }
 .order-cover { width: 160rpx; height: 120rpx; border-radius: $radius-md; overflow: hidden; flex-shrink: 0; background: #02898a; }
 .cover-img { width: 100%; height: 100%; }
