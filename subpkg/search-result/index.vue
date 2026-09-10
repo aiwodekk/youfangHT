@@ -7,7 +7,7 @@
 			<view v-show="!loading && list.length === 0" class="empty-box">
 				<view class="empty-state">
 					<view class="empty-icon">
-						<text class="icon-text">🔍</text>
+						<image class="icon-text" src="/static/icons/搜索.svg" />
 					</view>
 					<text class="empty-text">未找到相关课程</text>
 				</view>
@@ -120,7 +120,7 @@ onMounted(() => {
 .card-desc { font-size: $font-sm; color: $text-placeholder; display: block; margin-bottom: 16rpx; }
 .empty-state { display: flex; flex-direction: column; align-items: center; }
 .empty-icon { width: 160rpx; height: 160rpx; border-radius: 50%; background: #F0F8F8; display: flex; align-items: center; justify-content: center; margin-bottom: 32rpx; }
-.icon-text { font-size: 72rpx; }
+.icon-text { width: 72rpx; height: 72rpx; }
 .empty-text { font-size: 28rpx; color: #999999; }
 .list-end { padding: 40rpx 0; text-align: center; }
 .end-text { font-size: $font-xs; color: $text-placeholder; }

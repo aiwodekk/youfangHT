@@ -1,7 +1,7 @@
 <template>
 	<view class="search-bar" @click="$emit('click')">
 		<view class="search-inner">
-			<text class="search-icon">🔍</text>
+			<image class="search-icon" src="/static/icons/搜索.svg" />
 			<text class="search-placeholder">{{ placeholder }}</text>
 		</view>
 	</view>
@@ -30,7 +30,8 @@ defineEmits(['click'])
 }
 
 .search-icon {
-	font-size: 30rpx;
+	width: 36rpx;
+	height: 36rpx;
 	margin-right: 16rpx;
 }
 

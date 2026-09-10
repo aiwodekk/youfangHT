@@ -31,7 +31,7 @@
 			</view>
 			<view v-else class="login-hint" @click="doLogin">
 				<view class="avatar avatar-placeholder">
-					<text class="avatar-icon">👤</text>
+					<image class="avatar-svg" src="/static/icons/头像男孩.svg" />
 				</view>
 				<view class="user-text">
 					<text class="nickname">点击登录</text>
@@ -51,25 +51,25 @@
 			<view class="order-grid">
 				<view class="order-item" @click="goOrders('全部')">
 					<view class="order-icon-wrap">
-						<text class="order-icon">📋</text>
+						<image class="order-icon" src="/static/icons/全部订单.svg" />
 					</view>
 					<text class="order-name">全部</text>
 				</view>
 				<view class="order-item" @click="goOrders('未付款')">
 					<view class="order-icon-wrap">
-						<text class="order-icon">💰</text>
+						<image class="order-icon" src="/static/icons/待付款.svg" />
 					</view>
 					<text class="order-name">待付款</text>
 				</view>
 				<view class="order-item" @click="goOrders('已付款')">
 					<view class="order-icon-wrap">
-						<text class="order-icon">✅</text>
+						<image class="order-icon" src="/static/icons/已付款.svg" />
 					</view>
 					<text class="order-name">已付款</text>
 				</view>
 				<view class="order-item" @click="goOrders('退款')">
 					<view class="order-icon-wrap">
-						<text class="order-icon">🔄</text>
+						<image class="order-icon" src="/static/icons/退款.svg" />
 					</view>
 					<text class="order-name">退款</text>
 				</view>
@@ -79,14 +79,14 @@
 		<view class="menu-section">
 			<view class="menu-item" @click="goFavorite">
 				<view class="menu-icon-wrap" style="background: rgba(#02898a, 0.1)">
-					<text class="menu-icon">⭐</text>
+					<image class="menu-icon" src="/static/icons/收藏.svg" />
 				</view>
 				<text class="menu-name">我的收藏</text>
 				<text class="menu-arrow">›</text>
 			</view>
 			<view class="menu-item" @click="goService">
 				<view class="menu-icon-wrap" style="background: rgba(#00B894, 0.1)">
-					<text class="menu-icon">💬</text>
+					<image class="menu-icon" src="/static/icons/客服-男.svg" />
 				</view>
 				<text class="menu-name">联系客服</text>
 				<text class="menu-arrow">›</text>
@@ -108,7 +108,7 @@
 			</view> -->
 			<view class="menu-item" v-if="userStore.isLoggedIn" @click="doLogout">
 				<view class="menu-icon-wrap" style="background: rgba(#E74C3C, 0.1)">
-					<text class="menu-icon">🚪</text>
+					<image class="menu-icon" src="/static/icons/退出.svg" />
 				</view>
 				<text class="menu-name">退出登录</text>
 				<text class="menu-arrow">›</text>
@@ -245,7 +245,7 @@ onMounted(() => {
 .avatar-edit { position: absolute; bottom: 0; right: 0; width: 36rpx; height: 36rpx; background: rgba(255,255,255,0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 .edit-icon { font-size: 20rpx; }
 .avatar-placeholder { background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; }
-.avatar-icon { font-size: 48rpx; }
+.avatar-svg { width: 72rpx; height: 72rpx; }
 .user-text { margin-left: 24rpx; flex: 1; }
 .nickname-row { display: flex; align-items: center; }
 .nickname-input { font-size: $font-xl; font-weight: 700; color: #FFFFFF; min-height: 48rpx; padding: 0; }
@@ -265,12 +265,12 @@ onMounted(() => {
 .order-grid { display: flex; justify-content: space-between; }
 .order-item { display: flex; flex-direction: column; align-items: center; width: 25%; }
 .order-icon-wrap { width: 88rpx; height: 88rpx; border-radius: 50%; background: $bg-page; display: flex; align-items: center; justify-content: center; margin-bottom: 12rpx; }
-.order-icon { font-size: 36rpx; }
+.order-icon { width: 44rpx; height: 44rpx; }
 .order-name { font-size: $font-sm; color: $text-secondary; }
 .menu-section { background: #FFFFFF; margin: 20rpx 32rpx; border-radius: $radius-lg; padding: 8rpx 0; box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04); }
 .menu-item { display: flex; align-items: center; padding: 28rpx 32rpx; }
 .menu-icon-wrap { width: 64rpx; height: 64rpx; border-radius: $radius-md; display: flex; align-items: center; justify-content: center; margin-right: 24rpx; }
-.menu-icon { font-size: 28rpx; }
+.menu-icon { width: 36rpx; height: 36rpx; }
 .menu-name { flex: 1; font-size: $font-md; color: $text-primary; font-weight: 500; }
 .menu-value { font-size: $font-sm; color: $text-secondary; margin-right: 8rpx; }
 .menu-arrow { font-size: $font-lg; color: $text-placeholder; }

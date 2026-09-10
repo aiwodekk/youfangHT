@@ -5,7 +5,7 @@
 			@refresherrefresh="onRefresh" @scrolltolower="onLoadMore">
 			<!-- 搜索栏 -->
 			<view class="page-search" @click="goSearch">
-				<text class="search-icon">🔍</text>
+				<image class="search-icon" src="/static/icons/搜索.svg" />
 				<text class="search-placeholder">搜索研学课程</text>
 			</view>
 
@@ -31,13 +31,13 @@
 				<view class="category-grid">
 					<view class="category-item" @click="goMore('国内', 0)">
 						<view class="category-icon" style="background: linear-gradient(135deg, #02898a, #04b0b2)">
-							<text class="icon-emoji">🚩</text>
+							<image class="icon-emoji" src="/static/icons/天坛.svg" />
 						</view>
 						<text class="category-name">国内研学</text>
 					</view>
 					<view class="category-item" @click="goMore('国际', 1)">
 						<view class="category-icon" style="background: linear-gradient(135deg, #6C5CE7, #A29BFE)">
-							<text class="icon-emoji">🌍</text>
+							<image class="icon-emoji" src="/static/icons/比萨斜塔.svg" />
 						</view>
 						<text class="category-name">国际研学</text>
 					</view>
@@ -206,7 +206,7 @@ onMounted(() => {
 <style lang="scss" scoped>
 .page { min-height: 100vh; background: $bg-page; }
 .page-search { display: flex; align-items: center; height: 72rpx; background: #FFFFFF; border-radius: 36rpx; margin: 20rpx 32rpx 0; padding: 0 24rpx; box-shadow: $shadow-sm; }
-.search-icon { font-size: 28rpx; margin-right: 12rpx; color: #999999; }
+.search-icon { width: 36rpx; height: 36rpx; margin-right: 12rpx; }
 .search-placeholder { font-size: 26rpx; color: #999999; }
 .scroll-content { height: calc(100vh - env(safe-area-inset-bottom)); }
 .carousel-section { padding: 20rpx 32rpx 0; }
@@ -220,7 +220,7 @@ onMounted(() => {
 .category-grid { display: flex; justify-content: space-between; gap: 24rpx; }
 .category-item { flex: 1; display: flex; align-items: center; background: #FFFFFF; border-radius: $radius-lg; padding: 24rpx; box-shadow: $shadow-sm; }
 .category-icon { width: 88rpx; height: 88rpx; border-radius: $radius-md; display: flex; align-items: center; justify-content: center; margin-right: 20rpx; flex-shrink: 0; }
-.icon-emoji { font-size: 40rpx; }
+.icon-emoji { width: 56rpx; height: 56rpx; }
 .category-name { flex: 1; font-size: $font-base; color: $text-primary; font-weight: 600; }
 .section { padding: 0 32rpx 32rpx; }
 .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24rpx; }

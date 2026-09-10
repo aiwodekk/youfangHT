@@ -119,7 +119,7 @@
 		<view class="bottom-bar safe-bottom">
 			<view class="bar-actions">
 				<view class="action-item" @click="toggleLike">
-					<text class="action-icon">{{ isLiked ? '⭐' : '☆' }}</text>
+					<image class="action-icon" :src="isLiked ? '/static/icons/收藏.svg' : '/static/icons/收藏灰.svg'" />
 					<text class="action-text">收藏</text>
 				</view>
 			</view>
@@ -688,7 +688,8 @@ onShareTimeline(() => {
 }
 
 .action-icon {
-	font-size: 36rpx;
+	width: 48rpx;
+	height: 48rpx;
 }
 
 .action-text {
