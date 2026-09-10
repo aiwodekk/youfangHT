@@ -1,8 +1,8 @@
 <template>
 	<view class="page">
-		<!-- 状态区 -->
+		<!-- 状态栏 -->
 		<view class="status-section" :class="'status-' + orderStatus">
-			<text class="status-icon">{{ statusIcon }}</text>
+			<view class="status-icon"></view>
 			<text class="status-label">{{ statusText }}</text>
 		</view>
 
@@ -145,11 +145,6 @@ const orderStatus = computed(() => {
 	if (s === 6) return 'refunded'
 	if (s === 5) return 'other'
 	return 'pending'
-})
-
-const statusIcon = computed(() => {
-	const map = { pending: '⏳', completed: '✅', cancelled: '❌', rejected: '⛔', refunding: '🔄', refunded: '💸', other: '❓' }
-	return map[orderStatus.value] || '⏳'
 })
 
 const statusText = computed(() => {
@@ -308,29 +303,35 @@ onMounted(async () => {
 }
 
 .status-section {
-	padding: 48rpx 32rpx;
+	margin: 20rpx 32rpx 0;
+	padding: 16rpx 24rpx;
+	background: #FFFFFF;
+	border-radius: $radius-md;
+	box-shadow: $shadow-sm;
 	display: flex;
-	flex-direction: column;
 	align-items: center;
 }
 
-.status-section.status-pending { background: linear-gradient(135deg, #F57C00, #FFB74D); }
-.status-section.status-completed { background: $primary-gradient; }
-.status-section.status-cancelled { background: linear-gradient(135deg, #999999, #CCCCCC); }
-.status-section.status-rejected { background: linear-gradient(135deg, #E53935, #EF9A9A); }
-.status-section.status-refunding { background: linear-gradient(135deg, #FB8C00, #FFCC80); }
-.status-section.status-refunded { background: linear-gradient(135deg, #43A047, #A5D6A7); }
-.status-section.status-other { background: linear-gradient(135deg, #90A4AE, #CFD8DC); }
-
 .status-icon {
-	font-size: 72rpx;
-	margin-bottom: 16rpx;
+	width: 12rpx;
+	height: 12rpx;
+	border-radius: 50%;
+	margin-right: 12rpx;
+	background: #999999;
 }
 
+.status-section.status-pending .status-icon { background: #F57C00; }
+.status-section.status-completed .status-icon { background: $primary; }
+.status-section.status-cancelled .status-icon { background: #999999; }
+.status-section.status-rejected .status-icon { background: #E53935; }
+.status-section.status-refunding .status-icon { background: #FB8C00; }
+.status-section.status-refunded .status-icon { background: #43A047; }
+.status-section.status-other .status-icon { background: #90A4AE; }
+
 .status-label {
-	font-size: $font-xl;
-	font-weight: 700;
-	color: #FFFFFF;
+	font-size: $font-sm;
+	font-weight: 600;
+	color: $text-secondary;
 }
 
 .info-card {

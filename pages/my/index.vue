@@ -245,7 +245,7 @@ onMounted(() => {
 .avatar-edit { position: absolute; bottom: 0; right: 0; width: 36rpx; height: 36rpx; background: rgba(255,255,255,0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 .edit-icon { font-size: 20rpx; }
 .avatar-placeholder { background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; }
-.avatar-svg { width: 72rpx; height: 72rpx; }
+.avatar-svg { width: 88rpx; height: 88rpx; }
 .user-text { margin-left: 24rpx; flex: 1; }
 .nickname-row { display: flex; align-items: center; }
 .nickname-input { font-size: $font-xl; font-weight: 700; color: #FFFFFF; min-height: 48rpx; padding: 0; }
@@ -264,13 +264,13 @@ onMounted(() => {
 .all-arrow { font-size: $font-lg; color: $text-placeholder; margin-left: 4rpx; }
 .order-grid { display: flex; justify-content: space-between; }
 .order-item { display: flex; flex-direction: column; align-items: center; width: 25%; }
-.order-icon-wrap { width: 88rpx; height: 88rpx; border-radius: 50%; background: $bg-page; display: flex; align-items: center; justify-content: center; margin-bottom: 12rpx; }
-.order-icon { width: 44rpx; height: 44rpx; }
+.order-icon-wrap { width: 100rpx; height: 100rpx; border-radius: 50%; background: $bg-page; display: flex; align-items: center; justify-content: center; margin-bottom: 12rpx; }
+.order-icon { width: 60rpx; height: 60rpx; }
 .order-name { font-size: $font-sm; color: $text-secondary; }
 .menu-section { background: #FFFFFF; margin: 20rpx 32rpx; border-radius: $radius-lg; padding: 8rpx 0; box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04); }
 .menu-item { display: flex; align-items: center; padding: 28rpx 32rpx; }
-.menu-icon-wrap { width: 64rpx; height: 64rpx; border-radius: $radius-md; display: flex; align-items: center; justify-content: center; margin-right: 24rpx; }
-.menu-icon { width: 36rpx; height: 36rpx; }
+.menu-icon-wrap { width: 80rpx; height: 80rpx; border-radius: $radius-md; display: flex; align-items: center; justify-content: center; margin-right: 24rpx; }
+.menu-icon { width: 48rpx; height: 48rpx; }
 .menu-name { flex: 1; font-size: $font-md; color: $text-primary; font-weight: 500; }
 .menu-value { font-size: $font-sm; color: $text-secondary; margin-right: 8rpx; }
 .menu-arrow { font-size: $font-lg; color: $text-placeholder; }
