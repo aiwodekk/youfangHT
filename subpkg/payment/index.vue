@@ -3,7 +3,7 @@
 		<!-- 课程信息 -->
 		<view class="course-card">
 			<view class="card-info">
-				<text class="course-name text-ellipsis">{{ order.courseName || '研学课程' }}</text>
+				<text class="course-name text-ellipsis">{{ order.courseName || '活动课程' }}</text>
 				<view class="course-meta">
 					<text class="meta-item">{{ order.departureLocation || '待定' }}</text>
 					<text class="meta-sep">·</text>

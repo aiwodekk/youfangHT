@@ -181,7 +181,7 @@ const enrichCourse = async () => {
 	try {
 		const detail = await getCourseDetail(cid)
 		courseMeta.value = {
-			title: detail?.course?.name || '研学课程',
+			title: detail?.course?.name || '活动课程',
 			departure: detail?.rules?.[0]?.departure_location || '',
 			destination: detail?.course?.position || ''
 		}

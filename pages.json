@@ -47,13 +47,13 @@
 				{
 					"path": "detail/index",
 					"style": {
-						"navigationBarTitleText": "研学详情"
+						"navigationBarTitleText": "活动详情"
 					}
 				},
 				{
 					"path": "more/index",
 					"style": {
-						"navigationBarTitleText": "更多研学",
+						"navigationBarTitleText": "更多活动",
 						"enablePullDownRefresh": true
 					}
 				},
@@ -120,7 +120,7 @@
 	},
 	"globalStyle": {
 		"navigationBarTextStyle": "white",
-		"navigationBarTitleText": "有方青少研学旅行",
+		"navigationBarTitleText": "有方青少社会实践",
 		"navigationBarBackgroundColor": "#02898a",
 		"backgroundColor": "#F5F6FA"
 	},

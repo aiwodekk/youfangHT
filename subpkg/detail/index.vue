@@ -34,7 +34,7 @@
 
 				<view class="price-row">
 					<view class="price-group">
-						<text class="price-label">研学费用</text>
+						<text class="price-label">活动费用</text>
 						<view class="price-amount">
 							<text class="price-symbol">¥</text>
 							<text class="price-num">{{ selectedRule ? displayPrice(selectedRule) : '--' }}</text>
@@ -386,7 +386,7 @@ onMounted(() => {
 onShareAppMessage(() => {
 	const id = course.value.id
 	return {
-		title: course.value.name || '研学课程',
+		title: course.value.name || '活动课程',
 		imageUrl: bannerImages.value[0] || '',
 		path: id ? `/subpkg/detail/index?id=${id}` : '/pages/home/index'
 	}
@@ -394,7 +394,7 @@ onShareAppMessage(() => {
 
 onShareTimeline(() => {
 	return {
-		title: course.value.name || '研学课程',
+		title: course.value.name || '活动课程',
 		query: course.value.id ? `id=${course.value.id}` : ''
 	}
 })

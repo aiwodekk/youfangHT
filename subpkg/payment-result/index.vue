@@ -6,7 +6,7 @@
 				<text class="icon-text">✅</text>
 			</view>
 			<text class="success-title">支付成功</text>
-			<text class="success-subtitle">感谢您的信任，祝您研学之旅愉快！</text>
+			<text class="success-subtitle">感谢您的信任，祝您活动之旅愉快！</text>
 		</view>
 
 		<!-- 金额信息 -->
@@ -22,12 +22,12 @@
 		</view>
 
 		<!-- 提示信息 -->
-		<view class="notice-card">
+		<!-- <view class="notice-card">
 			<text class="notice-title">温馨提示</text>
 			<text class="notice-text">1. 报名成功后会有研学导师与您联系</text>
 			<text class="notice-text">2. 出发前一天请确认行程信息</text>
 			<text class="notice-text">3. 如有疑问请联系客服</text>
-		</view>
+		</view> -->
 
 		<!-- 底部按钮 -->
 		<view class="bottom-buttons">

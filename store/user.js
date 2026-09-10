@@ -9,7 +9,7 @@ export const useUserStore = defineStore('user', () => {
 	const userInfo = ref(uni.getStorageSync('userInfo') || null)
 
 	const isLoggedIn = computed(() => !!token.value)
-	const nickname = computed(() => userInfo.value?.nick_name || userInfo.value?.nickname || '有方研学用户')
+	const nickname = computed(() => userInfo.value?.nick_name || userInfo.value?.nickname || '有方用户')
 	const avatar = computed(() => userInfo.value?.avatar_url || userInfo.value?.avatar || '')
 	const phone = computed(() => userInfo.value?.mobile || '')
 	const applicationMethod = ref(uni.getStorageSync('personalSchool') ?? 0)

@@ -51,7 +51,7 @@
 							<image v-if="getImageUrl(item.course_picture)" class="cover-img" :src="getImageUrl(item.course_picture)" mode="aspectFill" />
 						</view>
 						<view class="order-info">
-							<text class="order-title text-ellipsis">{{ meta[item.code]?.title || (item.courseName || '研学课程') }}</text>
+							<text class="order-title text-ellipsis">{{ meta[item.code]?.title || (item.courseName || '活动课程') }}</text>
 							<view class="info-row">
 								<text class="info-label">出发地</text>
 								<text class="info-value">{{ meta[item.code]?.departure || '' }}</text>
@@ -159,7 +159,7 @@ const enrichOrder = async (item) => {
 	try {
 		const detail = await getCourseDetail(cid)
 		const info = {
-			title: detail?.course?.name || item?.course_name || '研学课程',
+			title: detail?.course?.name || item?.course_name || '活动课程',
 			departure: detail?.rules?.[0]?.departure_location || '',
 			destination: detail?.course?.position || ''
 		}

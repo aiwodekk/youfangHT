@@ -16,7 +16,7 @@
 					<view class="empty-icon">
 						<text class="icon-text">⭐</text>
 					</view>
-					<text class="empty-text">暂无收藏研学路线</text>
+					<text class="empty-text">暂无收藏活动路线</text>
 					<view class="empty-action" @click="goMore">
 						<text class="action-text">去发现</text>
 					</view>

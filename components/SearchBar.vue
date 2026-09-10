@@ -9,7 +9,7 @@
 
 <script setup>
 defineProps({
-	placeholder: { type: String, default: '搜索研学课程' }
+	placeholder: { type: String, default: '搜索课程' }
 })
 defineEmits(['click'])
 </script>

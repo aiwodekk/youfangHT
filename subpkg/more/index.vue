@@ -100,7 +100,7 @@ onMounted(() => {
 	const opts = currentPage.options || {}
 	topicTitle.value = decodeURIComponent(opts.title || opts.topic || '')
 	homeForeign.value = opts.home_foreign !== undefined && opts.home_foreign !== '' ? Number(opts.home_foreign) : null
-	uni.setNavigationBarTitle({ title: topicTitle.value || '更多研学' })
+	uni.setNavigationBarTitle({ title: topicTitle.value || '更多活动' })
 	loadData()
 })
 </script>

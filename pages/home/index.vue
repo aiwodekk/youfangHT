@@ -6,7 +6,7 @@
 			<!-- 搜索栏 -->
 			<view class="page-search" @click="goSearch">
 				<image class="search-icon" src="/static/icons/搜索.svg" />
-				<text class="search-placeholder">搜索研学课程</text>
+				<text class="search-placeholder">搜索课程</text>
 			</view>
 
 			<!-- 轮播 -->
@@ -33,13 +33,13 @@
 						<view class="category-icon" style="background: linear-gradient(135deg, #02898a, #04b0b2)">
 							<image class="icon-emoji" src="/static/icons/天坛.svg" />
 						</view>
-						<text class="category-name">国内研学</text>
+						<text class="category-name">国内社会实践</text>
 					</view>
 					<view class="category-item" @click="goMore('国际', 1)">
 						<view class="category-icon" style="background: linear-gradient(135deg, #6C5CE7, #A29BFE)">
 							<image class="icon-emoji" src="/static/icons/比萨斜塔.svg" />
 						</view>
-						<text class="category-name">国际研学</text>
+						<text class="category-name">国际社会实践</text>
 					</view>
 					<!-- <view class="category-item" @click="goMore('冬令营')">
 						<view class="category-icon" style="background: linear-gradient(135deg, #0984E3, #74B9FF)">
