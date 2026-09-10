@@ -13,6 +13,10 @@
 				<text class="title-text">订单信息</text>
 			</view>
 			<view class="info-rows">
+				<view class="info-row" v-if="orderStatus === 'rejected'">
+					<text class="row-label">拒绝理由</text>
+					<text class="row-value">{{ rejectReason }}</text>
+				</view>
 				<view class="info-row">
 					<text class="row-label">订单编号</text>
 					<text class="row-value" selectable>{{ order.code }}</text>
@@ -99,13 +103,20 @@
 			</view>
 		</view>
 
+		<!-- 商家拒绝：再次发起退款 -->
+		<view v-if="orderStatus === 'rejected'" class="bottom-bar safe-bottom">
+			<view class="btn-refund" @click="handleRefundAgain">
+				<text class="btn-text">再次发起退款</text>
+			</view>
+		</view>
+
 		<NoticeSign v-model="showNoticeSign" @confirm="handleSigned" />
 	</view>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { closeOrder, wechatPrepay } from '@/api/payment'
+import { closeOrder, wechatPrepay, requestRefund } from '@/api/payment'
 import { getOrderDetail, saveOrderSignature } from '@/api/order'
 import { getCourseDetail } from '@/api/course'
 import { formatDate } from '@/utils/helpers'
@@ -127,21 +138,27 @@ const createTime = computed(() => formatDate(order.value.create_time))
 
 const orderStatus = computed(() => {
 	const s = Number(order.value.status)
-	if (s === 1 || s === 2) return 'pending'
-	if (s === 3) return 'paid'
+	if (s === 3) return 'completed'
 	if (s === 0) return 'cancelled'
-	if (s === 4) return 'refund'
+	if (s === 1) return 'rejected'
+	if (s === 4) return 'refunding'
+	if (s === 6) return 'refunded'
+	if (s === 5) return 'other'
 	return 'pending'
 })
 
 const statusIcon = computed(() => {
-	const map = { pending: '⏳', paid: '✅', cancelled: '❌', refund: '🔄' }
+	const map = { pending: '⏳', completed: '✅', cancelled: '❌', rejected: '⛔', refunding: '🔄', refunded: '💸', other: '❓' }
 	return map[orderStatus.value] || '⏳'
 })
 
 const statusText = computed(() => {
-	const map = { pending: '等待付款', paid: '付款完成', cancelled: '已经取消', refund: '退款中' }
-	return map[orderStatus.value] || '等待付款'
+	const map = { pending: '待支付', completed: '已支付', cancelled: '已取消', rejected: '商家拒绝', refunding: '待退款', refunded: '已退款', other: '其他' }
+	return map[orderStatus.value] || '待支付'
+})
+
+const rejectReason = computed(() => {
+	return order.value.comment || '暂无'
 })
 
 const buildPayParams = (res) => {
@@ -184,6 +201,24 @@ const handleCancel = () => {
 				} catch (e) {
 					uni.showToast({ title: '取消失败', icon: 'none' })
 				}
+			}
+		}
+	})
+}
+
+const handleRefundAgain = () => {
+	uni.showModal({
+		title: '提示',
+		content: '确定再次发起退款申请吗？审核通过后金额将原路退回。',
+		success: async (res) => {
+			if (!res.confirm) return
+			try {
+				await requestRefund({ code: order.value.code })
+				order.value.status = 4
+				uni.showToast({ title: '退款申请已提交', icon: 'none' })
+			} catch (e) {
+				console.error('再次发起退款失败', e)
+				uni.showToast({ title: '申请失败', icon: 'none' })
 			}
 		}
 	})
@@ -280,9 +315,12 @@ onMounted(async () => {
 }
 
 .status-section.status-pending { background: linear-gradient(135deg, #F57C00, #FFB74D); }
-.status-section.status-paid { background: $primary-gradient; }
+.status-section.status-completed { background: $primary-gradient; }
 .status-section.status-cancelled { background: linear-gradient(135deg, #999999, #CCCCCC); }
-.status-section.status-refund { background: linear-gradient(135deg, #FB8C00, #FFCC80); }
+.status-section.status-rejected { background: linear-gradient(135deg, #E53935, #EF9A9A); }
+.status-section.status-refunding { background: linear-gradient(135deg, #FB8C00, #FFCC80); }
+.status-section.status-refunded { background: linear-gradient(135deg, #43A047, #A5D6A7); }
+.status-section.status-other { background: linear-gradient(135deg, #90A4AE, #CFD8DC); }
 
 .status-icon {
 	font-size: 72rpx;
@@ -401,7 +439,7 @@ onMounted(async () => {
 	z-index: 100;
 }
 
-.btn-cancel, .btn-pay {
+.btn-cancel, .btn-pay, .btn-refund {
 	flex: 1;
 	height: 80rpx;
 	border-radius: $radius-full;
@@ -425,6 +463,16 @@ onMounted(async () => {
 }
 
 .btn-pay .btn-text {
+	color: #FFFFFF;
+	font-size: $font-base;
+	font-weight: 600;
+}
+
+.btn-refund {
+	background: linear-gradient(135deg, #E53935, #EF9A9A);
+}
+
+.btn-refund .btn-text {
 	color: #FFFFFF;
 	font-size: $font-base;
 	font-weight: 600;
