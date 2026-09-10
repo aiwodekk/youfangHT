@@ -5,7 +5,7 @@
 			@refresherrefresh="onRefresh" @scrolltolower="onLoadMore">
 			<!-- 搜索栏 -->
 			<view class="page-search" @click="goSearch">
-				<image class="search-icon" src="/static/icons/搜索.svg" />
+				<image class="search-icon" src="/static/icons/搜索.png" />
 				<text class="search-placeholder">搜索课程</text>
 			</view>
 
@@ -31,15 +31,15 @@
 				<view class="category-grid">
 					<view class="category-item" @click="goMore('国内', 0)">
 						<view class="category-icon" style="background: linear-gradient(135deg, #02898a, #04b0b2)">
-							<image class="icon-emoji" src="/static/icons/天坛.svg" />
+							<image class="icon-emoji" src="/static/icons/天坛.png" />
 						</view>
-						<text class="category-name">国内实践</text>
+						<text class="category-name">境内活动</text>
 					</view>
 					<view class="category-item" @click="goMore('国际', 1)">
 						<view class="category-icon" style="background: linear-gradient(135deg, #6C5CE7, #A29BFE)">
-							<image class="icon-emoji" src="/static/icons/比萨斜塔.svg" />
+							<image class="icon-emoji" src="/static/icons/比萨斜塔.png" />
 						</view>
-						<text class="category-name">国际实践</text>
+						<text class="category-name">海外活动</text>
 					</view>
 					<!-- <view class="category-item" @click="goMore('冬令营')">
 						<view class="category-icon" style="background: linear-gradient(135deg, #0984E3, #74B9FF)">

@@ -31,7 +31,7 @@
 			</view>
 			<view v-else class="login-hint" @click="doLogin">
 				<view class="avatar avatar-placeholder">
-					<image class="avatar-svg" src="/static/icons/头像男孩.svg" />
+					<image class="avatar-svg" src="/static/icons/头像男孩.png" />
 				</view>
 				<view class="user-text">
 					<text class="nickname">点击登录</text>
@@ -51,25 +51,25 @@
 			<view class="order-grid">
 				<view class="order-item" @click="goOrders('全部')">
 					<view class="order-icon-wrap">
-						<image class="order-icon" src="/static/icons/全部订单.svg" />
+						<image class="order-icon" src="/static/icons/全部订单.png" />
 					</view>
 					<text class="order-name">全部</text>
 				</view>
 				<view class="order-item" @click="goOrders('未付款')">
 					<view class="order-icon-wrap">
-						<image class="order-icon" src="/static/icons/待付款.svg" />
+						<image class="order-icon" src="/static/icons/待付款.png" />
 					</view>
 					<text class="order-name">待付款</text>
 				</view>
 				<view class="order-item" @click="goOrders('已付款')">
 					<view class="order-icon-wrap">
-						<image class="order-icon" src="/static/icons/已付款.svg" />
+						<image class="order-icon" src="/static/icons/已付款.png" />
 					</view>
 					<text class="order-name">已付款</text>
 				</view>
 				<view class="order-item" @click="goOrders('退款')">
 					<view class="order-icon-wrap">
-						<image class="order-icon" src="/static/icons/退款.svg" />
+						<image class="order-icon" src="/static/icons/退款.png" />
 					</view>
 					<text class="order-name">退款</text>
 				</view>
@@ -79,14 +79,14 @@
 		<view class="menu-section">
 			<view class="menu-item" @click="goFavorite">
 				<view class="menu-icon-wrap" style="background: rgba(#02898a, 0.1)">
-					<image class="menu-icon" src="/static/icons/收藏-menu.svg" />
+					<image class="menu-icon" src="/static/icons/收藏1.svg" />
 				</view>
 				<text class="menu-name">我的收藏</text>
 				<text class="menu-arrow">›</text>
 			</view>
 			<view class="menu-item" @click="goService">
 				<view class="menu-icon-wrap" style="background: rgba(#00B894, 0.1)">
-					<image class="menu-icon" src="/static/icons/客服-男.svg" />
+					<image class="menu-icon" src="/static/icons/微信.png" />
 				</view>
 				<text class="menu-name">联系客服</text>
 				<text class="menu-arrow">›</text>
@@ -108,7 +108,7 @@
 			</view> -->
 			<view class="menu-item" v-if="userStore.isLoggedIn" @click="doLogout">
 				<view class="menu-icon-wrap" style="background: rgba(#E74C3C, 0.1)">
-					<image class="menu-icon" src="/static/icons/退出.svg" />
+					<image class="menu-icon" src="/static/icons/退出.png" />
 				</view>
 				<text class="menu-name">退出登录</text>
 				<text class="menu-arrow">›</text>

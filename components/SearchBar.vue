@@ -1,7 +1,7 @@
 <template>
 	<view class="search-bar" @click="$emit('click')">
 		<view class="search-inner">
-			<image class="search-icon" src="/static/icons/搜索.svg" />
+			<image class="search-icon" src="/static/icons/搜索.png" />
 			<text class="search-placeholder">{{ placeholder }}</text>
 		</view>
 	</view>

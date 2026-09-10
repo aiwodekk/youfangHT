@@ -22,11 +22,11 @@
 					<text class="course-name">{{ course.name }}</text>
 					<view class="info-meta">
 						<view class="meta-item">
-							<text class="meta-label">👤</text>
+							<image class="order-icon" src="/static/icons/年级.png" />
 							<text class="meta-value">{{ course.student || '--' }}</text>
 						</view>
 						<view class="meta-item">
-							<text class="meta-label">📍</text>
+							<image class="order-icon" src="/static/icons/导航.png" />
 							<text class="meta-value">{{ course.position }}</text>
 						</view>
 					</view>
@@ -119,7 +119,7 @@
 		<view class="bottom-bar safe-bottom">
 			<view class="bar-actions">
 				<view class="action-item" @click="toggleLike">
-					<image class="action-icon" :src="isLiked ? '/static/icons/收藏1.svg' : '/static/icons/收藏.svg'" />
+					<image class="action-icon" :src="isLiked ? '/static/icons/收藏1.svg' : '/static/icons/收藏.png'" />
 					<text class="action-text">收藏</text>
 				</view>
 			</view>
@@ -516,13 +516,13 @@ onShareTimeline(() => {
 
 .price-symbol {
 	font-size: $font-base;
-	color: $price-color;
+	color: #217346;
 	font-weight: 600;
 }
 
 .price-num {
 	font-size: 44rpx;
-	color: $price-color;
+	color: #217346;
 	font-weight: 700;
 }
 
@@ -565,7 +565,7 @@ onShareTimeline(() => {
 }
 
 .deadline {
-	color: $price-color;
+	color: #217346;
 	font-weight: 500;
 }
 
@@ -828,7 +828,7 @@ onShareTimeline(() => {
 
 .rule-price {
 	font-size: $font-base;
-	color: $price-color;
+	color: #217346;
 	font-weight: 700;
 }
 
@@ -950,5 +950,10 @@ onShareTimeline(() => {
 	color: #FFFFFF;
 	font-size: $font-base;
 	font-weight: 600;
+}
+
+.order-icon {
+	width: 60rpx;
+	height: 60rpx;
 }
 </style>

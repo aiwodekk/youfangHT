@@ -7,7 +7,7 @@
 			<view v-show="!loading && list.length === 0" class="empty-box">
 				<view class="empty-state">
 					<view class="empty-icon">
-						<image class="icon-text" src="/static/icons/搜索.svg" />
+						<image class="icon-text" src="/static/icons/搜索.png" />
 					</view>
 					<text class="empty-text">未找到相关课程</text>
 				</view>

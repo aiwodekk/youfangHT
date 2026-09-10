@@ -2,7 +2,7 @@
 	<view class="page">
 		<view class="search-header">
 			<view class="search-bar">
-				<image class="search-icon" src="/static/icons/搜索.svg" />
+				<image class="search-icon" src="/static/icons/搜索.png" />
 				<input class="search-input" v-model="keyword" placeholder="搜索课程"
 					confirm-type="search" @confirm="onSearch" :focus="true" />
 				<text v-if="keyword" class="clear-btn" @click="keyword = ''">✕</text>
