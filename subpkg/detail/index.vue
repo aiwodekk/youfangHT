@@ -119,7 +119,7 @@
 		<view class="bottom-bar safe-bottom">
 			<view class="bar-actions">
 				<view class="action-item" @click="toggleLike">
-					<image class="action-icon" :src="isLiked ? '/static/icons/收藏.svg' : '/static/icons/收藏灰.svg'" />
+					<image class="action-icon" :src="isLiked ? '/static/icons/收藏1.svg' : '/static/icons/收藏.svg'" />
 					<text class="action-text">收藏</text>
 				</view>
 			</view>
