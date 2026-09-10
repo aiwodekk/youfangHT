@@ -123,6 +123,7 @@ import { useUserStore } from '@/store/user'
 import { useAuth } from '@/composables/useAuth'
 import { getPhoneNumber, uploadImage, updateUserMobile, updateUserInfo } from '@/api/user'
 import { getImageUrl } from '@/utils/helpers'
+import { openCustomerService } from '@/utils/service'
 
 const userStore = useUserStore()
 const { doLogin: loginApi, selectLoginMethod, persistApplicationMethod } = useAuth()
@@ -152,7 +153,7 @@ const goFavorite = () => {
 }
 
 const goService = () => {
-	uni.navigateTo({ url: '/subpkg/service/index' })
+	openCustomerService()
 }
 
 const goSettings = () => {

@@ -166,6 +166,7 @@ import { getCourseDetail } from '@/api/course'
 import { getServiceAgreement } from '@/api/notice'
 import { likeCourse, dislikeCourse, isLikeCourse } from '@/api/actions'
 import { getImageUrl, formatDate, formatDateTime } from '@/utils/helpers'
+import { openCustomerService } from '@/utils/service'
 import { useAuth } from '@/composables/useAuth'
 import { useUserStore } from '@/store/user'
 
@@ -361,7 +362,7 @@ const confirmAgreement = () => {
 }
 
 const goService = () => {
-	uni.navigateTo({ url: '/subpkg/service/index' })
+	openCustomerService()
 }
 
 onMounted(() => {
