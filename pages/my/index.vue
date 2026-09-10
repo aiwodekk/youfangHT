@@ -79,7 +79,7 @@
 		<view class="menu-section">
 			<view class="menu-item" @click="goFavorite">
 				<view class="menu-icon-wrap" style="background: rgba(#02898a, 0.1)">
-					<image class="menu-icon" src="/static/icons/收藏.svg" />
+					<image class="menu-icon" src="/static/icons/收藏-menu.svg" />
 				</view>
 				<text class="menu-name">我的收藏</text>
 				<text class="menu-arrow">›</text>
@@ -269,8 +269,8 @@ onMounted(() => {
 .order-name { font-size: $font-sm; color: $text-secondary; }
 .menu-section { background: #FFFFFF; margin: 20rpx 32rpx; border-radius: $radius-lg; padding: 8rpx 0; box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04); }
 .menu-item { display: flex; align-items: center; padding: 28rpx 32rpx; }
-.menu-icon-wrap { width: 80rpx; height: 80rpx; border-radius: $radius-md; display: flex; align-items: center; justify-content: center; margin-right: 24rpx; }
-.menu-icon { width: 48rpx; height: 48rpx; }
+.menu-icon-wrap { width: 100rpx; height: 100rpx; border-radius: $radius-md; display: flex; align-items: center; justify-content: center; margin-right: 24rpx; }
+.menu-icon { width: 60rpx; height: 60rpx; }
 .menu-name { flex: 1; font-size: $font-md; color: $text-primary; font-weight: 500; }
 .menu-value { font-size: $font-sm; color: $text-secondary; margin-right: 8rpx; }
 .menu-arrow { font-size: $font-lg; color: $text-placeholder; }
