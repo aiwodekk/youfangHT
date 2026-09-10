@@ -7,17 +7,5 @@ export function createApp() {
 	const pinia = createPinia()
 	app.use(pinia)
 
-	app.mixin({
-		onShareAppMessage() {
-			return {
-				title: '有方青少社会实践',
-				path: '/pages/home/index'
-			}
-		},
-		onShareTimeline() {
-			return { title: '有方青少社会实践' }
-		}
-	})
-
 	return { app }
 }

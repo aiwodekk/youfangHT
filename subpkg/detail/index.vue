@@ -384,7 +384,9 @@ onMounted(() => {
 })
 
 onShareAppMessage(() => {
-	const id = course.value.id
+	const pages = getCurrentPages()
+	const currentPage = pages[pages.length - 1]
+	const id = Number(currentPage?.options?.id) || course.value.id || uni.getStorageSync('currentCourse')?.id
 	return {
 		title: course.value.name || '活动课程',
 		imageUrl: bannerImages.value[0] || '',
@@ -393,9 +395,12 @@ onShareAppMessage(() => {
 })
 
 onShareTimeline(() => {
+	const pages = getCurrentPages()
+	const currentPage = pages[pages.length - 1]
+	const id = Number(currentPage?.options?.id) || course.value.id || uni.getStorageSync('currentCourse')?.id
 	return {
 		title: course.value.name || '活动课程',
-		query: course.value.id ? `id=${course.value.id}` : ''
+		query: id ? `id=${id}` : ''
 	}
 })
 </script>
