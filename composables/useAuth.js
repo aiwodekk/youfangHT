@@ -33,7 +33,7 @@ export function useAuth() {
 	}
 
 	const selectLoginMethod = (after, cancel) => {
-		wx.showActionSheet({
+		uni.showActionSheet({
 			itemList: ['以学校报名', '以个人报名'],
 			success: (res) => {
 				after && after(res.tapIndex === 0 ? 1 : 0)
@@ -84,7 +84,7 @@ export function useAuth() {
 				cancelText: '暂不绑定',
 				success: (res) => {
 					if (res.confirm) {
-						uni.navigateTo({ url: '/pages/my/index' })
+						uni.switchTab({ url: '/pages/my/index' })
 					}
 				}
 			})
