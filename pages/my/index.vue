@@ -4,9 +4,9 @@
 			<view v-if="userStore.isLoggedIn" class="user-info">
 				<button class="avatar-btn" open-type="chooseAvatar" @chooseavatar="onChooseAvatar">
 					<image class="avatar" :src="avatarUrl || '/static/default-avatar.png'" mode="aspectFill" />
-					<view class="avatar-edit">
+					<!-- <view class="avatar-edit">
 						<text class="edit-icon">📷</text>
-					</view>
+					</view> -->
 				</button>
 				<view class="user-text">
 					<view class="nickname-row">
@@ -241,7 +241,7 @@ onMounted(() => {
 .user-info, .login-hint { display: flex; align-items: center; padding: 40rpx 32rpx; }
 .avatar-btn { position: relative; flex-shrink: 0; width: 120rpx; height: 120rpx; padding: 0; margin: 0; background: transparent; border: none; line-height: 1; }
 .avatar-btn::after { border: none; }
-.avatar { width: 120rpx; height: 120rpx; border-radius: 50%; border: 4rpx solid rgba(255,255,255,0.5); flex-shrink: 0; }
+.avatar { width: 110rpx; height: 110rpx; border-radius: 50%; border: 4rpx solid rgba(255,255,255,0.5); flex-shrink: 0; }
 .avatar-edit { position: absolute; bottom: 0; right: 0; width: 36rpx; height: 36rpx; background: rgba(255,255,255,0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 .edit-icon { font-size: 24rpx; }
 .avatar-placeholder { background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; }
