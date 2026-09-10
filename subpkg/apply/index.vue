@@ -469,12 +469,15 @@ onMounted(async () => {
 
 <style lang="scss" scoped>
 .page {
-	min-height: 100vh;
+	height: 100vh;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
 	background: $bg-page;
-	padding-bottom: 140rpx;
 }
 
 .course-summary {
+	flex-shrink: 0;
 	background: #FFFFFF;
 	padding: 24rpx 32rpx;
 	margin-bottom: 2rpx;
@@ -511,7 +514,9 @@ onMounted(async () => {
 }
 
 .scroll-content {
-	height: calc(100vh - 140rpx);
+	flex: 1;
+	min-height: 0;
+	height: auto;
 }
 
 .form-section {
@@ -686,10 +691,7 @@ onMounted(async () => {
 }
 
 .bottom-bar {
-	position: fixed;
-	bottom: 0;
-	left: 0;
-	right: 0;
+	flex-shrink: 0;
 	background: #FFFFFF;
 	display: flex;
 	align-items: center;
