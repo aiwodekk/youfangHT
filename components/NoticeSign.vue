@@ -322,13 +322,13 @@ const confirmSign = () => {
 }
 
 .notice-title {
-	font-size: 36rpx;
+	font-size: 40rpx;
 	font-weight: 700;
 	color: #1a1a1a;
 }
 
 .notice-close {
-	font-size: 32rpx;
+	font-size: 36rpx;
 	color: #999;
 	padding: 4rpx 8rpx;
 }
@@ -345,7 +345,7 @@ const confirmSign = () => {
 }
 
 .notice-text {
-	font-size: 28rpx;
+	font-size: 32rpx;
 	color: #333;
 	line-height: 1.7;
 }
@@ -359,7 +359,7 @@ const confirmSign = () => {
 }
 
 .sign-title-text {
-	font-size: 28rpx;
+	font-size: 32rpx;
 	color: #333;
 	font-weight: 500;
 }
@@ -390,7 +390,7 @@ const confirmSign = () => {
 }
 
 .sign-preview-tip {
-	font-size: 26rpx;
+	font-size: 28rpx;
 	color: #FFFFFF;
 	background: rgba(0, 0, 0, 0.4);
 	padding: 8rpx 24rpx;
@@ -410,7 +410,7 @@ const confirmSign = () => {
 }
 
 .sign-entry-text {
-	font-size: 28rpx;
+	font-size: 32rpx;
 	color: #02898a;
 }
 
@@ -437,7 +437,7 @@ const confirmSign = () => {
 }
 
 .btn-text {
-	font-size: 30rpx;
+	font-size: 34rpx;
 	color: #333;
 }
 
@@ -479,7 +479,7 @@ const confirmSign = () => {
 }
 
 .sign-full-btn-text {
-	font-size: 28rpx;
+	font-size: 32rpx;
 	color: #333;
 }
 
@@ -511,7 +511,7 @@ const confirmSign = () => {
 }
 
 .sign-full-tip-text {
-	font-size: 26rpx;
+	font-size: 28rpx;
 	color: #bbb;
 	background: rgba(0, 0, 0, 0.06);
 	padding: 8rpx 28rpx;

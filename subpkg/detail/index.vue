@@ -516,7 +516,7 @@ onShareTimeline(() => {
 }
 
 .price-num {
-	font-size: 40rpx;
+	font-size: 44rpx;
 	color: $price-color;
 	font-weight: 700;
 }
@@ -896,7 +896,7 @@ onShareTimeline(() => {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	font-size: 22rpx;
+	font-size: 24rpx;
 	color: #FFFFFF;
 	background: transparent;
 }

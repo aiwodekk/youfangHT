@@ -93,7 +93,7 @@ defineEmits(['click'])
 }
 
 .tag-text {
-	font-size: 22rpx;
+	font-size: 24rpx;
 	color: #FFFFFF;
 }
 

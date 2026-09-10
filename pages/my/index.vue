@@ -243,35 +243,35 @@ onMounted(() => {
 .avatar-btn::after { border: none; }
 .avatar { width: 120rpx; height: 120rpx; border-radius: 50%; border: 4rpx solid rgba(255,255,255,0.5); flex-shrink: 0; }
 .avatar-edit { position: absolute; bottom: 0; right: 0; width: 36rpx; height: 36rpx; background: rgba(255,255,255,0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-.edit-icon { font-size: 20rpx; }
+.edit-icon { font-size: 24rpx; }
 .avatar-placeholder { background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; }
 .avatar-svg { width: 88rpx; height: 88rpx; }
 .user-text { margin-left: 24rpx; flex: 1; }
 .nickname-row { display: flex; align-items: center; }
-.nickname-input { font-size: $font-xl; font-weight: 700; color: #FFFFFF; min-height: 48rpx; padding: 0; }
+.nickname-input { font-size: 44rpx; font-weight: 700; color: #FFFFFF; min-height: 48rpx; padding: 0; }
 .nickname-placeholder { color: rgba(255,255,255,0.7); font-weight: 400; }
-.nickname { font-size: $font-xl; font-weight: 700; color: #FFFFFF; display: block; }
+.nickname { font-size: 44rpx; font-weight: 700; color: #FFFFFF; display: block; }
 .phone-row { margin-top: 8rpx; }
-.phone { font-size: $font-sm; color: rgba(255,255,255,0.8); display: block; }
-.bind-phone-btn { background: rgba(255,255,255,0.2); border: none; padding: 6rpx 20rpx; border-radius: 20rpx; margin: 0; line-height: 1.5; }
+.phone { font-size: $font-md; color: rgba(255,255,255,0.8); display: block; }
+.bind-phone-btn { background: rgba(255,255,255,0.2); border: none; padding: 8rpx 22rpx; border-radius: 24rpx; margin: 0; line-height: 1.5; }
 .bind-phone-btn::after { border: none; }
 .bind-phone-text { font-size: $font-sm; color: rgba(255,255,255,0.9); }
 .order-nav { background: #FFFFFF; margin: -20rpx 32rpx 0; border-radius: $radius-lg; padding: 32rpx; position: relative; z-index: 1; box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.06); }
 .nav-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24rpx; }
-.nav-title { font-size: $font-lg; font-weight: 700; color: $text-primary; }
+.nav-title { font-size: 44rpx; font-weight: 700; color: $text-primary; }
 .nav-all { display: flex; align-items: center; }
 .all-text { font-size: $font-sm; color: $text-placeholder; }
-.all-arrow { font-size: $font-lg; color: $text-placeholder; margin-left: 4rpx; }
+.all-arrow { font-size: $font-xl; color: $text-placeholder; margin-left: 4rpx; }
 .order-grid { display: flex; justify-content: space-between; }
 .order-item { display: flex; flex-direction: column; align-items: center; width: 25%; }
 .order-icon-wrap { width: 100rpx; height: 100rpx; border-radius: 50%; background: $bg-page; display: flex; align-items: center; justify-content: center; margin-bottom: 12rpx; }
 .order-icon { width: 60rpx; height: 60rpx; }
-.order-name { font-size: $font-sm; color: $text-secondary; }
+.order-name { font-size: $font-md; color: $text-secondary; }
 .menu-section { background: #FFFFFF; margin: 20rpx 32rpx; border-radius: $radius-lg; padding: 8rpx 0; box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04); }
 .menu-item { display: flex; align-items: center; padding: 28rpx 32rpx; }
 .menu-icon-wrap { width: 100rpx; height: 100rpx; border-radius: $radius-md; display: flex; align-items: center; justify-content: center; margin-right: 24rpx; }
 .menu-icon { width: 60rpx; height: 60rpx; }
-.menu-name { flex: 1; font-size: $font-md; color: $text-primary; font-weight: 500; }
+.menu-name { flex: 1; font-size: 40rpx; color: $text-primary; font-weight: 500; }
 .menu-value { font-size: $font-sm; color: $text-secondary; margin-right: 8rpx; }
-.menu-arrow { font-size: $font-lg; color: $text-placeholder; }
+.menu-arrow { font-size: $font-xl; color: $text-placeholder; }
 </style>

@@ -22,25 +22,25 @@ defineProps({
 }
 
 .symbol {
-	font-size: 24rpx;
+	font-size: 28rpx;
 	font-weight: 600;
 }
 
 .amount {
-	font-size: 32rpx;
+	font-size: 36rpx;
 	font-weight: 700;
 	margin-left: 2rpx;
 }
 
 .unit {
-	font-size: 22rpx;
+	font-size: 24rpx;
 	color: $text-placeholder;
 	margin-left: 4rpx;
 }
 
 .large {
-	.symbol { font-size: 28rpx; }
-	.amount { font-size: 44rpx; }
-	.unit { font-size: 24rpx; }
+	.symbol { font-size: 32rpx; }
+	.amount { font-size: 48rpx; }
+	.unit { font-size: 28rpx; }
 }
 </style>

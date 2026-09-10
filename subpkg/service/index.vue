@@ -97,7 +97,7 @@ const copyWechat = () => {
 }
 
 .icon-text {
-	font-size: 36rpx;
+	font-size: 40rpx;
 }
 
 .header-title {
@@ -129,7 +129,7 @@ const copyWechat = () => {
 }
 
 .item-icon {
-	font-size: 40rpx;
+	font-size: 44rpx;
 	margin-right: 24rpx;
 }
 

@@ -16,7 +16,7 @@
 	page {
 		background-color: #F5F6FA;
 		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-		font-size: 28rpx;
+		font-size: 32rpx;
 		color: #333333;
 		box-sizing: border-box;
 	}

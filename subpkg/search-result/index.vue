@@ -114,14 +114,14 @@ onMounted(() => {
 .cover-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
 .cover-icon { font-size: 80rpx; opacity: 0.6; }
 .card-tag { position: absolute; top: 16rpx; left: 16rpx; padding: 6rpx 20rpx; background: rgba(2, 137, 138, 0.9); border-radius: $radius-full; }
-.tag-text { font-size: 22rpx; color: #FFFFFF; }
+.tag-text { font-size: 24rpx; color: #FFFFFF; }
 .card-body { padding: 24rpx; }
 .card-title { font-size: $font-md; font-weight: 600; color: $text-primary; display: block; margin-bottom: 8rpx; }
 .card-desc { font-size: $font-sm; color: $text-placeholder; display: block; margin-bottom: 16rpx; }
 .empty-state { display: flex; flex-direction: column; align-items: center; }
 .empty-icon { width: 160rpx; height: 160rpx; border-radius: 50%; background: #F0F8F8; display: flex; align-items: center; justify-content: center; margin-bottom: 32rpx; }
 .icon-text { width: 72rpx; height: 72rpx; }
-.empty-text { font-size: 28rpx; color: #999999; }
+.empty-text { font-size: 32rpx; color: #999999; }
 .list-end { padding: 40rpx 0; text-align: center; }
 .end-text { font-size: $font-xs; color: $text-placeholder; }
 </style>

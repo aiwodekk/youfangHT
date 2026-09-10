@@ -33,13 +33,13 @@
 						<view class="category-icon" style="background: linear-gradient(135deg, #02898a, #04b0b2)">
 							<image class="icon-emoji" src="/static/icons/天坛.svg" />
 						</view>
-						<text class="category-name">国内社会实践</text>
+						<text class="category-name">国内实践</text>
 					</view>
 					<view class="category-item" @click="goMore('国际', 1)">
 						<view class="category-icon" style="background: linear-gradient(135deg, #6C5CE7, #A29BFE)">
 							<image class="icon-emoji" src="/static/icons/比萨斜塔.svg" />
 						</view>
-						<text class="category-name">国际社会实践</text>
+						<text class="category-name">国际实践</text>
 					</view>
 					<!-- <view class="category-item" @click="goMore('冬令营')">
 						<view class="category-icon" style="background: linear-gradient(135deg, #0984E3, #74B9FF)">
@@ -207,7 +207,7 @@ onMounted(() => {
 .page { min-height: 100vh; background: $bg-page; }
 .page-search { display: flex; align-items: center; height: 72rpx; background: #FFFFFF; border-radius: 36rpx; margin: 20rpx 32rpx 0; padding: 0 24rpx; box-shadow: $shadow-sm; }
 .search-icon { width: 36rpx; height: 36rpx; margin-right: 12rpx; }
-.search-placeholder { font-size: 26rpx; color: #999999; }
+.search-placeholder { font-size: 28rpx; color: #999999; }
 .scroll-content { height: calc(100vh - env(safe-area-inset-bottom)); }
 .carousel-section { padding: 20rpx 32rpx 0; }
 .carousel { height: 320rpx; border-radius: $radius-lg; overflow: hidden; }
@@ -215,7 +215,7 @@ onMounted(() => {
 .carousel-image { width: 100%; height: 100%; }
 .carousel-mask { position: absolute; left: 0; right: 0; bottom: 0; padding: 40rpx 24rpx 20rpx; background: linear-gradient(transparent, rgba(0,0,0,0.65)); }
 .carousel-name { display: block; font-size: $font-md; font-weight: 600; color: #FFFFFF; margin-bottom: 6rpx; }
-.carousel-tip { font-size: 22rpx; color: rgba(255,255,255,0.85); }
+.carousel-tip { font-size: 24rpx; color: rgba(255,255,255,0.85); }
 .category-section { padding: 32rpx; }
 .category-grid { display: flex; justify-content: space-between; gap: 24rpx; }
 .category-item { flex: 1; display: flex; align-items: center; background: #FFFFFF; border-radius: $radius-lg; padding: 24rpx; box-shadow: $shadow-sm; }
@@ -238,7 +238,7 @@ onMounted(() => {
 .cover-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
 .cover-icon { font-size: 80rpx; opacity: 0.6; }
 .card-tag { position: absolute; top: 16rpx; left: 16rpx; padding: 6rpx 20rpx; background: rgba(2, 137, 138, 0.9); border-radius: $radius-full; }
-.tag-text { font-size: 22rpx; color: #FFFFFF; }
+.tag-text { font-size: 24rpx; color: #FFFFFF; }
 .card-body { padding: 24rpx; }
 .card-title { font-size: $font-md; font-weight: 600; color: $text-primary; display: block; margin-bottom: 8rpx; }
 .card-desc { font-size: $font-sm; color: $text-placeholder; display: block; margin-bottom: 16rpx; }

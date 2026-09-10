@@ -412,7 +412,7 @@ onMounted(async () => {
 }
 
 .notice-arrow {
-	font-size: 36rpx;
+	font-size: 40rpx;
 	color: $text-placeholder;
 }
 

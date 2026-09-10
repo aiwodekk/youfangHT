@@ -337,7 +337,7 @@ onMounted(() => {
 .empty-state { display: flex; flex-direction: column; align-items: center; }
 .empty-icon { width: 160rpx; height: 160rpx; border-radius: 50%; background: #F0F8F8; display: flex; align-items: center; justify-content: center; margin-bottom: 32rpx; }
 .icon-text { font-size: 72rpx; }
-.empty-text { font-size: 28rpx; color: #999999; margin-bottom: 32rpx; }
+.empty-text { font-size: 32rpx; color: #999999; margin-bottom: 32rpx; }
 .empty-action { padding: 16rpx 48rpx; background: #02898a; border-radius: 40rpx; }
-.action-text { font-size: 28rpx; color: #FFFFFF; }
+.action-text { font-size: 32rpx; color: #FFFFFF; }
 </style>

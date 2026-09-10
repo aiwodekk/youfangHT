@@ -36,7 +36,7 @@ defineEmits(['click'])
 }
 
 .search-placeholder {
-	font-size: 28rpx;
+	font-size: 32rpx;
 	color: #999999;
 }
 </style>

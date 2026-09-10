@@ -257,7 +257,7 @@ onUnmounted(() => {
 }
 
 .method-icon {
-	font-size: 40rpx;
+	font-size: 44rpx;
 	margin-right: 20rpx;
 }
 
@@ -283,7 +283,7 @@ onUnmounted(() => {
 }
 
 .check-icon {
-	font-size: 24rpx;
+	font-size: 28rpx;
 	color: #FFFFFF;
 }
 

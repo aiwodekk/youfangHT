@@ -44,7 +44,7 @@ defineEmits(['action'])
 }
 
 .empty-text {
-	font-size: 28rpx;
+	font-size: 32rpx;
 	color: #999999;
 	margin-bottom: 32rpx;
 }
@@ -56,7 +56,7 @@ defineEmits(['action'])
 }
 
 .action-text {
-	font-size: 28rpx;
+	font-size: 32rpx;
 	color: #FFFFFF;
 }
 </style>

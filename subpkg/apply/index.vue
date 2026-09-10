@@ -680,7 +680,7 @@ onMounted(async () => {
 }
 
 .add-icon {
-	font-size: 36rpx;
+	font-size: 40rpx;
 	color: $primary;
 	margin-right: 12rpx;
 }
@@ -724,7 +724,7 @@ onMounted(async () => {
 }
 
 .price-num {
-	font-size: 40rpx;
+	font-size: 44rpx;
 	color: $price-color;
 	font-weight: 700;
 }
@@ -777,7 +777,7 @@ onMounted(async () => {
 }
 
 .size-picker-close {
-	font-size: 32rpx;
+	font-size: 36rpx;
 	color: $text-placeholder;
 	padding: 4rpx 8rpx;
 }

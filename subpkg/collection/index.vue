@@ -115,14 +115,14 @@ onMounted(() => loadData())
 .cover-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
 .cover-icon { font-size: 80rpx; opacity: 0.6; }
 .card-tag { position: absolute; top: 16rpx; left: 16rpx; padding: 6rpx 20rpx; background: rgba(2, 137, 138, 0.9); border-radius: $radius-full; }
-.tag-text { font-size: 22rpx; color: #FFFFFF; }
+.tag-text { font-size: 24rpx; color: #FFFFFF; }
 .card-body { padding: 24rpx; }
 .card-title { font-size: $font-md; font-weight: 600; color: $text-primary; display: block; margin-bottom: 8rpx; }
 .card-desc { font-size: $font-sm; color: $text-placeholder; display: block; margin-bottom: 16rpx; }
 .empty-state { display: flex; flex-direction: column; align-items: center; }
 .empty-icon { width: 160rpx; height: 160rpx; border-radius: 50%; background: #F0F8F8; display: flex; align-items: center; justify-content: center; margin-bottom: 32rpx; }
 .icon-text { font-size: 72rpx; }
-.empty-text { font-size: 28rpx; color: #999999; margin-bottom: 32rpx; }
+.empty-text { font-size: 32rpx; color: #999999; margin-bottom: 32rpx; }
 .empty-action { padding: 16rpx 48rpx; background: #02898a; border-radius: 40rpx; }
-.action-text { font-size: 28rpx; color: #FFFFFF; }
+.action-text { font-size: 32rpx; color: #FFFFFF; }
 </style>

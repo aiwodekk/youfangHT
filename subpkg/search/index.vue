@@ -35,7 +35,7 @@ const goBack = () => uni.navigateBack()
 .search-bar { flex: 1; display: flex; align-items: center; height: 72rpx; background: $bg-page; border-radius: 36rpx; padding: 0 24rpx; }
 .search-icon { width: 36rpx; height: 36rpx; margin-right: 12rpx; }
 .search-input { flex: 1; font-size: $font-md; color: $text-primary; }
-.clear-btn { font-size: 28rpx; color: $text-placeholder; padding: 0 12rpx; }
+.clear-btn { font-size: 32rpx; color: $text-placeholder; padding: 0 12rpx; }
 .cancel-btn { font-size: $font-md; color: $primary; margin-left: 20rpx; }
 .search-result { padding: 20rpx 32rpx; }
 .result-hint { font-size: $font-sm; color: $text-secondary; }

@@ -37,7 +37,7 @@ defineEmits(['change'])
 }
 
 .tab-text {
-	font-size: 28rpx;
+	font-size: 32rpx;
 	color: #666666;
 	transition: all 0.3s;
 }
