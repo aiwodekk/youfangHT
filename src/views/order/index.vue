@@ -59,15 +59,10 @@
                 <el-table-column prop="weight" label="体重" width="60" />
                 <el-table-column prop="gender" label="性别" width="40" />
                 <el-table-column prop="cloth" label="衣服尺码" width="80" />
-                <!-- <el-table-column prop="birthday" label="生日" width="100" /> -->
                 <el-table-column prop="grade" label="年级" width="60" />
-                <el-table-column prop="classes" label="班级" width="60" />
-                <el-table-column prop="minzu" label="民族" width="60" />
                 <el-table-column prop="mobile" label="手机号码" width="120" />
-                <!-- <el-table-column prop="id_type" label="身份类型" width="40" /> -->
                 <el-table-column prop="id_card" label="身份证号" width="175" />
                 <el-table-column prop="health_status" label="健康情况" width="40" />
-                <el-table-column prop="discount" label="优惠" width="40" />
                 <el-table-column prop="education" label="学校" min-width="100" />
                 <el-table-column prop="allergy" label="过敏史" min-width="100" />
                 <el-table-column label="操作" width="100">
@@ -82,7 +77,6 @@
                 <el-table-column prop="name" label="姓名" width="80" />
                 <el-table-column prop="role" label="关系" width="60" />
                 <el-table-column prop="mobile" label="手机号码" width="120" />
-                <!-- <el-table-column prop="id_type" label="身份类型" width="60" /> -->
                 <el-table-column prop="id_card" label="身份证号" width="175" />
                 <el-table-column label="操作" width="100">
                   <template #default="{ row: guardian }">
@@ -160,17 +154,10 @@
         <el-form-item label="身高"><el-input v-model="studentForm.height" /></el-form-item>
         <el-form-item label="体重"><el-input v-model="studentForm.weight" /></el-form-item>
         <el-form-item label="衣服尺码"><el-input v-model="studentForm.cloth" /></el-form-item>
-        <el-form-item label="生日">
-          <el-date-picker v-model="studentForm.birthday" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" style="width: 100%" />
-        </el-form-item>
         <el-form-item label="年级"><el-input v-model="studentForm.grade" /></el-form-item>
-        <el-form-item label="班级"><el-input v-model="studentForm.classes" /></el-form-item>
-        <el-form-item label="民族"><el-input v-model="studentForm.minzu" /></el-form-item>
         <el-form-item label="手机号码"><el-input v-model="studentForm.mobile" /></el-form-item>
-        <el-form-item label="身份类型"><el-input v-model="studentForm.id_type" /></el-form-item>
         <el-form-item label="身份证号"><el-input v-model="studentForm.id_card" /></el-form-item>
         <el-form-item label="健康情况"><el-input v-model="studentForm.health_status" /></el-form-item>
-        <el-form-item label="优惠"><el-input v-model="studentForm.discount" /></el-form-item>
         <el-form-item label="学校"><el-input v-model="studentForm.education" /></el-form-item>
         <el-form-item label="过敏史"><el-input v-model="studentForm.allergy" /></el-form-item>
       </el-form>
@@ -196,7 +183,6 @@
         <el-form-item label="姓名"><el-input v-model="guardianForm.name" /></el-form-item>
         <el-form-item label="关系"><el-input v-model="guardianForm.role" /></el-form-item>
         <el-form-item label="手机号码"><el-input v-model="guardianForm.mobile" /></el-form-item>
-        <el-form-item label="身份类型"><el-input v-model="guardianForm.id_type" /></el-form-item>
         <el-form-item label="身份证号"><el-input v-model="guardianForm.id_card" /></el-form-item>
       </el-form>
       <template #footer>
@@ -308,15 +294,15 @@ const filters = reactive({
 const studentDialogVisible = ref(false)
 const studentSubmitLoading = ref(false)
 const studentForm = reactive({
-  id: null, name: '', height: '', weight: '', gender: '', cloth: '', birthday: '',
-  grade: '', classes: '', minzu: '', mobile: '', id_type: '', id_card: '',
-  health_status: '', discount: '', education: '', allergy: '',
+  id: null, name: '', height: '', weight: '', gender: '', cloth: '',
+  grade: '', mobile: '', id_card: '',
+  health_status: '', education: '', allergy: '',
 })
 const currentOrderCode = ref('')
 
 const guardianDialogVisible = ref(false)
 const guardianSubmitLoading = ref(false)
-const guardianForm = reactive({ id: null, name: '', role: '', mobile: '', id_type: '', id_card: '' })
+const guardianForm = reactive({ id: null, name: '', role: '', mobile: '', id_card: '' })
 
 const exportDialogVisible = ref(false)
 const multiExportDialogVisible = ref(false)
@@ -428,10 +414,10 @@ function handleEditStudent(student, order) {
   currentOrderCode.value = order.code
   Object.assign(studentForm, {
     id: student.id, name: student.name || '', height: student.height || '',
-    weight: student.weight || '', gender: student.gender || '', cloth: student.cloth || '', birthday: student.birthday || '',
-    grade: student.grade || '', classes: student.classes || '', minzu: student.minzu || '',
-    mobile: student.mobile || '', id_type: student.id_type || '', id_card: student.id_card || '',
-    health_status: student.health_status || '', discount: student.discount || '',
+    weight: student.weight || '', gender: student.gender || '', cloth: student.cloth || '',
+    grade: student.grade || '',
+    mobile: student.mobile || '', id_card: student.id_card || '',
+    health_status: student.health_status || '',
     education: student.education || '', allergy: student.allergy || '',
   })
   studentDialogVisible.value = true
@@ -456,7 +442,7 @@ function handleEditGuardian(guardian, order) {
   currentOrderCode.value = order.code
   Object.assign(guardianForm, {
     id: guardian.id, name: guardian.name || '', role: guardian.role || '', mobile: guardian.mobile || '',
-    id_type: guardian.id_type || '', id_card: guardian.id_card || '',
+    id_card: guardian.id_card || '',
   })
   guardianDialogVisible.value = true
 }
