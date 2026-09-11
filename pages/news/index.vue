@@ -39,7 +39,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { onPullDownRefresh as onPullDown } from '@dcloudio/uni-app'
+import { onPullDownRefresh as onPullDown, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { getInformation } from '@/api/news'
 import { getImageUrl } from '@/utils/helpers'
 
@@ -86,6 +86,18 @@ onPullDown(() => onRefresh())
 
 onMounted(() => {
 	loadData(true)
+})
+
+onShareAppMessage(() => {
+	return {
+		title: '有方青少社会实践',
+		path: '/pages/news/index',
+		imageUrl: list.value[0]?.cover_url ? getImageUrl(list.value[0].cover_url) : ''
+	}
+})
+
+onShareTimeline(() => {
+	return { title: '有方青少社会实践' }
 })
 </script>
 

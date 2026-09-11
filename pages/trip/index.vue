@@ -52,7 +52,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { onPullDownRefresh as onPullDown } from '@dcloudio/uni-app'
+import { onPullDownRefresh as onPullDown, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { getTrips } from '@/api/actions'
 import { getCourseDetail, getCoursePictures } from '@/api/course'
 import { getImageUrl, formatDate } from '@/utils/helpers'
@@ -158,6 +158,20 @@ onPullDown(() => onRefresh())
 
 onMounted(() => {
 	loadData(true)
+})
+
+onShareAppMessage(() => {
+	const first = filteredList.value[0]
+	const cid = first?.courseId
+	return {
+		title: '有方青少社会实践',
+		path: '/pages/trip/index',
+		imageUrl: cid && courseImages.value[cid] ? courseImages.value[cid] : ''
+	}
+})
+
+onShareTimeline(() => {
+	return { title: '有方青少社会实践' }
 })
 </script>
 

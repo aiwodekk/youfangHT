@@ -102,7 +102,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { onPullDownRefresh as onPullDown } from '@dcloudio/uni-app'
+import { onPullDownRefresh as onPullDown, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { getCarousel, getCommentedCourses, getCoursePictures } from '@/api/course'
 import { getImageUrl } from '@/utils/helpers'
 
@@ -200,6 +200,18 @@ onPullDown(() => onRefresh())
 
 onMounted(() => {
 	loadData(true)
+})
+
+onShareAppMessage(() => {
+	return {
+		title: '有方青少社会实践',
+		path: '/pages/home/index',
+		imageUrl: carouselList.value[0]?.image || ''
+	}
+})
+
+onShareTimeline(() => {
+	return { title: '有方青少社会实践' }
 })
 </script>
 

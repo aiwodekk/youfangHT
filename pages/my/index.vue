@@ -119,6 +119,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { useAuth } from '@/composables/useAuth'
 import { getPhoneNumber, uploadImage, updateUserMobile, updateUserInfo } from '@/api/user'
@@ -232,6 +233,17 @@ onMounted(() => {
 	if (userStore.isLoggedIn) {
 		userStore.fetchUser()
 	}
+})
+
+onShareAppMessage(() => {
+	return {
+		title: '有方青少社会实践',
+		path: '/pages/my/index'
+	}
+})
+
+onShareTimeline(() => {
+	return { title: '有方青少社会实践' }
 })
 </script>
 
