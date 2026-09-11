@@ -17,15 +17,12 @@
         <span class="filter-label">退款状态</span>
         <el-select v-model="filters.status" placeholder="请选择" clearable style="width: 130px">
           <el-option label="已取消" :value="0" />
-          <el-option label="待定" :value="1" />
+          <el-option label="商家拒绝" :value="1" />
           <el-option label="待支付" :value="2" />
           <el-option label="已支付" :value="3" />
-          <el-option label="已退款" :value="4" />
-          <el-option label="待退款" :value="5" />
-          <el-option label="退款记录" :value="6" />
-          <el-option label="商家拒绝记录" :value="7" />
-          <el-option label="微信拒绝记录" :value="8" />
-          <el-option label="其他" :value="9" />
+          <el-option label="待退款" :value="4" />
+          <el-option label="其他" :value="5" />
+          <el-option label="已退款" :value="6" />
         </el-select>
         <el-button type="primary" @click="handleSearch">查询</el-button>
         <el-button @click="handleReset">显示所有</el-button>
@@ -77,7 +74,7 @@
         <el-table-column prop="refund_time" label="退款时间" width="160" />
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="{ row }">
-            <template v-if="row.status === 5">
+            <template v-if="row.status === 4">
               <el-button size="small" type="success" link @click="handleAgree(row)">同意退款</el-button>
               <el-button size="small" type="danger" link @click="handleReject(row)">商家拒绝</el-button>
             </template>
@@ -137,7 +134,7 @@ const filters = reactive({ name: '', date: '', rejectTime: '', status: '' })
 
 const refundForm = reactive({ amount: 0, reason: '' })
 
-const statusText = ['已取消', '待定', '待支付', '已支付', '已退款', '退款账单（待退款）', '退款账单（已退款）', '退款账单（已拒绝）', '退款账单（已取消）', '其他']
+const statusText = ['已取消', '拒绝退款', '待支付', '已支付', '待退款', '其他', '已退款']
 
 const suggestedAmount = computed(() => {
   if (!currentRow.value) return '0.00'

@@ -27,15 +27,12 @@
         <span class="filter-label">订单状态</span>
         <el-select v-model="filters.status" placeholder="请选择" clearable style="width: 130px">
           <el-option label="已取消" :value="0" />
-          <el-option label="待定" :value="1" />
+          <el-option label="商家拒绝" :value="1" />
           <el-option label="待支付" :value="2" />
           <el-option label="已支付" :value="3" />
-          <el-option label="已退款" :value="5" />
           <el-option label="待退款" :value="4" />
-          <el-option label="退款记录" :value="6" />
-          <el-option label="商家拒绝记录" :value="7" />
-          <el-option label="微信拒绝记录" :value="8" />
-          <el-option label="其他" :value="9" />
+          <el-option label="其他" :value="5" />
+          <el-option label="已退款" :value="6" />
         </el-select>
         <span class="filter-label">线上/线下</span>
         <el-select v-model="filters.onOff" placeholder="请选择" clearable style="width: 110px">
@@ -82,6 +79,7 @@
               <div class="expand-title" style="margin-top: 12px">陪同人信息</div>
               <el-table :data="row.guardianData || []" border size="small" style="width: 100%">
                 <el-table-column prop="id" label="id" width="60" />
+                <el-table-column prop="name" label="姓名" width="80" />
                 <el-table-column prop="role" label="关系" width="60" />
                 <el-table-column prop="mobile" label="手机号码" width="120" />
                 <!-- <el-table-column prop="id_type" label="身份类型" width="60" /> -->
@@ -195,6 +193,7 @@
 
     <el-dialog v-model="guardianDialogVisible" title="修改信息" width="600px" destroy-on-close>
       <el-form :model="guardianForm" label-width="100px">
+        <el-form-item label="姓名"><el-input v-model="guardianForm.name" /></el-form-item>
         <el-form-item label="关系"><el-input v-model="guardianForm.role" /></el-form-item>
         <el-form-item label="手机号码"><el-input v-model="guardianForm.mobile" /></el-form-item>
         <el-form-item label="身份类型"><el-input v-model="guardianForm.id_type" /></el-form-item>
@@ -299,7 +298,7 @@ function previewSignature(url) {
   signaturePreviewVisible.value = true
 }
 
-const statusText = ['已取消', '待定', '待支付', '已支付', '已退款', '退款账单（待退款）', '退款账单（已退款）', '退款账单（已拒绝）', '退款账单（已取消）', '其他']
+const statusText = ['已取消', '拒绝退款', '待支付', '已支付', '待退款', '其他', '已退款']
 
 const filters = reactive({
   name: '', education: '', courseId: '', courseRuleId: '',
@@ -317,7 +316,7 @@ const currentOrderCode = ref('')
 
 const guardianDialogVisible = ref(false)
 const guardianSubmitLoading = ref(false)
-const guardianForm = reactive({ id: null, role: '', mobile: '', id_type: '', id_card: '' })
+const guardianForm = reactive({ id: null, name: '', role: '', mobile: '', id_type: '', id_card: '' })
 
 const exportDialogVisible = ref(false)
 const multiExportDialogVisible = ref(false)
@@ -456,7 +455,7 @@ async function handleStudentSubmit() {
 function handleEditGuardian(guardian, order) {
   currentOrderCode.value = order.code
   Object.assign(guardianForm, {
-    id: guardian.id, role: guardian.role || '', mobile: guardian.mobile || '',
+    id: guardian.id, name: guardian.name || '', role: guardian.role || '', mobile: guardian.mobile || '',
     id_type: guardian.id_type || '', id_card: guardian.id_card || '',
   })
   guardianDialogVisible.value = true

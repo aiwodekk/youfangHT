@@ -3,6 +3,7 @@ import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'url'
 
 export default defineConfig({
+  base: './',
   plugins: [vue()],
   resolve: {
     alias: {
@@ -13,12 +14,12 @@ export default defineConfig({
     port: 8083,
     proxy: {
       '/api': {
-        target: 'http://59.110.157.73:8000',
+        target: 'https://www.bsgjyxlx.com',
         // target: 'http://localhost:8000',
         changeOrigin: true,
       },
       '/files': {
-        target: 'http://59.110.157.73:8000',
+        target: 'https://www.bsgjyxlx.com',
         // target: 'http://localhost:8000',
         changeOrigin: true,
       },
