@@ -90,14 +90,14 @@ onMounted(() => {
 
 onShareAppMessage(() => {
 	return {
-		title: '有方青少社会实践',
+		title: '有方青少研学旅行',
 		path: '/pages/news/index',
 		imageUrl: list.value[0]?.cover_url ? getImageUrl(list.value[0].cover_url) : ''
 	}
 })
 
 onShareTimeline(() => {
-	return { title: '有方青少社会实践' }
+	return { title: '有方青少研学旅行' }
 })
 </script>
 

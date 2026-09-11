@@ -3,7 +3,7 @@
 		{
 			"path": "pages/home/index",
 			"style": {
-				"navigationBarTitleText": "有方社会实践"
+				"navigationBarTitleText": "有方研学"
 			}
 		},
 		{
@@ -120,7 +120,7 @@
 	},
 	"globalStyle": {
 		"navigationBarTextStyle": "white",
-		"navigationBarTitleText": "有方青少社会实践",
+		"navigationBarTitleText": "有方青少研学旅行",
 		"navigationBarBackgroundColor": "#02898a",
 		"backgroundColor": "#F5F6FA"
 	},

@@ -204,21 +204,21 @@ onMounted(() => {
 
 onShareAppMessage(() => {
 	return {
-		title: '有方青少社会实践',
+		title: '有方青少研学旅行',
 		path: '/pages/home/index',
 		imageUrl: carouselList.value[0]?.image || ''
 	}
 })
 
 onShareTimeline(() => {
-	return { title: '有方青少社会实践' }
+	return { title: '有方青少研学旅行' }
 })
 </script>
 
 <style lang="scss" scoped>
 .page { min-height: 100vh; background: $bg-page; }
 .page-search { display: flex; align-items: center; height: 72rpx; background: #FFFFFF; border-radius: 36rpx; margin: 20rpx 32rpx 0; padding: 0 24rpx; box-shadow: $shadow-sm; }
-.search-icon { width: 50rpx; height: 50rpx; margin-right: 12rpx; }
+.search-icon { width: 60rpx; height: 60rpx; margin-right: 12rpx; }
 .search-placeholder { font-size: 28rpx; color: #999999; }
 .scroll-content { height: calc(100vh - env(safe-area-inset-bottom)); }
 .carousel-section { padding: 20rpx 32rpx 0; }
@@ -231,8 +231,8 @@ onShareTimeline(() => {
 .category-section { padding: 32rpx; }
 .category-grid { display: flex; justify-content: space-between; gap: 24rpx; }
 .category-item { flex: 1; display: flex; align-items: center; background: #FFFFFF; border-radius: $radius-lg; padding: 24rpx; box-shadow: $shadow-sm; }
-.category-icon { width: 88rpx; height: 88rpx; border-radius: $radius-md; display: flex; align-items: center; justify-content: center; margin-right: 20rpx; flex-shrink: 0; }
-.icon-emoji { width: 88rpx; height: 88rpx; }
+.category-icon { width: 110rpx; height: 110rpx; border-radius: $radius-md; display: flex; align-items: center; justify-content: center; margin-right: 20rpx; flex-shrink: 0; }
+.icon-emoji { width: 110rpx; height: 110rpx; }
 .category-name { flex: 1; font-size: $font-base; color: $text-primary; font-weight: 600; }
 .section { padding: 0 32rpx 32rpx; }
 .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24rpx; }

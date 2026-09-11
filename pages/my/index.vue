@@ -57,13 +57,13 @@
 				</view>
 				<view class="order-item" @click="goOrders('未付款')">
 					<view class="order-icon-wrap">
-						<image class="order-icon1" src="/static/icons/待付款.png" />
+						<image class="order-icon2" src="/static/icons/待付款.png" />
 					</view>
 					<text class="order-name">待付款</text>
 				</view>
 				<view class="order-item" @click="goOrders('已付款')">
 					<view class="order-icon-wrap">
-						<image class="order-icon1" src="/static/icons/已付款.png" />
+						<image class="order-icon2" src="/static/icons/已付款.png" />
 					</view>
 					<text class="order-name">已付款</text>
 				</view>
@@ -237,13 +237,13 @@ onMounted(() => {
 
 onShareAppMessage(() => {
 	return {
-		title: '有方青少社会实践',
+		title: '有方青少研学旅行',
 		path: '/pages/my/index'
 	}
 })
 
 onShareTimeline(() => {
-	return { title: '有方青少社会实践' }
+	return { title: '有方青少研学旅行' }
 })
 </script>
 
@@ -278,8 +278,9 @@ onShareTimeline(() => {
 .order-item { display: flex; flex-direction: column; align-items: center; width: 25%; }
 // background: $bg-page;
 .order-icon-wrap { width: 100rpx; height: 100rpx; border-radius: 50%;  display: flex; align-items: center; justify-content: center; margin-bottom: 12rpx; }
-.order-icon { width: 60rpx; height: 60rpx; }
-.order-icon1 { width: 70rpx; height: 70rpx; }
+.order-icon { width: 80rpx; height: 80rpx; }
+.order-icon1 { width: 90rpx; height: 90rpx; }
+.order-icon2 { width: 100rpx; height: 100rpx; }
 .order-name { font-size: $font-md; color: $text-secondary; }
 .menu-section { background: #FFFFFF; margin: 20rpx 32rpx; border-radius: $radius-lg; padding: 8rpx 0; box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04); }
 .menu-item { display: flex; align-items: center; padding: 28rpx 32rpx; }

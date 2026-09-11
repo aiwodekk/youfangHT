@@ -164,14 +164,14 @@ onShareAppMessage(() => {
 	const first = filteredList.value[0]
 	const cid = first?.courseId
 	return {
-		title: '有方青少社会实践',
+		title: '有方青少研学旅行',
 		path: '/pages/trip/index',
 		imageUrl: cid && courseImages.value[cid] ? courseImages.value[cid] : ''
 	}
 })
 
 onShareTimeline(() => {
-	return { title: '有方青少社会实践' }
+	return { title: '有方青少研学旅行' }
 })
 </script>
 
