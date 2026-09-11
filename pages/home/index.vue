@@ -30,13 +30,13 @@
 			<view class="category-section">
 				<view class="category-grid">
 					<view class="category-item" @click="goMore('国内', 0)">
-						<view class="category-icon" style="background: linear-gradient(135deg, #02898a, #04b0b2)">
+						<view class="category-icon" >
 							<image class="icon-emoji" src="/static/icons/天坛.png" />
 						</view>
 						<text class="category-name">境内活动</text>
 					</view>
 					<view class="category-item" @click="goMore('国际', 1)">
-						<view class="category-icon" style="background: linear-gradient(135deg, #6C5CE7, #A29BFE)">
+						<view class="category-icon" >
 							<image class="icon-emoji" src="/static/icons/比萨斜塔.png" />
 						</view>
 						<text class="category-name">海外活动</text>
@@ -206,7 +206,7 @@ onMounted(() => {
 <style lang="scss" scoped>
 .page { min-height: 100vh; background: $bg-page; }
 .page-search { display: flex; align-items: center; height: 72rpx; background: #FFFFFF; border-radius: 36rpx; margin: 20rpx 32rpx 0; padding: 0 24rpx; box-shadow: $shadow-sm; }
-.search-icon { width: 36rpx; height: 36rpx; margin-right: 12rpx; }
+.search-icon { width: 50rpx; height: 50rpx; margin-right: 12rpx; }
 .search-placeholder { font-size: 28rpx; color: #999999; }
 .scroll-content { height: calc(100vh - env(safe-area-inset-bottom)); }
 .carousel-section { padding: 20rpx 32rpx 0; }
@@ -220,7 +220,7 @@ onMounted(() => {
 .category-grid { display: flex; justify-content: space-between; gap: 24rpx; }
 .category-item { flex: 1; display: flex; align-items: center; background: #FFFFFF; border-radius: $radius-lg; padding: 24rpx; box-shadow: $shadow-sm; }
 .category-icon { width: 88rpx; height: 88rpx; border-radius: $radius-md; display: flex; align-items: center; justify-content: center; margin-right: 20rpx; flex-shrink: 0; }
-.icon-emoji { width: 56rpx; height: 56rpx; }
+.icon-emoji { width: 88rpx; height: 88rpx; }
 .category-name { flex: 1; font-size: $font-base; color: $text-primary; font-weight: 600; }
 .section { padding: 0 32rpx 32rpx; }
 .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24rpx; }

@@ -31,7 +31,7 @@
 			</view>
 			<view v-else class="login-hint" @click="doLogin">
 				<view class="avatar avatar-placeholder">
-					<image class="avatar-svg" src="/static/icons/头像男孩.png" />
+					<image class="avatar-svg" src="/static/icons/头像男孩.svg" />
 				</view>
 				<view class="user-text">
 					<text class="nickname">点击登录</text>
@@ -57,19 +57,19 @@
 				</view>
 				<view class="order-item" @click="goOrders('未付款')">
 					<view class="order-icon-wrap">
-						<image class="order-icon" src="/static/icons/待付款.png" />
+						<image class="order-icon1" src="/static/icons/待付款.png" />
 					</view>
 					<text class="order-name">待付款</text>
 				</view>
 				<view class="order-item" @click="goOrders('已付款')">
 					<view class="order-icon-wrap">
-						<image class="order-icon" src="/static/icons/已付款.png" />
+						<image class="order-icon1" src="/static/icons/已付款.png" />
 					</view>
 					<text class="order-name">已付款</text>
 				</view>
 				<view class="order-item" @click="goOrders('退款')">
 					<view class="order-icon-wrap">
-						<image class="order-icon" src="/static/icons/退款.png" />
+						<image class="order-icon1" src="/static/icons/退款.png" />
 					</view>
 					<text class="order-name">退款</text>
 				</view>
@@ -264,8 +264,10 @@ onMounted(() => {
 .all-arrow { font-size: $font-xl; color: $text-placeholder; margin-left: 4rpx; }
 .order-grid { display: flex; justify-content: space-between; }
 .order-item { display: flex; flex-direction: column; align-items: center; width: 25%; }
-.order-icon-wrap { width: 100rpx; height: 100rpx; border-radius: 50%; background: $bg-page; display: flex; align-items: center; justify-content: center; margin-bottom: 12rpx; }
+// background: $bg-page;
+.order-icon-wrap { width: 100rpx; height: 100rpx; border-radius: 50%;  display: flex; align-items: center; justify-content: center; margin-bottom: 12rpx; }
 .order-icon { width: 60rpx; height: 60rpx; }
+.order-icon1 { width: 70rpx; height: 70rpx; }
 .order-name { font-size: $font-md; color: $text-secondary; }
 .menu-section { background: #FFFFFF; margin: 20rpx 32rpx; border-radius: $radius-lg; padding: 8rpx 0; box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04); }
 .menu-item { display: flex; align-items: center; padding: 28rpx 32rpx; }

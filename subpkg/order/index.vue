@@ -285,7 +285,7 @@ onMounted(() => {
 .page { min-height: 100vh; background: $bg-page; }
 .filter-bar { display: flex; background: #FFFFFF; padding: 0 24rpx; box-shadow: $shadow-sm; }
 .filter-item { position: relative; padding: 24rpx 20rpx; flex-shrink: 0; }
-.filter-text { font-size: $font-base; color: $text-secondary; }
+.filter-text { font-size: 30rpx; color: $text-secondary; }
 .filter-item.active .filter-text { color: $primary; font-weight: 600; }
 .filter-indicator { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 32rpx; height: 5rpx; background: $primary; border-radius: 3rpx; }
 .scroll-content { height: calc(100vh - 80rpx); }
