@@ -314,7 +314,7 @@ onMounted(() => {
 .card-body { display: flex; }
 .order-cover { width: 160rpx; height: 120rpx; border-radius: $radius-md; overflow: hidden; flex-shrink: 0; background: #02898a; }
 .cover-img { width: 100%; height: 100%; }
-.order-info { flex: 1; margin-left: 24rpx; }
+.order-info { flex: 1; min-width: 0; margin-left: 24rpx; }
 .order-title { font-size: $font-md; font-weight: 600; color: $text-primary; display: block; margin-bottom: 12rpx; }
 .info-row { display: flex; align-items: center; margin-bottom: 6rpx; }
 .info-label { font-size: $font-xs; color: $text-placeholder; width: 80rpx; }
