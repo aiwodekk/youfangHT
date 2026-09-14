@@ -26,7 +26,7 @@
 			<text class="card-title">支付方式</text>
 			<view class="method-item active" @click="selectMethod('wechat')">
 				<view class="method-left">
-					<text class="method-icon">💚</text>
+					<image class="order-icon" src="/static/icons/微信.svg" />
 					<text class="method-name">微信支付</text>
 				</view>
 				<view class="method-check" :class="{ active: payMethod === 'wechat' }">
@@ -322,5 +322,10 @@ onUnmounted(() => {
 	font-size: $font-lg;
 	color: #FFFFFF;
 	font-weight: 700;
+}
+.order-icon {
+	width: 50rpx;
+	height: 50rpx;
+	margin-right: 20rpx;
 }
 </style>

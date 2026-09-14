@@ -22,7 +22,7 @@
 					<text class="course-name">{{ course.name }}</text>
 					<view class="info-meta">
 						<view class="meta-item">
-							<image class="order-icon" src="/static/icons/年级.svg" />
+							<image class="order-icon" src="/static/icons/年级.svg"  style="margin-right: 10rpx;"/>
 							<text class="meta-value">{{ course.student || '--' }}</text>
 						</view>
 						<view class="meta-item">

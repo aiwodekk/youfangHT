@@ -75,7 +75,7 @@
 					</view>
 						<view class="form-item">
 							<text class="item-label">学校</text>
-							<picker v-if="schoolOptions.length" :range="schoolOptions" @change="onSchoolChange($event, index)">
+							<picker v-if="schoolOptions.length" class="item-picker" :range="schoolOptions" @change="onSchoolChange($event, index)">
 								<view class="picker-content">
 									<text :class="['picker-text', student.school ? '' : 'placeholder']">
 										{{ student.school || '请选择学校' }}
@@ -87,7 +87,7 @@
 						</view>
 						<view class="form-item">
 							<text class="item-label">年级</text>
-							<picker :range="gradeOptions" @change="onGradeChange($event, index)">
+							<picker class="item-picker" :range="gradeOptions" @change="onGradeChange($event, index)">
 								<view class="picker-content">
 									<text :class="['picker-text', student.grade ? '' : 'placeholder']">
 										{{ student.grade || '请选择年级' }}
@@ -98,7 +98,7 @@
 						</view>
 						<view class="form-item">
 							<text class="item-label">班级</text>
-							<picker :range="classOptions" @change="onClassChange($event, index)">
+							<picker class="item-picker" :range="classOptions" @change="onClassChange($event, index)">
 								<view class="picker-content">
 									<text :class="['picker-text', student.classes ? '' : 'placeholder']">
 										{{ student.classes || '请选择班级' }}
@@ -688,6 +688,11 @@ onMounted(async () => {
 	display: flex;
 	align-items: center;
 	justify-content: flex-end;
+}
+
+.item-picker {
+	flex: 1;
+	min-width: 0;
 }
 
 .picker-text {
