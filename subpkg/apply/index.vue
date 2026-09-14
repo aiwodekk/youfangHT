@@ -75,14 +75,33 @@
 					</view>
 						<view class="form-item">
 							<text class="item-label">学校</text>
-							<input class="item-input" v-model="student.school" placeholder="请输入就读学校" />
+							<picker v-if="schoolOptions.length" :range="schoolOptions" @change="onSchoolChange($event, index)">
+								<view class="picker-content">
+									<text :class="['picker-text', student.school ? '' : 'placeholder']">
+										{{ student.school || '请选择学校' }}
+									</text>
+									<text class="picker-arrow">›</text>
+								</view>
+							</picker>
+							<input v-else class="item-input" v-model="student.school" placeholder="请输入就读学校" />
 						</view>
 						<view class="form-item">
-							<text class="item-label">年级班级</text>
+							<text class="item-label">年级</text>
 							<picker :range="gradeOptions" @change="onGradeChange($event, index)">
 								<view class="picker-content">
 									<text :class="['picker-text', student.grade ? '' : 'placeholder']">
-										{{ student.grade || '请选择年级班级' }}
+										{{ student.grade || '请选择年级' }}
+									</text>
+									<text class="picker-arrow">›</text>
+								</view>
+							</picker>
+						</view>
+						<view class="form-item">
+							<text class="item-label">班级</text>
+							<picker :range="classOptions" @change="onClassChange($event, index)">
+								<view class="picker-content">
+									<text :class="['picker-text', student.classes ? '' : 'placeholder']">
+										{{ student.classes || '请选择班级' }}
 									</text>
 									<text class="picker-arrow">›</text>
 								</view>
@@ -229,11 +248,14 @@ import { ref, computed, onMounted } from 'vue'
 import { formatDate, getImageUrl } from '@/utils/helpers'
 import { useUserStore } from '@/store/user'
 import { getClothSizes } from '@/api/course'
+import { getSchools } from '@/api/actions'
 
 const course = ref({})
 const rule = ref({})
 const userStore = useUserStore()
+const schoolOptions = ref([])
 const gradeOptions = ['一年级', '二年级', '三年级', '四年级', '五年级', '六年级', '初一', '初二', '初三', '高一', '高二', '高三']
+const classOptions = Array.from({ length: 50 }, (_, i) => `${i + 1}班`)
 const healthOptions = ['健康', '有特殊情况']
 
 const clothSizes = ref([])
@@ -271,7 +293,7 @@ const confirmSize = () => {
 }
 
 const createStudent = () => ({
-	name: '', gender: '男', height: '', weight: '', size: '', school: '', grade: '', phone: '', idCard: '', allergy: '', health: '健康', healthDesc: ''
+	name: '', gender: '男', height: '', weight: '', size: '', school: '', grade: '', classes: '', phone: '', idCard: '', allergy: '', health: '健康', healthDesc: ''
 })
 
 const students = ref([createStudent()])
@@ -299,6 +321,14 @@ const removeStudent = (index) => {
 
 const onGradeChange = (e, index) => {
 	students.value[index].grade = gradeOptions[e.detail.value]
+}
+
+const onSchoolChange = (e, index) => {
+	students.value[index].school = schoolOptions.value[e.detail.value]
+}
+
+const onClassChange = (e, index) => {
+	students.value[index].classes = classOptions[e.detail.value]
 }
 
 const autoMatchSize = (height, weight) => {
@@ -337,7 +367,7 @@ const validate = () => {
 			{ field: s.name, name: '姓名' },
 			{ field: s.height, name: '身高' },
 			{ field: s.school, name: '学校' },
-			{ field: s.grade, name: '年级班级' },
+			{ field: s.grade, name: '年级' },
 			{ field: s.phone, name: '联系电话' },
 			{ field: s.idCard, name: '身份证号' }
 		]
@@ -410,7 +440,7 @@ const handleSubmit = () => {
 		cloth: s.size || autoMatchSize(s.height, s.weight),
 		education: s.school,
 		grade: s.grade,
-		classes: '',
+		classes: s.classes,
 		mobile: s.phone,
 		id_card: s.idCard,
 		allergy: s.allergy || '无',
@@ -463,6 +493,12 @@ onMounted(async () => {
 		if (Array.isArray(list)) clothSizes.value = list
 	} catch (e) {
 		console.error('获取尺码列表失败', e)
+	}
+	try {
+		const list = await getSchools()
+		if (Array.isArray(list)) schoolOptions.value = list.map((s) => s.name)
+	} catch (e) {
+		console.error('获取学校列表失败', e)
 	}
 })
 </script>

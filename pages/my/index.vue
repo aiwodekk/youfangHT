@@ -71,7 +71,7 @@
 					<view class="order-icon-wrap">
 						<image class="order-icon1" src="/static/icons/退款.png" />
 					</view>
-					<text class="order-name">退款</text>
+					<text class="order-name">退款/售后</text>
 				</view>
 			</view>
 		</view>

@@ -34,7 +34,7 @@ export function useAuth() {
 
 	const selectLoginMethod = (after, cancel) => {
 		uni.showActionSheet({
-			itemList: ['以学校报名', '以个人报名'],
+			itemList: ['以学校名义报名', '以个人名义报名'],
 			success: (res) => {
 				after && after(res.tapIndex === 0 ? 1 : 0)
 			},
