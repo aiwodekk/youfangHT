@@ -63,7 +63,14 @@
                 <el-table-column prop="classes" label="班级" width="60" />
                 <el-table-column prop="mobile" label="手机号码" width="120" />
                 <el-table-column prop="id_card" label="身份证号" width="175" />
-                <el-table-column prop="health_status" label="健康情况" width="40" />
+                <el-table-column prop="health_status" label="健康情况" width="90">
+                  <template #default="{ row }">{{ row.health_status === 2 ? '其他' : row.health_status }}</template>
+                </el-table-column>
+                <el-table-column prop="health_desc" label="健康情况说明" min-width="120">
+                  <template #default="{ row }">
+                    <span v-if="row.health_status === 2">{{ row.health_desc || '' }}</span>
+                  </template>
+                </el-table-column>
                 <el-table-column prop="education" label="学校" min-width="100" />
                 <el-table-column prop="allergy" label="过敏史" min-width="100" />
                 <el-table-column label="操作" width="100">
@@ -160,6 +167,7 @@
         <el-form-item label="手机号码"><el-input v-model="studentForm.mobile" /></el-form-item>
         <el-form-item label="身份证号"><el-input v-model="studentForm.id_card" /></el-form-item>
         <el-form-item label="健康情况"><el-input v-model="studentForm.health_status" /></el-form-item>
+        <el-form-item v-if="Number(studentForm.health_status) === 2" label="健康情况说明"><el-input v-model="studentForm.health_desc" /></el-form-item>
         <el-form-item label="学校"><el-input v-model="studentForm.education" /></el-form-item>
         <el-form-item label="过敏史"><el-input v-model="studentForm.allergy" /></el-form-item>
       </el-form>
@@ -298,7 +306,7 @@ const studentSubmitLoading = ref(false)
 const studentForm = reactive({
   id: null, name: '', height: '', weight: '', gender: '', cloth: '',
   grade: '', classes: '', mobile: '', id_card: '',
-  health_status: '', education: '', allergy: '',
+  health_status: '', health_desc: '', education: '', allergy: '',
 })
 const currentOrderCode = ref('')
 
@@ -419,7 +427,7 @@ function handleEditStudent(student, order) {
     weight: student.weight || '', gender: student.gender || '', cloth: student.cloth || '',
     grade: student.grade || '', classes: student.classes || '',
     mobile: student.mobile || '', id_card: student.id_card || '',
-    health_status: student.health_status || '',
+    health_status: student.health_status || '', health_desc: student.health_desc || '',
     education: student.education || '', allergy: student.allergy || '',
   })
   studentDialogVisible.value = true
