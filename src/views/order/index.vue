@@ -60,6 +60,7 @@
                 <el-table-column prop="gender" label="性别" width="40" />
                 <el-table-column prop="cloth" label="衣服尺码" width="80" />
                 <el-table-column prop="grade" label="年级" width="60" />
+                <el-table-column prop="classes" label="班级" width="60" />
                 <el-table-column prop="mobile" label="手机号码" width="120" />
                 <el-table-column prop="id_card" label="身份证号" width="175" />
                 <el-table-column prop="health_status" label="健康情况" width="40" />
@@ -155,6 +156,7 @@
         <el-form-item label="体重"><el-input v-model="studentForm.weight" /></el-form-item>
         <el-form-item label="衣服尺码"><el-input v-model="studentForm.cloth" /></el-form-item>
         <el-form-item label="年级"><el-input v-model="studentForm.grade" /></el-form-item>
+        <el-form-item label="班级"><el-input v-model="studentForm.classes" /></el-form-item>
         <el-form-item label="手机号码"><el-input v-model="studentForm.mobile" /></el-form-item>
         <el-form-item label="身份证号"><el-input v-model="studentForm.id_card" /></el-form-item>
         <el-form-item label="健康情况"><el-input v-model="studentForm.health_status" /></el-form-item>
@@ -295,7 +297,7 @@ const studentDialogVisible = ref(false)
 const studentSubmitLoading = ref(false)
 const studentForm = reactive({
   id: null, name: '', height: '', weight: '', gender: '', cloth: '',
-  grade: '', mobile: '', id_card: '',
+  grade: '', classes: '', mobile: '', id_card: '',
   health_status: '', education: '', allergy: '',
 })
 const currentOrderCode = ref('')
@@ -415,7 +417,7 @@ function handleEditStudent(student, order) {
   Object.assign(studentForm, {
     id: student.id, name: student.name || '', height: student.height || '',
     weight: student.weight || '', gender: student.gender || '', cloth: student.cloth || '',
-    grade: student.grade || '',
+    grade: student.grade || '', classes: student.classes || '',
     mobile: student.mobile || '', id_card: student.id_card || '',
     health_status: student.health_status || '',
     education: student.education || '', allergy: student.allergy || '',
