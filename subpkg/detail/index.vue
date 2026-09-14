@@ -22,11 +22,11 @@
 					<text class="course-name">{{ course.name }}</text>
 					<view class="info-meta">
 						<view class="meta-item">
-							<image class="order-icon" src="/static/icons/年级.png" />
+							<image class="order-icon" src="/static/icons/年级.svg" />
 							<text class="meta-value">{{ course.student || '--' }}</text>
 						</view>
 						<view class="meta-item">
-							<image class="order-icon" src="/static/icons/导航.png" />
+							<image class="order-icon" src="/static/icons/导航.svg" />
 							<text class="meta-value">{{ course.position }}</text>
 						</view>
 					</view>
@@ -50,9 +50,16 @@
 				<!-- 出发信息(班期选择) -->
 				<view class="departure-section">
 					<view class="departure-row" @click="openRulePicker">
-						<text class="dep-label">出发班期</text>
+						<text class="dep-label">出发时间</text>
 						<text class="dep-value" :class="{ placeholder: !selectedRule }">
-							{{ selectedRuleText }}
+							{{ selectedRule ? formatDate(selectedRule.departure_time) : '请选择出发时间' }}
+						</text>
+						<text class="picker-arrow">›</text>
+					</view>
+					<view class="departure-row" @click="openRulePicker">
+						<text class="dep-label">出发地</text>
+						<text class="dep-value" :class="{ placeholder: !selectedRule }">
+							{{ selectedRule ? (selectedRule.departure_location || '待定') : '请选择出发地' }}
 						</text>
 						<text class="picker-arrow">›</text>
 					</view>
@@ -186,11 +193,6 @@ const selectedRule = ref(null)
 const showRulePicker = ref(false)
 const showAgreement = ref(false)
 const agreed = ref(false)
-
-const selectedRuleText = computed(() => {
-	if (!selectedRule.value) return '请选择出发地和出发时间'
-	return '出发时间：' + (formatDate(selectedRule.value.departure_time) || '') + ' —— 出发地：' + (selectedRule.value.departure_location || '')
-})
 
 const durationText = computed(() => {
 	const d = course.value.duration_day
@@ -769,7 +771,15 @@ onShareTimeline(() => {
 	background: #FFFFFF;
 	border-radius: $radius-lg $radius-lg 0 0;
 	padding: 32rpx;
-	padding-bottom: 40rpx;
+	padding-bottom: calc(40rpx + constant(safe-area-inset-bottom));
+	padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
+}
+
+.rule-sheet {
+	max-height: 88vh;
+	display: flex;
+	flex-direction: column;
+	padding-bottom: 200rpx;
 }
 
 .sheet-title {
@@ -778,10 +788,13 @@ onShareTimeline(() => {
 	color: $text-primary;
 	text-align: center;
 	margin-bottom: 24rpx;
+	flex-shrink: 0;
 }
 
 .rule-list {
+	flex: 1;
 	max-height: 50vh;
+	min-height: 0;
 }
 
 .rule-item {
@@ -854,6 +867,7 @@ onShareTimeline(() => {
 	color: #FFFFFF;
 	font-size: $font-base;
 	font-weight: 600;
+	flex-shrink: 0;
 }
 
 .agreement-sheet {
