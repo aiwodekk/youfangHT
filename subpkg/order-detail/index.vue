@@ -35,7 +35,7 @@
 				</view>
 				<view class="info-row">
 					<text class="row-label">出发时间</text>
-					<text class="row-value">{{ order.departure_time }}</text>
+					<text class="row-value">{{ departureTime }}</text>
 				</view>
 				<view class="info-row">
 					<text class="row-label">购买数量</text>
@@ -135,6 +135,8 @@ const amount = computed(() => {
 })
 
 const createTime = computed(() => formatDate(order.value.create_time))
+
+const departureTime = computed(() => formatDate(order.value.departure_time))
 
 const orderStatus = computed(() => {
 	const s = Number(order.value.status)
