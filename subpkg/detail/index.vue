@@ -143,9 +143,9 @@
 		<!-- 服务协议弹窗 -->
 		<view v-if="showAgreement" class="agreement-mask">
 			<view class="agreement-sheet">
-				<view class="agreement-title">服务协议</view>
+				<view class="agreement-title">{{ agreementTitle }}</view>
 				<scroll-view scroll-y class="agreement-content">
-					<text class="agreement-txt">{{ agreementText }}</text>
+					<text class="agreement-txt">{{ agreementBody }}</text>
 				</scroll-view>
 				<view class="agreement-agree">
 					<view class="agree-item" :class="{ active: agreed }" @click="agreed = !agreed">
@@ -230,6 +230,20 @@ const agreementText = ref(`预订限制
 
 保障提示
 为了维护切实履行好普通消费者权益保护等方面的义务，甲方会基于交易安全和公平原则对包括但不限于扰乱系统、网络攻击、刷单、倒卖转售的订单及注册账号、用户信息、交易数量存在异常的订单进行交易风险判定，此部分不符合交易安全和公平原则的订单甲方有权采取警示、暂停或者终止服务等措施且不承担因此原因取消订单的任何责任。`)
+
+const agreementTitle = computed(() => {
+	const text = agreementText.value || ''
+	const idx = text.indexOf('\n')
+	if (idx === -1) return text.trim()
+	return text.slice(0, idx).trim()
+})
+
+const agreementBody = computed(() => {
+	const text = agreementText.value || ''
+	const idx = text.indexOf('\n')
+	if (idx === -1) return ''
+	return text.slice(idx + 1)
+})
 
 const loadServiceAgreement = async () => {
 	try {

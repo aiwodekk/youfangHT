@@ -1,4 +1,4 @@
-<template>
+﻿<template>
 	<view class="page">
 		<!-- 课程信息摘要 -->
 		<view class="course-summary">
@@ -10,7 +10,7 @@
 				<!-- <text class="summary-dep">{{ rule.departure_location || course.position || '待定' }}</text> -->
 			</view>
 			<view class="summary-meta" v-if="rule.departure_time">
-				<text class="summary-dep">出发时间：{{ formatDate(rule.departure_time) }}</text>
+				<text class="summary-dep">行程时间：{{ formatDate(rule.departure_time) }}—{{ formatDate(rule.end_time) }}</text>
 			</view>
 			</view>
 		</view>
