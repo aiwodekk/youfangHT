@@ -17,7 +17,7 @@
 			</view>
 
 			<!-- 课程基本信息 -->
-			<view class="info-card">
+			<view class="info-card" v-show="displayPrice(selectedRule) > 0.01">
 				<view class="info-header">
 					<text class="course-name">{{ course.name }}</text>
 					<view class="info-meta">
