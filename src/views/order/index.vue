@@ -130,15 +130,9 @@
         <el-table-column label="操作" width="180">
           
           <template #default="{ row }">
-            <el-popconfirm
-              v-if="row.status === 3"
-              title="确定强制终止订单并退款吗？"
-              @confirm="endOrder(row)"
-            >
-              <template #reference>
-                <el-button size="small" type="danger">强制终止订单并退款</el-button>
-              </template>
-            </el-popconfirm>
+            <el-button v-if="row.status === 3" size="small" type="danger" @click="openTerminateDialog(row)">
+              强制终止订单并退款
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -263,6 +257,24 @@
       </div>
       <input type="file" accept=".xlsx" class="file-input" @change="handleOfflineUpload" />
     </el-dialog>
+
+    <el-dialog v-model="terminateDialogVisible" title="强制终止订单并退款" width="520px" destroy-on-close>
+      <div style="margin-bottom: 12px; font-size: 13px; color: #606266">
+        订单号：{{ terminateTarget.code }}，退款金额默认已计算，可按需修改。
+      </div>
+      <el-form label-width="100px">
+        <el-form-item label="退款金额">
+          <el-input-number v-model="terminateForm.amount" :min="0" :precision="2" :controls="false" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="退款原因">
+          <el-input v-model="terminateForm.reason" type="textarea" :rows="3" placeholder="请输入退款原因" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="terminateDialogVisible = false">取 消</el-button>
+        <el-button type="primary" :loading="terminateSubmitLoading" @click="handleTerminateSubmit">确 定</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -317,6 +329,10 @@ const guardianForm = reactive({ id: null, name: '', role: '', mobile: '', id_car
 const exportDialogVisible = ref(false)
 const multiExportDialogVisible = ref(false)
 const offlineDialogVisible = ref(false)
+const terminateDialogVisible = ref(false)
+const terminateSubmitLoading = ref(false)
+const terminateTarget = reactive({ code: '', id: null })
+const terminateForm = reactive({ reason: '强制终止订单并退款', amount: 0 })
 const exportFilters = reactive({
   education: '', date: '', courseId: '', courseRuleId: '', status: '', personalSchool: '',
 })
@@ -409,14 +425,39 @@ async function searchOrders() {
   }
 }
 
-async function endOrder(row) {
+function openTerminateDialog(row) {
+  terminateTarget.code = row.code
+  terminateTarget.id = row.id
+  terminateForm.reason = '强制终止订单并退款'
+  terminateForm.amount = row.discount_price || 0
+  terminateDialogVisible.value = true
+}
+
+async function handleTerminateSubmit() {
+  if (terminateForm.amount === null || terminateForm.amount === undefined || terminateForm.amount < 0) {
+    ElMessage.warning('请输入正确的退款金额')
+    return
+  }
+  if (!terminateForm.reason) {
+    ElMessage.warning('请输入退款原因')
+    return
+  }
+  terminateSubmitLoading.value = true
   try {
-    await changeOrderStatus({ code: row.code, id: row.id, status: 5 })
-    await refundAction({ code: row.code, reason: '强制终止订单并退款', action: 'y', amount: row.discount_price })
+    await changeOrderStatus({ code: terminateTarget.code, id: terminateTarget.id, status: 5 })
+    await refundAction({
+      code: terminateTarget.code,
+      reason: terminateForm.reason,
+      action: 'y',
+      amount: terminateForm.amount,
+    })
     ElMessage.success('订单已终止并退款')
+    terminateDialogVisible.value = false
     fetchData()
   } catch (err) {
     ElMessage.error(err.message || '操作失败')
+  } finally {
+    terminateSubmitLoading.value = false
   }
 }
 
