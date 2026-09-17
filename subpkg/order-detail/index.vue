@@ -130,7 +130,7 @@ const courseMeta = ref({})
 const showNoticeSign = ref(false)
 
 const amount = computed(() => {
-	const price = Number(order.value.discount_price) || 0
+	const price = Number(order.value.original_price) || 0
 	return price.toFixed(2)
 })
 
