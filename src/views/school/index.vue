@@ -22,6 +22,18 @@
           </template>
         </el-table-column>
       </el-table>
+
+      <div class="pagination-container">
+        <el-pagination
+          v-model:current-page="page"
+          v-model:page-size="size"
+          :page-sizes="[10, 20, 50, 100]"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="handleSizeChange"
+          @current-change="fetchData"
+        />
+      </div>
     </el-card>
 
     <el-dialog v-model="dialogVisible" :title="isAdd ? '添加学校' : '修改学校信息'" width="500px" destroy-on-close>
@@ -46,6 +58,9 @@ import { getSchools, addSchool, updateSchool, deleteSchool } from '@/api/school'
 const loading = ref(false)
 const submitLoading = ref(false)
 const tableData = ref([])
+const total = ref(0)
+const page = ref(1)
+const size = ref(10)
 
 const dialogVisible = ref(false)
 const isAdd = ref(true)
@@ -59,14 +74,21 @@ const formData = reactive({
 async function fetchData() {
   loading.value = true
   try {
-    const res = await getSchools()
+    const res = await getSchools({ page: page.value, size: size.value })
     const items = res.data?.items || res.data || []
+    total.value = res.data?.total ?? items.length
     tableData.value = Array.isArray(items) ? items : []
   } catch {
     tableData.value = []
+    total.value = 0
   } finally {
     loading.value = false
   }
+}
+
+function handleSizeChange() {
+  page.value = 1
+  fetchData()
 }
 
 function handleAdd() {
@@ -87,6 +109,7 @@ async function handleSubmit() {
     if (isAdd.value) {
       await addSchool({ name: formData.name })
       ElMessage.success('添加成功')
+      page.value = 1
     } else {
       await updateSchool(formData.id, { name: formData.name })
       ElMessage.success('更新成功')
@@ -104,6 +127,7 @@ async function handleDelete(row) {
   try {
     await deleteSchool(row.id)
     ElMessage.success('删除成功')
+    if (tableData.value.length === 1 && page.value > 1) page.value -= 1
     fetchData()
   } catch (err) {
     ElMessage.error(err.message || '删除失败')

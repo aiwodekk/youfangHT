@@ -8,11 +8,11 @@
       </template>
 
       <div class="filter-container">
-        <el-input v-model="queryParams.position" placeholder="请输入查询研学路线" clearable style="width: 180px" @keyup.enter="fetchData" />
-        <el-input v-model="queryParams.name" placeholder="请输入查询课程名称" clearable style="width: 180px" @keyup.enter="fetchData" />
-        <el-input v-model="queryParams.topic" placeholder="请输入查询课程主题" clearable style="width: 180px" @keyup.enter="fetchData" />
-        <el-input v-model="queryParams.student" placeholder="请输入查询学龄段" clearable style="width: 180px" @keyup.enter="fetchData" />
-        <el-button type="primary" @click="fetchData">查询</el-button>
+        <el-input v-model="queryParams.position" placeholder="请输入查询研学路线" clearable style="width: 180px" @keyup.enter="handleQuery" />
+        <el-input v-model="queryParams.name" placeholder="请输入查询课程名称" clearable style="width: 180px" @keyup.enter="handleQuery" />
+        <el-input v-model="queryParams.topic" placeholder="请输入查询课程主题" clearable style="width: 180px" @keyup.enter="handleQuery" />
+        <el-input v-model="queryParams.student" placeholder="请输入查询学龄段" clearable style="width: 180px" @keyup.enter="handleQuery" />
+        <el-button type="primary" @click="handleQuery">查询</el-button>
         <el-button @click="resetQuery">显示所有</el-button>
         <el-button type="success" @click="handleAdd">创建</el-button>
       </div>
@@ -88,6 +88,18 @@
           </template>
         </el-table-column>
       </el-table>
+
+      <div class="pagination-container">
+        <el-pagination
+          v-model:current-page="page"
+          v-model:page-size="size"
+          :page-sizes="[10, 20, 50, 100]"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="handleSizeChange"
+          @current-change="fetchData"
+        />
+      </div>
     </el-card>
 
     <el-dialog v-model="dialogVisible" :title="isAdd ? '创建课程' : '修改课程'" width="900px" destroy-on-close @close="handleDialogClose">
@@ -220,6 +232,9 @@ const loading = ref(false)
 const submitLoading = ref(false)
 const ruleSubmitLoading = ref(false)
 const tableData = ref([])
+const total = ref(0)
+const page = ref(1)
+const size = ref(10)
 
 const queryParams = reactive({
   position: '',
@@ -275,7 +290,7 @@ const currentPictures = ref([])
 async function fetchData() {
   loading.value = true
   try {
-    const params = {}
+    const params = { page: page.value, size: size.value }
     if (queryParams.position) params.position = queryParams.position
     if (queryParams.name) params.name = queryParams.name
     if (queryParams.topic) params.topic = queryParams.topic
@@ -283,6 +298,7 @@ async function fetchData() {
     const res = await getCourses(params)
     const items = res.data?.items || res.data || []
     const courses = Array.isArray(items) ? items : []
+    total.value = res.data?.total ?? courses.length
     for (const course of courses) {
       try {
         const ruleRes = await getCourseRules(course.id)
@@ -294,9 +310,20 @@ async function fetchData() {
     tableData.value = courses
   } catch {
     tableData.value = []
+    total.value = 0
   } finally {
     loading.value = false
   }
+}
+
+function handleSizeChange() {
+  page.value = 1
+  fetchData()
+}
+
+function handleQuery() {
+  page.value = 1
+  fetchData()
 }
 
 function resetQuery() {
@@ -304,6 +331,7 @@ function resetQuery() {
   queryParams.name = ''
   queryParams.topic = ''
   queryParams.student = ''
+  page.value = 1
   fetchData()
 }
 
@@ -430,6 +458,7 @@ async function handleSubmit() {
         const res = await createCourse(createData)
         courseId = res.data?.id || courseForm.id
         ElMessage.success('创建成功')
+        page.value = 1
       } else {
         await updateCourse(courseForm.id, data)
         ElMessage.success('更新成功')
@@ -452,6 +481,7 @@ async function handleDelete(row) {
   try {
     await deleteCourse(row.id)
     ElMessage.success('删除成功')
+    if (tableData.value.length === 1 && page.value > 1) page.value -= 1
     fetchData()
   } catch (err) {
     ElMessage.error(err.message || '删除失败')
