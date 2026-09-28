@@ -427,16 +427,18 @@ async function uploadPictures() {
     }
     if (rawUrls.length > 0) {
       pendingPictureUrls.value.push(...rawUrls)
+      pictureUrls.value = [
+        ...pictureUrls.value.filter(u => !u.startsWith('blob:') && !rawUrls.includes(getRawUrl(u))),
+        ...rawUrls.map(u => getImageUrl(u)),
+      ]
+      pictureFiles.value = []
       if (courseForm.id) {
         await addCoursePictures(courseForm.id, rawUrls)
+        pendingPictureUrls.value = pendingPictureUrls.value.filter(u => !rawUrls.includes(u))
       }
     }
     ElMessage.success('图片上传成功')
     pictureFiles.value = []
-    pictureUrls.value = [
-      ...pictureUrls.value.filter(u => !u.startsWith('blob:') && !pendingPictureUrls.value.includes(getRawUrl(u))),
-      ...pendingPictureUrls.value.map(u => getImageUrl(u)),
-    ]
   } catch {
     ElMessage.error('图片上传失败')
   } finally {
@@ -578,16 +580,18 @@ async function uploadRulePictures() {
     }
     if (rawUrls.length > 0) {
       pendingRulePictureUrls.value.push(...rawUrls)
+      rulePictureUrls.value = [
+        ...rulePictureUrls.value.filter(u => !u.startsWith('blob:') && !rawUrls.includes(getRawUrl(u))),
+        ...rawUrls.map(u => getImageUrl(u)),
+      ]
+      rulePictureFiles.value = []
       if (currentRuleId.value) {
         await addCourseRulePictures(currentRuleId.value, rawUrls)
+        pendingRulePictureUrls.value = pendingRulePictureUrls.value.filter(u => !rawUrls.includes(u))
       }
     }
     ElMessage.success('领队微信图片上传成功')
     rulePictureFiles.value = []
-    rulePictureUrls.value = [
-      ...rulePictureUrls.value.filter(u => !u.startsWith('blob:') && !pendingRulePictureUrls.value.includes(getRawUrl(u))),
-      ...pendingRulePictureUrls.value.map(u => getImageUrl(u)),
-    ]
   } catch {
     ElMessage.error('图片上传失败')
   } finally {
