@@ -216,8 +216,8 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ref, reactive, nextTick, onMounted } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   getCourses, createCourse, updateCourse, deleteCourse,
   getCoursePictures, addCoursePictures, deleteCoursePictures,
@@ -471,6 +471,19 @@ async function handleSubmit() {
       }
       dialogVisible.value = false
       fetchData()
+      if (isAdd.value && courseId) {
+        await nextTick()
+        try {
+          await ElMessageBox.confirm('课程创建成功，是否现在录入不同出发地？', '提示', {
+            confirmButtonText: '去录入',
+            cancelButtonText: '稍后',
+            type: 'success',
+          })
+          handleAddRule({ id: courseId })
+        } catch {
+          // 用户选择稍后录入
+        }
+      }
     } catch (err) {
       ElMessage.error(err.message || '操作失败')
     } finally {
@@ -600,7 +613,7 @@ async function uploadRulePictures() {
 }
 
 async function handleRuleSubmit() {
-  submitLoading.value = true
+  ruleSubmitLoading.value = true
   try {
     const data = { ...ruleForm, course_id: currentCourseId.value }
     if (!data.registration_deadline) delete data.registration_deadline
@@ -624,7 +637,7 @@ async function handleRuleSubmit() {
   } catch (err) {
     ElMessage.error(err.message || '操作失败')
   } finally {
-    submitLoading.value = false
+    ruleSubmitLoading.value = false
   }
 }
 
