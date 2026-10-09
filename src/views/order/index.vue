@@ -102,6 +102,7 @@
                   @click="previewSignature(row.signature_url)"
                 />
                 <el-tag v-else type="info">未签名</el-tag>
+                <el-button size="small" @click="openSignatureHistory(row)">签名历史</el-button>
               </div>
             </div>
           </template>
@@ -179,6 +180,39 @@
           fit="contain"
           style="max-width: 100%; max-height: 68vh; border-radius: 4px"
         />
+      </div>
+    </el-dialog>
+
+    <el-dialog v-model="signatureHistoryVisible" :title="`签名历史（订单 ${signatureHistoryCode}）`" width="760px" destroy-on-close>
+      <div v-loading="signatureHistoryLoading" style="min-height: 120px">
+        <el-table v-if="signatureHistoryList.length" :data="signatureHistoryList" border size="small" style="width: 100%">
+          <el-table-column prop="version" label="版本" width="70" />
+          <el-table-column label="是否最新" width="90">
+            <template #default="{ row, $index }">
+              <el-tag v-if="$index === 0" type="success" size="small">最新</el-tag>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="签署时间" width="175">
+            <template #default="{ row }">{{ formatDateTime(row.create_time) || '-' }}</template>
+          </el-table-column>
+          <el-table-column label="签名图片" min-width="220">
+            <template #default="{ row }">
+              <el-image
+                :src="getImageUrl(row.signature_url)"
+                fit="contain"
+                style="width: 200px; height: 90px; border: 1px solid #ebeef5; border-radius: 4px; cursor: zoom-in"
+                @click="previewSignature(row.signature_url)"
+              />
+            </template>
+          </el-table-column>
+          <!-- <el-table-column label="操作" width="80">
+            <template #default="{ row }">
+              <el-button size="small" type="primary" link @click="previewSignature(row.signature_url)">放大</el-button>
+            </template>
+          </el-table-column> -->
+        </el-table>
+        <el-empty v-else-if="!signatureHistoryLoading" description="暂无签名记录" :image-size="80" />
       </div>
     </el-dialog>
 
@@ -283,6 +317,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import {
   getOrdersMultiple, getOrdersNum, getOrderStudents, getOrderGuardians,
+  getOrderSignatures,
   updateOrderStudent, updateOrderGuardian, changeOrderStatus,
   uploadOfflineOrders, updateAll,
 } from '@/api/order'
@@ -304,6 +339,26 @@ function previewSignature(url) {
   if (!url) return
   signaturePreviewUrl.value = getImageUrl(url)
   signaturePreviewVisible.value = true
+}
+
+const signatureHistoryVisible = ref(false)
+const signatureHistoryLoading = ref(false)
+const signatureHistoryList = ref([])
+const signatureHistoryCode = ref('')
+
+async function openSignatureHistory(row) {
+  signatureHistoryCode.value = row.code
+  signatureHistoryList.value = []
+  signatureHistoryVisible.value = true
+  signatureHistoryLoading.value = true
+  try {
+    const res = await getOrderSignatures(row.code)
+    signatureHistoryList.value = Array.isArray(res.data) ? res.data : []
+  } catch (e) {
+    signatureHistoryVisible.value = false
+  } finally {
+    signatureHistoryLoading.value = false
+  }
 }
 
 const statusText = ['已取消', '拒绝退款', '待支付', '已支付', '待退款', '其他', '已退款']
@@ -604,6 +659,9 @@ onMounted(() => {
 
 .signature-box {
   margin-top: 4px;
+  display: flex;
+  align-items: flex-end; 
+  gap: 12px;
 }
 
 .export-link-list {

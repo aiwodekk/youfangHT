@@ -16,6 +16,10 @@ export function getOrderGuardians(orderCode) {
   return request({ url: `/basic/orders/${orderCode}/guardians`, method: 'get' })
 }
 
+export function getOrderSignatures(orderCode) {
+  return request({ url: `/basic/orders/${orderCode}/signatures`, method: 'get' })
+}
+
 export function updateOrderStudent(data) {
   return request({ url: '/basic/orders/students/update', method: 'post', data })
 }
