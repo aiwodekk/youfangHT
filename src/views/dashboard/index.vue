@@ -13,7 +13,7 @@
         <el-input v-model="queryParams.topic" placeholder="请输入查询课程主题" clearable style="width: 180px" @keyup.enter="handleQuery" />
         <el-input v-model="queryParams.student" placeholder="请输入查询学龄段" clearable style="width: 180px" @keyup.enter="handleQuery" />
         <el-button type="primary" @click="handleQuery">查询</el-button>
-        <el-button @click="resetQuery">显示所有</el-button>
+        <el-button @click="resetQuery">重置</el-button>
         <el-button type="success" @click="handleAdd">创建</el-button>
       </div>
 

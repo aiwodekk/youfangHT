@@ -25,7 +25,7 @@
           <el-option label="已退款" :value="6" />
         </el-select>
         <el-button type="primary" @click="handleSearch">查询</el-button>
-        <el-button @click="handleReset">显示所有</el-button>
+        <el-button @click="handleReset">重置</el-button>
       </div>
 
       <el-table :data="tableData" v-loading="loading" border style="width: 100%">
@@ -84,6 +84,18 @@
           </template>
         </el-table-column>
       </el-table>
+
+      <div class="pagination-container">
+        <el-pagination
+          v-model:current-page="page"
+          v-model:page-size="pageSize"
+          :page-sizes="[10, 20, 50, 100]"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="handleSizeChange"
+          @current-change="fetchData"
+        />
+      </div>
     </el-card>
 
     <el-dialog v-model="agreeDialogVisible" title="同意退款" width="500px" destroy-on-close>
@@ -125,6 +137,9 @@ import { formatPrice } from '@/utils/format'
 const loading = ref(false)
 const submitLoading = ref(false)
 const tableData = ref([])
+const total = ref(0)
+const page = ref(1)
+const pageSize = ref(10)
 
 const agreeDialogVisible = ref(false)
 const rejectDialogVisible = ref(false)
@@ -152,61 +167,54 @@ function getStudentName(row) {
   return ''
 }
 
+function buildQueryParams() {
+  const params = { page: page.value, size: pageSize.value }
+  if (filters.name) params.student_name = filters.name
+  if (filters.status !== '' && filters.status !== null) params.status = filters.status
+  return params
+}
+
 async function fetchData() {
   loading.value = true
   try {
-    const res = await getRefundList()
+    const res = await getRefundList(buildQueryParams())
     const items = res.data?.items || res.data || []
     const refunds = Array.isArray(items) ? items : []
-    for (const refund of refunds) {
-      try {
-        const [sRes, gRes] = await Promise.all([
-          getOrderStudents(refund.code),
-          getOrderGuardians(refund.code),
-        ])
-        refund.studentData = sRes.data || []
-        refund.guardianData = gRes.data || []
-      } catch {
-        refund.studentData = []
-        refund.guardianData = []
-      }
-    }
+    total.value = res.data?.total ?? refunds.length
+    await loadStudentsAndGuardians(refunds)
     tableData.value = refunds
   } catch {
     tableData.value = []
+    total.value = 0
   } finally {
     loading.value = false
   }
 }
 
-async function handleSearch() {
-  loading.value = true
-  try {
-    const params = {}
-    if (filters.name) params.student_name = filters.name
-    if (filters.status !== '' && filters.status !== null) params.status = filters.status
-    const res = await getRefundList(params)
-    const items = res.data?.items || res.data || []
-    const refunds = Array.isArray(items) ? items : []
-    for (const refund of refunds) {
-      try {
-        const [sRes, gRes] = await Promise.all([
-          getOrderStudents(refund.code),
-          getOrderGuardians(refund.code),
-        ])
-        refund.studentData = sRes.data || []
-        refund.guardianData = gRes.data || []
-      } catch {
-        refund.studentData = []
-        refund.guardianData = []
-      }
+async function loadStudentsAndGuardians(refunds) {
+  for (const refund of refunds) {
+    try {
+      const [sRes, gRes] = await Promise.all([
+        getOrderStudents(refund.code),
+        getOrderGuardians(refund.code),
+      ])
+      refund.studentData = sRes.data || []
+      refund.guardianData = gRes.data || []
+    } catch {
+      refund.studentData = []
+      refund.guardianData = []
     }
-    tableData.value = refunds
-  } catch {
-    tableData.value = []
-  } finally {
-    loading.value = false
   }
+}
+
+function handleSearch() {
+  page.value = 1
+  fetchData()
+}
+
+function handleSizeChange() {
+  page.value = 1
+  fetchData()
 }
 
 function handleReset() {
@@ -214,6 +222,7 @@ function handleReset() {
   filters.date = ''
   filters.rejectTime = ''
   filters.status = ''
+  page.value = 1
   fetchData()
 }
 

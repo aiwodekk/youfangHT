@@ -11,11 +11,11 @@
       </template>
 
       <div class="filter-container">
-        <el-input v-model="searchName" placeholder="资讯名称" clearable style="width: 200px" @keyup.enter="fetchData" />
-        <el-button type="primary" @click="fetchData">
+        <el-input v-model="searchName" placeholder="资讯名称" clearable style="width: 200px" @keyup.enter="handleSearch" />
+        <el-button type="primary" @click="handleSearch">
           <el-icon><Search /></el-icon> 搜索
         </el-button>
-        <el-button @click="searchName = ''; fetchData()">
+        <el-button @click="handleReset">
           <el-icon><Refresh /></el-icon> 重置
         </el-button>
       </div>
@@ -152,6 +152,17 @@ async function fetchData() {
   } finally {
     loading.value = false
   }
+}
+
+function handleSearch() {
+  page.value = 1
+  fetchData()
+}
+
+function handleReset() {
+  searchName.value = ''
+  page.value = 1
+  fetchData()
 }
 
 function handleAdd() {

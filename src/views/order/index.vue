@@ -45,6 +45,7 @@
           <el-option label="学校" :value="1" />
         </el-select>
         <el-button type="primary" @click="searchOrders">查询</el-button>
+        <el-button @click="getOrders">重置</el-button>
       </div>
 
       <el-table :data="tableData" v-loading="loading" border style="width: 100%">
@@ -145,7 +146,7 @@
           :page-sizes="[10, 30, 50, 100]"
           :total="total"
           layout="total, sizes, prev, pager, next, jumper"
-          @size-change="fetchData"
+          @size-change="handleSizeChange"
           @current-change="fetchData"
         />
       </div>
@@ -407,11 +408,23 @@ function formatTableData(orders) {
   }
 }
 
+function buildQueryParams() {
+  const params = { page: page.value, size: pageSize.value }
+  if (filters.name) params.student_name = filters.name
+  if (filters.education) params.education = filters.education
+  if (filters.courseId) params.course_id = filters.courseId
+  if (filters.courseRuleId) params.course_rule_id = filters.courseRuleId
+  if (filters.status !== '' && filters.status !== null) params.status = filters.status
+  if (filters.onOff !== '' && filters.onOff !== null) params.on_off = filters.onOff
+  if (filters.personalSchool !== '' && filters.personalSchool !== null) params.personal_school = filters.personalSchool
+  if (filters.date) params.time_create = filters.date
+  return params
+}
+
 async function fetchData() {
   loading.value = true
   try {
-    const params = { page: page.value, size: pageSize.value }
-    const res = await getOrdersMultiple(params)
+    const res = await getOrdersMultiple(buildQueryParams())
     const items = res.data?.items || res.data || []
     total.value = res.data?.total || items.length
     const orders = Array.isArray(items) ? items : []
@@ -423,6 +436,11 @@ async function fetchData() {
   } finally {
     loading.value = false
   }
+}
+
+function handleSizeChange() {
+  page.value = 1
+  fetchData()
 }
 
 async function loadStudentsAndGuardians(orders) {
@@ -455,29 +473,8 @@ function getOrders() {
 }
 
 async function searchOrders() {
-  loading.value = true
-  try {
-    const params = { page: page.value, size: pageSize.value }
-    if (filters.name) params.student_name = filters.name
-    if (filters.education) params.education = filters.education
-    if (filters.courseId) params.course_id = filters.courseId
-    if (filters.courseRuleId) params.course_rule_id = filters.courseRuleId
-    if (filters.status !== '' && filters.status !== null) params.status = filters.status
-    if (filters.onOff !== '' && filters.onOff !== null) params.on_off = filters.onOff
-    if (filters.personalSchool !== '' && filters.personalSchool !== null) params.personal_school = filters.personalSchool
-    if (filters.date) params.time_create = filters.date
-    const res = await getOrdersMultiple(params)
-    const items = res.data?.items || res.data || []
-    total.value = res.data?.total || items.length
-    const orders = Array.isArray(items) ? items : []
-    formatTableData(orders)
-    await loadStudentsAndGuardians(orders)
-    tableData.value = orders
-  } catch {
-    tableData.value = []
-  } finally {
-    loading.value = false
-  }
+  page.value = 1
+  fetchData()
 }
 
 function openTerminateDialog(row) {
