@@ -688,4 +688,26 @@ onMounted(() => {
   display: block;
   padding: 8px 0;
 }
+
+@media (max-width: 768px) {
+  .card-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+
+    .header-actions {
+      flex-wrap: wrap;
+
+      .el-button {
+        flex: 1;
+        margin-left: 0;
+      }
+    }
+  }
+
+  .signature-box {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+}
 </style>

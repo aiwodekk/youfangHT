@@ -2,7 +2,8 @@
   <div class="header">
     <div class="header-left">
       <el-icon class="collapse-btn" @click="appStore.toggleSidebar">
-        <Fold v-if="!appStore.sidebarCollapsed" />
+        <Menu v-if="appStore.isMobile" />
+        <Fold v-else-if="!appStore.sidebarCollapsed" />
         <Expand v-else />
       </el-icon>
       <el-breadcrumb separator="/">
@@ -128,6 +129,34 @@ function handleCommand(command) {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding: 0 12px;
+  }
+
+  .header-left {
+    gap: 8px;
+    min-width: 0;
+
+    :deep(.el-breadcrumb) {
+      display: none;
+    }
+  }
+
+  .header-right {
+    flex-shrink: 0;
+  }
+
+  .user-info {
+    gap: 6px;
+    padding: 4px 6px;
+
+    .user-name {
+      max-width: 64px;
+    }
   }
 }
 </style>

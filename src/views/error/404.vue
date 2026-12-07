@@ -26,4 +26,22 @@
     margin-bottom: 30px;
   }
 }
+
+@media (max-width: 768px) {
+  .error-page {
+    height: 100%;
+    padding: 0 20px;
+
+    h1 {
+      font-size: 72px;
+      margin-bottom: 12px;
+    }
+
+    p {
+      font-size: 15px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+  }
+}
 </style>

@@ -98,6 +98,7 @@ async function handleLogin() {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   position: relative;
   overflow: hidden;
+  padding: 20px;
 
   &::before {
     content: '';
@@ -191,6 +192,42 @@ async function handleLogin() {
     border-radius: 8px;
     font-size: 16px;
     letter-spacing: 2px;
+  }
+}
+
+@media (max-width: 768px) {
+  .login-container {
+    height: 100dvh;
+    padding: 16px;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+
+  .login-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 28px 22px;
+    border-radius: 10px;
+  }
+
+  .login-header {
+    margin-bottom: 24px;
+
+    .login-logo img {
+      width: 40px;
+      height: 40px;
+    }
+
+    h2 {
+      font-size: 18px;
+    }
+
+    p {
+      font-size: 13px;
+    }
   }
 }
 </style>

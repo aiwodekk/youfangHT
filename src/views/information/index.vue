@@ -272,4 +272,12 @@ onMounted(() => {
     margin-bottom: 8px;
   }
 }
+
+@media (max-width: 768px) {
+  .card-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+}
 </style>

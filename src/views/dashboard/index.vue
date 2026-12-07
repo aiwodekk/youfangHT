@@ -704,4 +704,15 @@ onMounted(() => {
 .file-input {
   margin-bottom: 8px;
 }
+
+@media (max-width: 768px) {
+  .expand-content {
+    padding: 10px 8px;
+  }
+
+  .expand-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
 </style>

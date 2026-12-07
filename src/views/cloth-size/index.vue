@@ -302,4 +302,20 @@ onMounted(() => {
   color: #666;
   font-size: 13px;
 }
+
+@media (max-width: 768px) {
+  .card-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .pic-upload-area {
+    flex-wrap: wrap;
+  }
+
+  .pending-list {
+    flex-wrap: wrap;
+  }
+}
 </style>

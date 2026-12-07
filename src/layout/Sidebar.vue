@@ -13,6 +13,7 @@
       active-text-color="#fff"
       router
       :collapse-transition="false"
+      @select="handleSelect"
     >
       <template v-for="route in menuRoutes" :key="route.path">
         <el-tooltip
@@ -40,6 +41,12 @@ import { useAppStore } from '@/stores/app'
 const route = useRoute()
 const router = useRouter()
 const appStore = useAppStore()
+
+const emit = defineEmits(['navigate'])
+
+function handleSelect() {
+  emit('navigate')
+}
 
 const activeMenu = computed(() => route.path)
 

@@ -214,3 +214,121 @@ html, body, #app {
 .slide-fade-leave-to {
   opacity: 0;
 }
+
+/* ============================================================
+ * 移动端适配（≤768px）
+ * 桌面端保持原有样式，仅在小屏下覆盖布局与尺寸
+ * ============================================================ */
+@media (max-width: 768px) {
+  /* 页面容器：减小内边距，避免与 layout-main 形成双重滚动条 */
+  .page-container {
+    padding: 10px;
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+
+  .el-card {
+    .el-card__header {
+      padding: 12px 14px;
+    }
+    .el-card__body {
+      padding: 12px;
+    }
+  }
+
+  /* 筛选区：所有控件整行铺满，按钮均分，标签独占一行 */
+  .filter-container {
+    gap: 8px;
+
+    .el-input,
+    .el-select,
+    .el-date-editor.el-input,
+    .el-input-number {
+      width: 100% !important;
+    }
+
+    .filter-label {
+      width: 100%;
+      margin-bottom: -2px;
+    }
+
+    .el-button {
+      flex: 1;
+      margin-left: 0 !important;
+    }
+  }
+
+  /* 表格：略降字号并收紧单元格，多列时横向滚动 */
+  .el-table {
+    font-size: 13px;
+
+    .cell {
+      padding: 0 8px;
+    }
+  }
+
+  /* 分页：居中、换行，隐藏每页条数与跳转，避免溢出 */
+  .pagination-container {
+    justify-content: center;
+    padding: 12px 0 4px;
+  }
+
+  .el-pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 8px;
+
+    .el-pagination__sizes,
+    .el-pagination__jump {
+      display: none;
+    }
+  }
+
+  /* 弹窗宽度自适应视口 */
+  .el-dialog {
+    width: 92% !important;
+    max-width: 92vw;
+    margin: 8vh auto !important;
+  }
+
+  .el-message-box {
+    width: 90% !important;
+    max-width: 90vw;
+  }
+
+  /* 表单：标签置于输入框上方，适配窄屏 */
+  .el-form-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .el-form-item__label {
+    width: 100% !important;
+    justify-content: flex-start;
+    text-align: left;
+    margin: 0 0 4px;
+    padding: 0;
+    line-height: 1.4;
+  }
+
+  .el-form-item__content {
+    margin-left: 0 !important;
+    width: 100%;
+  }
+
+  /* 展开区与图片预览更紧凑 */
+  .expand-section {
+    padding: 10px 12px;
+    margin: 0;
+  }
+
+  .image-preview-list {
+    gap: 8px;
+  }
+
+  .image-preview-item {
+    width: 80px;
+    height: 80px;
+  }
+}
