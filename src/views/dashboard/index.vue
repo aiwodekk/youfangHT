@@ -69,8 +69,8 @@
           </template>
         </el-table-column>
         <el-table-column prop="id" label="课程ID" width="95" sortable />
-        <el-table-column prop="name" label="课程名称" sortable />
-        <el-table-column prop="topic" label="课程主题" sortable />
+        <el-table-column prop="name" label="课程名称" min-width="160" sortable show-overflow-tooltip />
+        <el-table-column prop="topic" label="课程主题" min-width="160" sortable show-overflow-tooltip />
         <el-table-column prop="student" label="适合学龄段" width="125" sortable />
         <el-table-column prop="duration_day" label="经历白天数" width="110" sortable />
         <el-table-column prop="duration_night" label="经历夜晚数" width="110" sortable />
