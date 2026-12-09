@@ -1,4 +1,4 @@
-<template>
+﻿<template>
 	<view class="page">
 		<!-- Tab筛选 -->
 		<view class="filter-bar">
@@ -118,7 +118,6 @@ const tabs = [
  	{ label: '待支付', value: 'pending' },
  	{ label: '已支付', value: 'completed' },
  	{ label: '已取消', value: 'cancelled' },
- 	// { label: '商家拒绝', value: 'rejected' },
  	{ label: '待退款', value: 'refunding' },
  	{ label: '已退款', value: 'refunded' }
  ]
@@ -134,7 +133,7 @@ const getOrderStatus = (status) => {
  	if (s === 2) return 'pending'
  	if (s === 3) return 'completed'
  	if (s === 0) return 'cancelled'
- 	if (s === 1) return 'rejected'
+ 	if (s === 1) return 'initial'
  	if (s === 4) return 'refunding'
  	if (s === 6) return 'refunded'
  	return 'pending'
@@ -142,11 +141,11 @@ const getOrderStatus = (status) => {
 
 const getOrderStatusText = (status) => {
  	const s = Number(status)
- 	const map = { 0: '已取消', 1: '商家拒绝', 2: '待支付', 3: '已支付', 4: '待退款', 5: '其他', 6: '已退款' }
+ 	const map = { 0: '已取消', 1: '初始', 2: '待支付', 3: '已支付', 4: '待退款', 5: '其他', 6: '已退款' }
  	return map[s] || '待支付'
  }
 
-const statusClassMap = { pending: 'status-pending', ongoing: 'status-ongoing', completed: 'status-completed', cancelled: 'status-cancelled', rejected: 'status-rejected', refunding: 'status-refunding', refunded: 'status-refunded' }
+const statusClassMap = { pending: 'status-pending', ongoing: 'status-ongoing', completed: 'status-completed', cancelled: 'status-cancelled', initial: 'status-cancelled', refunding: 'status-refunding', refunded: 'status-refunded' }
 const orderStatusClass = (status) => statusClassMap[status] || 'status-pending'
 
 const courseCache = {}
@@ -262,9 +261,8 @@ const preselectTab = (tab) => {
  		'已付款': 2,
  		'已支付': 2,
  		'已取消': 3,
- 		'商家拒绝': 4,
- 		'待退款': 5,
- 		'已退款': 6
+ 		'待退款': 4,
+ 		'已退款': 5
  	}
  	if (map[tab] != null) currentTab.value = map[tab]
  }

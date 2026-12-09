@@ -13,10 +13,6 @@
 				<text class="title-text">订单信息</text>
 			</view>
 			<view class="info-rows">
-				<view class="info-row" v-if="orderStatus === 'rejected'">
-					<text class="row-label">拒绝理由</text>
-					<text class="row-value">{{ rejectReason }}</text>
-				</view>
 				<view class="info-row">
 					<text class="row-label">订单编号</text>
 					<text class="row-value" selectable>{{ order.code }}</text>
@@ -103,12 +99,6 @@
 			</view>
 		</view>
 
-		<!-- 商家拒绝：再次发起退款 -->
-		<view v-if="orderStatus === 'rejected'" class="bottom-bar safe-bottom">
-			<view class="btn-refund" @click="handleRefundAgain">
-				<text class="btn-text">再次发起退款</text>
-			</view>
-		</view>
 
 		<NoticeSign v-model="showNoticeSign" @confirm="handleSigned" />
 	</view>
@@ -116,7 +106,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { closeOrder, wechatPrepay, requestRefund } from '@/api/payment'
+import { closeOrder, wechatPrepay } from '@/api/payment'
 import { getOrderDetail, saveOrderSignature } from '@/api/order'
 import { getCourseDetail } from '@/api/course'
 import { formatDate } from '@/utils/helpers'
@@ -142,7 +132,7 @@ const orderStatus = computed(() => {
 	const s = Number(order.value.status)
 	if (s === 3) return 'completed'
 	if (s === 0) return 'cancelled'
-	if (s === 1) return 'rejected'
+	if (s === 1) return 'initial'
 	if (s === 4) return 'refunding'
 	if (s === 6) return 'refunded'
 	if (s === 5) return 'other'
@@ -150,13 +140,10 @@ const orderStatus = computed(() => {
 })
 
 const statusText = computed(() => {
-	const map = { pending: '待支付', completed: '已支付', cancelled: '已取消', rejected: '商家拒绝', refunding: '待退款', refunded: '已退款', other: '其他' }
+	const map = { pending: '待支付', completed: '已支付', cancelled: '已取消', initial: '初始', refunding: '待退款', refunded: '已退款', other: '其他' }
 	return map[orderStatus.value] || '待支付'
 })
 
-const rejectReason = computed(() => {
-	return order.value.comment || '暂无'
-})
 
 const buildPayParams = (res) => {
 	if (!res || typeof res !== 'object') return null
@@ -203,23 +190,6 @@ const handleCancel = () => {
 	})
 }
 
-const handleRefundAgain = () => {
-	uni.showModal({
-		title: '提示',
-		content: '确定再次发起退款申请吗？审核通过后金额将原路退回。',
-		success: async (res) => {
-			if (!res.confirm) return
-			try {
-				await requestRefund({ code: order.value.code })
-				order.value.status = 4
-				uni.showToast({ title: '退款申请已提交', icon: 'none' })
-			} catch (e) {
-				console.error('再次发起退款失败', e)
-				uni.showToast({ title: '申请失败', icon: 'none' })
-			}
-		}
-	})
-}
 
 const handlePay = () => {
 	requireLogin(async () => {
