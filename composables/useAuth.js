@@ -5,6 +5,12 @@ export function useAuth() {
 
 	const persistApplicationMethod = async (method) => {
 		userStore.setApplicationMethod(method)
+		try {
+			const { updateUserInfo } = await import('@/api/user')
+			await updateUserInfo({ personalSchool: Number(method) })
+		} catch (e) {
+			console.error('同步报名方式失败', e)
+		}
 	}
 
 	const requireLogin = (callback) => {

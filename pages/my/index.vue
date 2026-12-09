@@ -122,7 +122,7 @@ import { ref, computed, onMounted } from 'vue'
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { useAuth } from '@/composables/useAuth'
-import { getPhoneNumber, uploadImage, updateUserMobile, updateUserInfo } from '@/api/user'
+import { bindWxPhone, uploadImage, updateUserInfo } from '@/api/user'
 import { getImageUrl } from '@/utils/helpers'
 import { openCustomerService } from '@/utils/service'
 
@@ -185,20 +185,18 @@ const doLogout = () => {
 const onGetPhoneNumber = async (e) => {
 	if (e.detail.errMsg !== 'getPhoneNumber:ok') return
 	try {
-		const res = await getPhoneNumber(e.detail.code)
-		const phone = res?.phone_info?.phoneNumber || res?.phone_info?.purePhoneNumber
-		if (!phone) {
-			uni.showToast({ title: '获取手机号失败', icon: 'none' })
-			return
+		const res = await bindWxPhone(e.detail.code)
+		const phone = res?.mobile
+		if (phone) {
+			userStore.updateInfo({ mobile: phone })
+		} else {
+			await userStore.fetchUser()
 		}
-		await updateUserMobile({ mobile: phone })
-		userStore.updateInfo({ mobile: phone })
 		uni.showToast({ title: '手机号绑定成功', icon: 'success' })
 	} catch (err) {
-		uni.showToast({ title: '绑定失败，请重试', icon: 'none' })
+		uni.showToast({ title: err?.message || '绑定失败，请重试', icon: 'none' })
 	}
 }
-
 const onChooseAvatar = async (e) => {
 	const filePath = e.detail?.avatarUrl
 	if (!filePath) return

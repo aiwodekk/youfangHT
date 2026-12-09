@@ -12,7 +12,8 @@ export const useUserStore = defineStore('user', () => {
 	const nickname = computed(() => userInfo.value?.nick_name || userInfo.value?.nickname || '有方用户')
 	const avatar = computed(() => userInfo.value?.avatar_url || userInfo.value?.avatar || '')
 	const phone = computed(() => userInfo.value?.mobile || '')
-	const applicationMethod = ref(uni.getStorageSync('personalSchool') ?? 0)
+	const storedMethod = uni.getStorageSync('personalSchool')
+	const applicationMethod = ref(storedMethod === '' || storedMethod == null ? 0 : Number(storedMethod))
 
 	const setApplicationMethod = (method) => {
 		applicationMethod.value = Number(method)
@@ -67,6 +68,18 @@ export const useUserStore = defineStore('user', () => {
 		uni.removeStorageSync('personalSchool')
 	}
 
+	const hydrate = () => {
+		token.value = uni.getStorageSync('access_token') || ''
+		userId.value = uni.getStorageSync('user_id') || ''
+		userInfo.value = uni.getStorageSync('userInfo') || null
+		const m = uni.getStorageSync('personalSchool')
+		applicationMethod.value = m === '' || m == null ? 0 : Number(m)
+		if (!token.value) {
+			userId.value = ''
+			userInfo.value = null
+		}
+	}
+
 	const updateInfo = (info) => {
 		userInfo.value = { ...userInfo.value, ...info }
 		uni.setStorageSync('userInfo', userInfo.value)
@@ -85,6 +98,7 @@ export const useUserStore = defineStore('user', () => {
 		login,
 		fetchUser,
 		logout,
+		hydrate,
 		updateInfo
 	}
 })

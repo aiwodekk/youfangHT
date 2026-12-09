@@ -1,6 +1,6 @@
 // const BASE_URL = 'http://59.110.157.73:8000'
-const BASE_URL = 'https://www.bsgjyxlx.com'
-// const BASE_URL = 'http://localhost:8000'
+// const BASE_URL = 'https://www.bsgjyxlx.com'
+const BASE_URL = 'http://localhost:8000'
 
 const request = (options) => {
 	return new Promise((resolve, reject) => {
@@ -34,6 +34,8 @@ const request = (options) => {
 					uni.removeStorageSync('access_token')
 					uni.removeStorageSync('user_id')
 					uni.removeStorageSync('userInfo')
+					uni.removeStorageSync('personalSchool')
+					try { uni.$emit('auth-expired') } catch (e) {}
 					uni.showToast({ title: '登录已过期，请重新登录', icon: 'none' })
 					reject(new Error('未授权'))
 				} else {
@@ -66,6 +68,14 @@ const uploadFile = (url, filePath, name = 'file') => {
 				if (res.statusCode === 200) {
 					const data = JSON.parse(res.data)
 					resolve(data && 'code' in data && (data.code === 0 || data.code === 200) ? data.data : data)
+				} else if (res.statusCode === 401 || res.statusCode === 403) {
+					uni.removeStorageSync('access_token')
+					uni.removeStorageSync('user_id')
+					uni.removeStorageSync('userInfo')
+					uni.removeStorageSync('personalSchool')
+					try { uni.$emit('auth-expired') } catch (e) {}
+					uni.showToast({ title: '登录已过期，请重新登录', icon: 'none' })
+					reject(new Error('未授权'))
 				} else {
 					reject(new Error('上传失败'))
 				}
@@ -77,3 +87,4 @@ const uploadFile = (url, filePath, name = 'file') => {
 
 export { BASE_URL, request, get, post, uploadFile }
 export default request
+

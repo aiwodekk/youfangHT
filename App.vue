@@ -1,15 +1,34 @@
-<script>
-	export default {
-		onLaunch() {
-			console.log('App Launch')
-		},
-		onShow() {
-			console.log('App Show')
-		},
-		onHide() {
-			console.log('App Hide')
+﻿<script setup>
+import { onLaunch, onShow, onHide } from '@dcloudio/uni-app'
+import { useUserStore } from '@/store/user'
+
+const syncAuthState = () => {
+	try {
+		const userStore = useUserStore()
+		const hasToken = !!uni.getStorageSync('access_token')
+		if (userStore.isLoggedIn && !hasToken) {
+			userStore.logout()
+			return
 		}
-	}
+		if (hasToken && !userStore.isLoggedIn) {
+			userStore.hydrate()
+		}
+	} catch (e) {}
+}
+
+onLaunch(() => {
+	uni.$on('auth-expired', () => {
+		try {
+			const userStore = useUserStore()
+			if (userStore.isLoggedIn) userStore.logout()
+		} catch (e) {}
+	})
+	syncAuthState()
+})
+onShow(() => {
+	syncAuthState()
+})
+onHide(() => {})
 </script>
 
 <style>
