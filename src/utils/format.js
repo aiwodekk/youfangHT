@@ -26,18 +26,20 @@ export function formatPrice(price) {
 
 export const orderStatusMap = {
   0: { label: '已取消', type: 'info' },
-  1: { label: '待处理', type: 'warning' },
+  1: { label: '初始', type: 'info' },
   2: { label: '待支付', type: 'warning' },
   3: { label: '已支付', type: 'success' },
-  4: { label: '退款中', type: 'danger' },
+  4: { label: '待退款', type: 'danger' },
   5: { label: '其他', type: 'info' },
+  6: { label: '已退款', type: 'info' },
 }
 
 export const orderStatusOptions = [
   { label: '已取消', value: 0 },
-  { label: '待处理', value: 1 },
+  { label: '初始', value: 1 },
   { label: '待支付', value: 2 },
   { label: '已支付', value: 3 },
-  { label: '退款中', value: 4 },
+  { label: '待退款', value: 4 },
   { label: '其他', value: 5 },
+  { label: '已退款', value: 6 },
 ]

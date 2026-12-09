@@ -15,13 +15,13 @@ export default defineConfig({
     port: 8083,
     proxy: {
       '/api': {
-        target: 'https://www.bsgjyxlx.com',
-        // target: 'http://localhost:8000',
+        // target: 'https://www.bsgjyxlx.com',
+        target: 'http://localhost:8000',
         changeOrigin: true,
       },
       '/files': {
-        target: 'https://www.bsgjyxlx.com',
-        // target: 'http://localhost:8000',
+        // target: 'https://www.bsgjyxlx.com',
+        target: 'http://localhost:8000',
         changeOrigin: true,
       },
     },

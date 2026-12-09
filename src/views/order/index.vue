@@ -27,7 +27,7 @@
         <span class="filter-label">订单状态</span>
         <el-select v-model="filters.status" placeholder="请选择" clearable style="width: 130px">
           <el-option label="已取消" :value="0" />
-          <el-option label="商家拒绝" :value="1" />
+          <el-option label="初始" :value="1" />
           <el-option label="待支付" :value="2" />
           <el-option label="已支付" :value="3" />
           <el-option label="待退款" :value="4" />
@@ -266,11 +266,13 @@
         </el-form-item>
         <el-form-item label="订单状态">
           <el-select v-model="exportFilters.status" placeholder="请选择" clearable>
-            <el-option label="已取消" :value="0" /><el-option label="待定" :value="1" />
-            <el-option label="待支付" :value="2" /><el-option label="已支付" :value="3" />
-            <el-option label="已退款" :value="4" /><el-option label="待退款" :value="5" />
-            <el-option label="退款记录" :value="6" /><el-option label="商家拒绝记录" :value="7" />
-            <el-option label="微信拒绝记录" :value="8" /><el-option label="其他" :value="9" />
+            <el-option label="已取消" :value="0" />
+            <el-option label="初始" :value="1" />
+            <el-option label="待支付" :value="2" />
+            <el-option label="已支付" :value="3" />
+            <el-option label="待退款" :value="4" />
+            <el-option label="其他" :value="5" />
+            <el-option label="已退款" :value="6" />
           </el-select>
         </el-form-item>
         <el-form-item label="报名渠道">
@@ -362,7 +364,7 @@ async function openSignatureHistory(row) {
   }
 }
 
-const statusText = ['已取消', '拒绝退款', '待支付', '已支付', '待退款', '其他', '已退款']
+const statusText = ['已取消', '初始', '待支付', '已支付', '待退款', '其他', '已退款']
 
 const filters = reactive({
   name: '', education: '', courseId: '', courseRuleId: '',

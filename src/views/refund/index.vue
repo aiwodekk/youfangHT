@@ -12,12 +12,12 @@
         <el-input v-model="filters.name" placeholder="请输入学生姓名" clearable style="width: 150px" />
         <span class="filter-label">日期</span>
         <el-date-picker v-model="filters.date" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" style="width: 160px" />
-        <span class="filter-label">商家拒绝时间</span>
+        <span class="filter-label">拒绝时间</span>
         <el-date-picker v-model="filters.rejectTime" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" style="width: 160px" />
         <span class="filter-label">退款状态</span>
         <el-select v-model="filters.status" placeholder="请选择" clearable style="width: 130px">
           <el-option label="已取消" :value="0" />
-          <el-option label="商家拒绝" :value="1" />
+          <el-option label="初始" :value="1" />
           <el-option label="待支付" :value="2" />
           <el-option label="已支付" :value="3" />
           <el-option label="待退款" :value="4" />
@@ -76,7 +76,7 @@
           <template #default="{ row }">
             <template v-if="row.status === 4">
               <el-button size="small" type="success" link @click="handleAgree(row)">同意退款</el-button>
-              <el-button size="small" type="danger" link @click="handleReject(row)">商家拒绝</el-button>
+              <el-button size="small" type="danger" link @click="handleReject(row)">拒绝退款</el-button>
             </template>
             <template v-else>
               <span class="no-action-text">无待退款订单</span>
@@ -113,7 +113,7 @@
       </template>
     </el-dialog>
 
-    <el-dialog v-model="rejectDialogVisible" title="商家拒绝" width="500px" destroy-on-close>
+    <el-dialog v-model="rejectDialogVisible" title="拒绝退款" width="500px" destroy-on-close>
       <el-form :model="refundForm" label-width="100px">
         <el-form-item label="拒绝原因">
           <el-input v-model="refundForm.reason" type="textarea" :rows="3" placeholder="请输入拒绝原因" />
@@ -149,7 +149,7 @@ const filters = reactive({ name: '', date: '', rejectTime: '', status: '' })
 
 const refundForm = reactive({ amount: 0, reason: '' })
 
-const statusText = ['已取消', '拒绝退款', '待支付', '已支付', '待退款', '其他', '已退款']
+const statusText = ['已取消', '初始', '待支付', '已支付', '待退款', '其他', '已退款']
 
 const suggestedAmount = computed(() => {
   if (!currentRow.value) return '0.00'
@@ -264,7 +264,7 @@ async function handleRejectSubmit() {
       code: currentRow.value.code,
       action: 'n',
       amount: 0,
-      reason: refundForm.reason || '商家拒绝',
+        reason: refundForm.reason || '拒绝退款',
     })
     ElMessage.success('已拒绝')
     rejectDialogVisible.value = false
