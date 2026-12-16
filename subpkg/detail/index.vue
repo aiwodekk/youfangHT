@@ -104,7 +104,7 @@
 			<!-- 课程介绍 -->
 			<view v-show="currentTab === 0" class="tab-content">
 				<view v-if="course.introduction" class="rich-text">
-					<rich-text :nodes="course.introduction"></rich-text>
+					<rich-text :nodes="formatRichText(course.introduction)"></rich-text>
 				</view>
 				<view v-else class="empty-content">
 					<text class="empty-text">暂无介绍</text>
@@ -114,7 +114,7 @@
 			<!-- 课程特色 -->
 			<view v-show="currentTab === 1" class="tab-content">
 				<view v-if="course.feature" class="rich-text">
-					<rich-text :nodes="course.feature"></rich-text>
+					<rich-text :nodes="formatRichText(course.feature)"></rich-text>
 				</view>
 				<view v-else class="empty-content">
 					<text class="empty-text">暂无特色信息</text>
@@ -172,7 +172,7 @@ import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { getCourseDetail } from '@/api/course'
 import { getServiceAgreement } from '@/api/notice'
 import { likeCourse, dislikeCourse, isLikeCourse } from '@/api/actions'
-import { getImageUrl, formatDate, formatDateTime } from '@/utils/helpers'
+import { getImageUrl, formatDate, formatDateTime, formatRichText } from '@/utils/helpers'
 import { openCustomerService } from '@/utils/service'
 import { useAuth } from '@/composables/useAuth'
 import { useUserStore } from '@/store/user'

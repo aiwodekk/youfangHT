@@ -51,3 +51,24 @@ export const throttle = (fn, delay = 300) => {
 		}
 	}
 }
+
+const addStyleToTag = (tag, attrs = '', styleToAdd = '') => {
+	const styleMatch = attrs.match(/\sstyle\s*=\s*(["'])([\s\S]*?)\1/i)
+	if (styleMatch) {
+		const quote = styleMatch[1]
+		const existing = (styleMatch[2] || '').trim()
+		const merged = existing ? `${existing};${styleToAdd}` : styleToAdd
+		const newAttrs = attrs.replace(styleMatch[0], ` style=${quote}${merged}${quote}`)
+		return `<${tag}${newAttrs}>`
+	}
+	return `<${tag}${attrs} style="${styleToAdd}">`
+}
+
+export const formatRichText = (html = '') => {
+	if (!html || typeof html !== 'string') return html || ''
+	let s = html
+	s = s.replace(/<table([^>]*)>/gi, (_, attrs) => addStyleToTag('table', attrs, 'width:100%;border-collapse:collapse;table-layout:fixed;border:1px solid #dcdfe6;'))
+	s = s.replace(/<(th)([^>]*)>/gi, (_, tag, attrs) => addStyleToTag(tag, attrs, 'border:1px solid #dcdfe6;padding:8px;background:#f5f7fa;font-weight:600;word-break:break-word;text-align:left;vertical-align:middle;'))
+	s = s.replace(/<(td)([^>]*)>/gi, (_, tag, attrs) => addStyleToTag(tag, attrs, 'border:1px solid #dcdfe6;padding:8px;word-break:break-word;vertical-align:top;'))
+	return s
+}
