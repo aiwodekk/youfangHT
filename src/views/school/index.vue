@@ -11,6 +11,7 @@
       <el-table :data="tableData" v-loading="loading" border style="width: 100%">
         <el-table-column prop="id" label="学校Id" width="100" sortable />
         <el-table-column prop="name" label="学校名称" sortable />
+        <el-table-column prop="weight" label="权重" width="120" sortable />
         <el-table-column label="操作" width="170">
           <template #default="{ row }">
             <el-button size="small" type="primary" link @click="handleEdit(row)">编辑</el-button>
@@ -41,10 +42,13 @@
         <el-form-item label="学校名称" prop="name">
           <el-input v-model="formData.name" />
         </el-form-item>
+        <el-form-item label="权重" prop="weight">
+          <el-input-number v-model="formData.weight" :min="0" :max="999999" :controls="true" style="width: 100%" />
+        </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible = false">取 消</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">确 定</el-button>
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">确定</el-button>
       </template>
     </el-dialog>
   </div>
@@ -69,6 +73,7 @@ const formRef = ref(null)
 const formData = reactive({
   id: null,
   name: '',
+  weight: 0,
 })
 
 async function fetchData() {
@@ -93,25 +98,26 @@ function handleSizeChange() {
 
 function handleAdd() {
   isAdd.value = true
-  Object.assign(formData, { id: null, name: '' })
+  Object.assign(formData, { id: null, name: '', weight: 0 })
   dialogVisible.value = true
 }
 
 function handleEdit(row) {
   isAdd.value = false
-  Object.assign(formData, { id: row.id, name: row.name || '' })
+  Object.assign(formData, { id: row.id, name: row.name || '', weight: row.weight ?? 0 })
   dialogVisible.value = true
 }
 
 async function handleSubmit() {
   submitLoading.value = true
   try {
+    const payload = { name: formData.name, weight: formData.weight }
     if (isAdd.value) {
-      await addSchool({ name: formData.name })
+      await addSchool(payload)
       ElMessage.success('添加成功')
       page.value = 1
     } else {
-      await updateSchool(formData.id, { name: formData.name })
+      await updateSchool(formData.id, payload)
       ElMessage.success('更新成功')
     }
     dialogVisible.value = false
