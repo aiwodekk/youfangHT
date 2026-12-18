@@ -133,6 +133,11 @@ onBeforeUnmount(() => {
   cursor: move;
 }
 
+.rich-editor .w-e-text-container [data-slate-editor] img {
+  max-width: 320px;
+  height: auto;
+}
+
 .rich-editor .w-e-toolbar button:not(.disabled),
 .rich-editor .w-e-bar-item button:not(.disabled),
 .rich-editor .w-e-select-list ul li,
