@@ -29,6 +29,10 @@
 							<image class="order-icon" src="/static/icons/导航.svg" />
 							<text class="meta-value">{{ course.position }}</text>
 						</view>
+						<view class="meta-item" v-if="course.transport">
+							<image class="order-icon" src="/static/icons/交通.svg" />
+							<text class="meta-value">{{ course.transport }}</text>
+						</view>
 					</view>
 				</view>
 

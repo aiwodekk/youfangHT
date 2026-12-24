@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="200" height="200" viewBox="0 0 1024 1024">
+  <title>飞机交通</title>
+  <g transform="rotate(38 512 512)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M540 114 C570 151 579 209 579 279 L579 392 881 565 881 620 568 518 552 708 697 798 697 846 541 803 Q530 864 512 888 Q533 817 537 715 L548 455 548 274 Q548 175 540 114Z" fill="#BBDAFF"/>
+    <path d="M512 97 C472 97 445 170 445 263 L445 390 143 565 143 620 456 518 472 708 327 798 327 846 483 803 Q493 865 512 888 Q531 865 541 803 L697 846 697 798 552 708 568 518 881 620 881 565 579 390 579 263 C579 170 552 97 512 97Z" fill="none" stroke="#0F82FF" stroke-width="25"/>
+    <path d="M474 237 Q512 214 550 237" fill="none" stroke="#0F82FF" stroke-width="19"/>
+    <path d="M600 463 L600 528 M640 487 L640 541 M680 511 L680 554 M720 535 L720 567 M760 559 L760 580 M800 582 L800 593" fill="none" stroke="#0F82FF" stroke-width="12"/>
+  </g>
+</svg>
