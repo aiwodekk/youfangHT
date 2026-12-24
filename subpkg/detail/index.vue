@@ -403,9 +403,10 @@ onShareAppMessage(() => {
 	const pages = getCurrentPages()
 	const currentPage = pages[pages.length - 1]
 	const id = Number(currentPage?.options?.id) || course.value.id || uni.getStorageSync('currentCourse')?.id
+	const shareImage = course.value.share_image_url ? getImageUrl(course.value.share_image_url) : (bannerImages.value[0] || '')
 	return {
 		title: course.value.name || '活动课程',
-		imageUrl: bannerImages.value[0] || '',
+		imageUrl: shareImage,
 		path: id ? `/subpkg/detail/index?id=${id}` : '/pages/home/index'
 	}
 })
@@ -414,8 +415,10 @@ onShareTimeline(() => {
 	const pages = getCurrentPages()
 	const currentPage = pages[pages.length - 1]
 	const id = Number(currentPage?.options?.id) || course.value.id || uni.getStorageSync('currentCourse')?.id
+	const shareImage = course.value.share_image_url ? getImageUrl(course.value.share_image_url) : (bannerImages.value[0] || '')
 	return {
 		title: course.value.name || '活动课程',
+		imageUrl: shareImage,
 		query: id ? `id=${id}` : ''
 	}
 })
