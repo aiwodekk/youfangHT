@@ -116,6 +116,18 @@
             <el-button v-if="pictureFiles.length > 0" type="primary" size="small" style="margin-top: 8px" :loading="pictureUploading" @click="uploadPictures">上传图片</el-button>
           </div>
         </el-form-item>
+        <el-form-item label="小程序分享图">
+          <div>
+            <input ref="shareImageInputRef" type="file" accept=".jpg,.png,.jpeg" class="file-input" @change="handleShareImageChange" />
+            <div v-if="shareImagePreview" class="image-preview-list" style="margin-top: 8px">
+              <div class="image-preview-item">
+                <el-image :src="shareImagePreview" style="width: 100px; height: 100px" fit="cover" />
+                <el-button type="danger" size="small" circle class="remove-btn" @click="removeShareImage">X</el-button>
+              </div>
+            </div>
+            <div style="margin-top: 6px; color: #999; font-size: 12px; line-height: 1.5">不上传则小程序分享时默认使用课程图片第一张</div>
+          </div>
+        </el-form-item>
         <el-form-item label="课程名称" prop="name">
           <el-input v-model="courseForm.name" />
         </el-form-item>
@@ -249,6 +261,7 @@ const courseFormRef = ref(null)
 const courseForm = reactive({
   id: null, name: '', topic: '', student: '', duration_day: '', duration_night: '',
   position: '', weight: '', introduction: '', feature: '', schedule: '', home_foreign: 0,
+  share_image_url: '',
 })
 
 const courseRules = {
@@ -267,6 +280,9 @@ const pictureFiles = ref([])
 const pictureUrls = ref([])
 const pictureUploading = ref(false)
 const pendingPictureUrls = ref([])
+const shareImageFile = ref(null)
+const shareImagePreview = ref('')
+const shareImageInputRef = ref(null)
 
 const ruleDialogVisible = ref(false)
 const isRuleEdit = ref(false)
@@ -340,10 +356,14 @@ function handleAdd() {
   Object.assign(courseForm, {
     id: null, name: '', topic: '', student: '', duration_day: '', duration_night: '',
     position: '', weight: '', introduction: '', feature: '', schedule: '', home_foreign: 0,
+    share_image_url: '',
   })
   pictureFiles.value = []
   pictureUrls.value = []
   pendingPictureUrls.value = []
+  shareImageFile.value = null
+  shareImagePreview.value = ''
+  if (shareImageInputRef.value) shareImageInputRef.value.value = ''
   dialogVisible.value = true
 }
 
@@ -355,11 +375,15 @@ async function handleEdit(row) {
     position: row.position || '', weight: row.weight || '',
     introduction: row.introduction || '', feature: row.feature || '',
     schedule: row.schedule || '', home_foreign: row.home_foreign || 0,
+    share_image_url: row.share_image_url || '',
   })
   dialogVisible.value = true
   pictureFiles.value = []
   pictureUrls.value = []
   pendingPictureUrls.value = []
+  shareImageFile.value = null
+  shareImagePreview.value = row.share_image_url ? getImageUrl(row.share_image_url) : ''
+  if (shareImageInputRef.value) shareImageInputRef.value.value = ''
   pictureUploading.value = true
   try {
     const res = await getCoursePictures(row.id)
@@ -375,6 +399,9 @@ function handleDialogClose() {
   pictureFiles.value = []
   pictureUrls.value = []
   pendingPictureUrls.value = []
+  shareImageFile.value = null
+  shareImagePreview.value = ''
+  if (shareImageInputRef.value) shareImageInputRef.value.value = ''
 }
 
 function handleFileChange(e) {
@@ -384,6 +411,29 @@ function handleFileChange(e) {
     pictureFiles.value.push(e.target.files[i])
     pictureUrls.value.push(URL.createObjectURL(e.target.files[i]))
   }
+}
+
+function handleShareImageChange(e) {
+  const file = e.target.files && e.target.files[0]
+  if (!file) return
+  shareImageFile.value = file
+  shareImagePreview.value = URL.createObjectURL(file)
+}
+
+function removeShareImage() {
+  shareImageFile.value = null
+  shareImagePreview.value = ''
+  courseForm.share_image_url = ''
+  if (shareImageInputRef.value) shareImageInputRef.value.value = ''
+}
+
+async function uploadShareImageIfNeeded() {
+  if (!shareImageFile.value) return courseForm.share_image_url || ''
+  const res = await uploadImage(shareImageFile.value)
+  if (res.code === 200 && res.data) {
+    return res.data
+  }
+  throw new Error(res.message || '分享图上传失败')
 }
 
 function removePicture(index) {
@@ -454,6 +504,7 @@ async function handleSubmit() {
     submitLoading.value = true
     try {
       const data = { ...courseForm }
+      data.share_image_url = await uploadShareImageIfNeeded()
       let courseId = courseForm.id
       if (isAdd.value) {
         const { id, ...createData } = data
