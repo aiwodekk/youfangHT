@@ -155,6 +155,9 @@
         <el-form-item label="课程特色" prop="feature">
           <RichEditor v-model="courseForm.feature" style="width: 100%" />
         </el-form-item>
+        <el-form-item label="大交通" prop="transport">
+          <el-input v-model="courseForm.transport" placeholder="请输入大交通信息" />
+        </el-form-item>
         <el-form-item label="地点搜索词" prop="schedule">
           <el-input v-model="courseForm.schedule" />
         </el-form-item>
@@ -260,7 +263,7 @@ const isAdd = ref(true)
 const courseFormRef = ref(null)
 const courseForm = reactive({
   id: null, name: '', topic: '', student: '', duration_day: '', duration_night: '',
-  position: '', weight: '', introduction: '', feature: '', schedule: '', home_foreign: 0,
+  position: '', weight: '', introduction: '', feature: '', schedule: '', transport: '', home_foreign: 0,
   share_image_url: '',
 })
 
@@ -355,7 +358,7 @@ function handleAdd() {
   isAdd.value = true
   Object.assign(courseForm, {
     id: null, name: '', topic: '', student: '', duration_day: '', duration_night: '',
-    position: '', weight: '', introduction: '', feature: '', schedule: '', home_foreign: 0,
+    position: '', weight: '', introduction: '', feature: '', schedule: '', transport: '', home_foreign: 0,
     share_image_url: '',
   })
   pictureFiles.value = []
@@ -374,7 +377,7 @@ async function handleEdit(row) {
     duration_day: row.duration_day || '', duration_night: row.duration_night || '',
     position: row.position || '', weight: row.weight || '',
     introduction: row.introduction || '', feature: row.feature || '',
-    schedule: row.schedule || '', home_foreign: row.home_foreign || 0,
+    schedule: row.schedule || '', transport: row.transport || '', home_foreign: row.home_foreign || 0,
     share_image_url: row.share_image_url || '',
   })
   dialogVisible.value = true
